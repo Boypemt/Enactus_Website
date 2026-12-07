@@ -25,6 +25,7 @@
   "dependencies": {
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
     "@fontsource/sarabun": "^5.3.1",
+    "@lucide/astro": "^1.88.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "tailwindcss": "^4.3.5"
