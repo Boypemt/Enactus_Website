@@ -1,0 +1,330 @@
+---
+/**
+ * Internal styleguide. It is noindex and nothing links to it, but it is a real
+ * page so the team can open it on a phone and check the design system.
+ *
+ * Everything here is read from src/styles/global.css at build time, so there
+ * is no hex and no size written twice. Change a token and this page changes.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+import '../styles/global.css';
+import {
+  contrastLevel,
+  contrastRatio,
+  formatRatio,
+  passesAaNormal,
+} from '../lib/contrast';
+import { keepTogether, stripWordJoiners } from '../lib/thai';
+import { parseTokens, tokensInGroup, typeScale } from '../lib/tokens';
+
+const css = fs.readFileSync(path.join(process.cwd(), 'src/styles/global.css'), 'utf8');
+const tokens = parseTokens(css);
+
+const colours = tokensInGroup(tokens, 'color');
+const radii = tokensInGroup(tokens, 'radius');
+const shadows = tokensInGroup(tokens, 'shadow');
+const scale = typeScale(tokens);
+
+const valueOf = (shortName: string): string =>
+  colours.find((token) => token.shortName === shortName)?.value ?? '';
+
+const ink = valueOf('ink');
+const paper = valueOf('paper');
+
+/** Thai sample with tone marks above and below the line, and a long vowel. */
+const SAMPLE = 'ใช้ธุรกิจสร้างรายได้ให้ชุมชน ป่าไม้ ผู้ใหญ่บ้าน';
+
+/** The pairs the design system actually uses, measured rather than quoted. */
+const PAIRS: { text: string; background: string; note?: string }[] = [
+  { text: 'ink', background: 'yellow' },
+  { text: 'ink', background: 'paper' },
+  { text: 'ink', background: 'mist' },
+  { text: 'ink', background: 'yellow-soft' },
+  { text: 'ink-muted', background: 'paper' },
+  { text: 'ink-muted', background: 'mist' },
+  { text: 'leaf', background: 'paper' },
+  { text: 'leaf', background: 'mist' },
+  { text: 'paper', background: 'forest' },
+  { text: 'yellow', background: 'forest' },
+  {
+    text: 'yellow',
+    background: 'paper',
+    note: 'The design system forbids this pair. It must fail.',
+  },
+];
+
+/**
+ * The same sentence, with and without the word joiner, in a 16rem box so both
+ * have to wrap. Measured in Chromium at 256px:
+ *   plain  -> 2 lines, breaking between words, proper noun intact
+ *   joined -> 3 lines, breaking inside the first word, and the joined parts
+ *             still land on different lines
+ * See docs/DESIGN_SYSTEM.md → Typography → Thai line breaks.
+ */
+const PLAIN_SENTENCE = 'ทีมนักศึกษามหาวิทยาลัยเชียงใหม่';
+const JOINED_SENTENCE = keepTogether('ทีมนักศึกษา', 'มหาวิทยาลัยเชียงใหม่');
+---
+
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Styleguide — Enactus CMU</title>
+  </head>
+  <body>
+    <main class="mx-auto max-w-5xl px-4 py-16 md:px-6 md:py-24">
+      <h1>Styleguide</h1>
+      <p class="mt-4 max-w-prose text-ink-muted">
+        หน้านี้ใช้ตรวจสีและตัวอักษรของเว็บไซต์ ค่าทั้งหมดอ่านจาก
+        <code>src/styles/global.css</code> โดยตรง
+        <span lang="en">(internal only, noindex)</span>
+      </p>
+
+      <!-- ---------- Colour ---------- -->
+      <section class="mt-16" aria-labelledby="colour">
+        <h2 id="colour">
+          สี <span lang="en">— colour tokens</span>
+        </h2>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          แต่ละช่องแสดงชื่อโทเคน ค่าสี และค่าความต่างของสี
+          <span lang="en">(contrast ratio)</span> เทียบกับสีตัวอักษร
+          <code>ink</code> และพื้นหลัง <code>paper</code>
+        </p>
+
+        <ul class="mt-6 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {colours.map((token) => {
+            const onInk = contrastRatio(token.value, ink);
+            const onPaper = contrastRatio(token.value, paper);
+            return (
+              <li class="overflow-hidden rounded-media border border-line">
+                <div
+                  class="h-24 w-full"
+                  style={`background-color: var(${token.name})`}
+                  aria-hidden="true"
+                />
+                <div class="p-4 text-small">
+                  <p class="font-heading font-semibold" lang="en">
+                    {token.shortName}
+                  </p>
+                  <p class="text-ink-muted" lang="en">
+                    <code>{token.name}</code> · {token.value}
+                  </p>
+                  <p class="mt-2 text-ink-muted" lang="en">
+                    vs ink: {formatRatio(onInk)} ({contrastLevel(onInk)})
+                    <br />
+                    vs paper: {formatRatio(onPaper)} ({contrastLevel(onPaper)})
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <!-- ---------- Contrast pairs ---------- -->
+      <section class="mt-16" aria-labelledby="contrast">
+        <h2 id="contrast">
+          ความต่างของสีที่ใช้จริง <span lang="en">— contrast pairs</span>
+        </h2>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ทุกคู่ที่เว็บไซต์ใช้ต้องผ่าน <span lang="en">AA (4.5:1)</span> ยกเว้นคู่ที่
+          <span lang="en">DESIGN_SYSTEM.md</span> ห้ามไว้ ซึ่งต้องไม่ผ่าน
+        </p>
+
+        <ul class="mt-6 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+          {PAIRS.map((pair) => {
+            const text = valueOf(pair.text);
+            const background = valueOf(pair.background);
+            const ratio = contrastRatio(text, background);
+            const passes = passesAaNormal(text, background);
+            const forbidden = pair.note !== undefined;
+            return (
+              <li class="rounded-media border border-line p-4">
+                <p
+                  class="rounded-control p-4 text-lead"
+                  style={`background-color: var(--color-${pair.background}); color: var(--color-${pair.text})`}
+                  data-axe-ignore={
+                    forbidden
+                      ? 'styleguide sample that deliberately shows a forbidden colour pair'
+                      : undefined
+                  }
+                >
+                  ใช้ธุรกิจสร้างรายได้ให้ชุมชน
+                </p>
+                <p class="mt-3 text-small" lang="en">
+                  <strong>
+                    {pair.text} on {pair.background}
+                  </strong>
+                  <br />
+                  {formatRatio(ratio)} · {contrastLevel(ratio)} ·{' '}
+                  {forbidden
+                    ? passes
+                      ? '⚠️ PASSES BUT IS FORBIDDEN'
+                      : '✅ fails, as it must'
+                    : passes
+                      ? '✅ passes AA'
+                      : '❌ fails AA'}
+                </p>
+                {pair.note && (
+                  <p class="mt-1 text-small text-ink-muted" lang="en">
+                    {pair.note}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <!-- ---------- Type ---------- -->
+      <section class="mt-16" aria-labelledby="type">
+        <h2 id="type">
+          ตัวอักษร <span lang="en">— type scale</span>
+        </h2>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ข้อความตัวอย่างมีวรรณยุกต์และสระบนล่าง ดูว่าถูกตัดหรือไม่ โดยเฉพาะที่
+          <code>text-h1</code> บนจอกว้าง <span lang="en">360px</span>
+        </p>
+
+        <dl class="mt-6">
+          {scale.map((step) => (
+            <div class="border-t border-line py-6">
+              <dt class="text-small text-ink-muted" lang="en">
+                <code>{step.name}</code> · {step.value} · line-height{' '}
+                {step.lineHeight ?? '—'}
+              </dt>
+              <dd
+                class="mt-2 ml-0 font-heading font-bold"
+                style={`font-size: var(${step.name}); line-height: var(${step.name}--line-height)`}
+              >
+                {SAMPLE}
+              </dd>
+            </div>
+          ))}
+          <div class="border-t border-line py-6">
+            <dt class="text-small text-ink-muted" lang="en">
+              <code>--font-body</code> · Sarabun 400, body size
+            </dt>
+            <dd class="mt-2 ml-0 max-w-prose">{SAMPLE}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ---------- Thai line breaks ---------- -->
+      <section class="mt-16" aria-labelledby="linebreak">
+        <h2 id="linebreak">
+          การตัดบรรทัดภาษาไทย <span lang="en">— Thai line breaks</span>
+        </h2>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ภาษาไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงต้องเดาจุดขึ้นบรรทัดใหม่ จากการทดสอบพบว่า{' '}
+          <span lang="en">Chromium</span> ตัดคำได้ถูกต้องอยู่แล้ว และการใส่{' '}
+          <span lang="en">U+2060 WORD JOINER</span> กลับทำให้แย่ลง ดูรายละเอียดใน{' '}
+          <code lang="en">docs/DESIGN_SYSTEM.md</code>
+        </p>
+
+        <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div class="rounded-media border border-line p-4">
+            <p class="text-small text-ink-muted" lang="en">
+              Plain text — the browser breaks at word boundaries
+            </p>
+            <h3 class="mt-3 max-w-3xs bg-mist p-2">{PLAIN_SENTENCE}</h3>
+            <p class="mt-2 text-small text-ink-muted" lang="en">
+              ✅ Breaks between words. “มหาวิทยาลัยเชียงใหม่” stays whole.
+            </p>
+          </div>
+          <div class="rounded-media border border-line p-4">
+            <p class="text-small text-ink-muted" lang="en">
+              With <code>keepTogether(…)</code> — the joiner interrupts the dictionary
+            </p>
+            <h3 class="mt-3 max-w-3xs bg-yellow-soft p-2">{JOINED_SENTENCE}</h3>
+            <p class="mt-2 text-small text-ink-muted" lang="en">
+              ⚠️ The break moves, and the two joined parts still end up on different
+              lines. Narrower still, it breaks inside “นักศึกษา”.
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-4 max-w-prose text-small text-ink-muted" lang="en">
+          Both boxes are the same width and hold the same text: stripping the joiners
+          gives “{stripWordJoiners(JOINED_SENTENCE)}”, which is{' '}
+          {stripWordJoiners(JOINED_SENTENCE) === PLAIN_SENTENCE
+            ? 'identical to the left-hand string'
+            : 'DIFFERENT TEXT — fix the sample'}
+          . So write Thai plainly, and reach for <code>keepTogether()</code> only when a
+          screenshot at 360px shows a break that genuinely reads wrong.
+        </p>
+      </section>
+
+      <!-- ---------- Radius, shadow, focus ---------- -->
+      <section class="mt-16" aria-labelledby="shape">
+        <h2 id="shape">
+          มุมโค้ง เงา และกรอบโฟกัส <span lang="en">— radius, shadow, focus</span>
+        </h2>
+
+        <ul class="mt-6 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+          {radii.map((token) => (
+            <li class="text-center">
+              <div
+                class="flex h-24 w-full items-center justify-center bg-mist"
+                style={`border-radius: var(${token.name})`}
+              >
+                <span class="text-small" lang="en">
+                  {token.value}
+                </span>
+              </div>
+              <p class="mt-2 text-small text-ink-muted" lang="en">
+                <code>{token.name}</code>
+              </p>
+            </li>
+          ))}
+          {shadows.map((token) => (
+            <li class="text-center">
+              <div
+                class="flex h-24 w-full items-center justify-center rounded-media bg-paper"
+                style={`box-shadow: var(${token.name})`}
+              >
+                <span class="text-small" lang="en">
+                  shadow
+                </span>
+              </div>
+              <p class="mt-2 text-small text-ink-muted" lang="en">
+                <code>{token.name}</code>
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="mt-10">
+          กรอบโฟกัส <span lang="en">— focus ring</span>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          กด <kbd lang="en">Tab</kbd> เพื่อดูกรอบโฟกัส บนพื้นสว่างเป็นสี
+          <code>leaf</code> บนพื้นเข้มใช้คลาส <code lang="en">.on-dark</code>
+          เพื่อเปลี่ยนเป็นสี <code>yellow</code>
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-4">
+          <button type="button" class="min-h-12 rounded-control bg-yellow px-6 text-ink">
+            ปุ่มบนพื้นสว่าง
+          </button>
+          <div class="on-dark flex flex-wrap gap-4 rounded-media bg-forest p-4">
+            <button
+              type="button"
+              class="min-h-12 rounded-control bg-yellow px-6 text-ink"
+            >
+              ปุ่มบนพื้นเข้ม
+            </button>
+            <a href="#colour" class="inline-flex min-h-12 items-center text-yellow">
+              ลิงก์บนพื้นเข้ม
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
