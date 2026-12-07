@@ -111,36 +111,23 @@ reports as an error.
 
 #### The rule
 
-1. **Write Thai plainly and let the browser break it.** Do not scatter word
-   joiners through headings as a precaution. Nothing in `docs/CONTENT.md`
-   currently needs one.
-2. If you do find a real bad break — a screenshot at 360px, not a guess —
-   `keepTogether(...parts)` in `src/lib/thai.ts` joins parts with
-   **U+2060 WORD JOINER**, a zero-width character meaning "no break here".
-3. **The fix lives in the data** — `src/i18n/*.json`, `src/content/`,
-   `src/data/` — never in a component. A component renders the string it is
-   given. Build the string with the helper rather than typing an invisible
-   character into a JSON file by hand.
-4. **Only in headings, buttons, nav and short labels.** Never in body text: a
-   long paragraph that cannot wrap overflows a 360px screen.
-5. **Re-check at 360px after adding one**, with `npm run site:check`. The
-   overflow check is what catches a joiner that backfired.
-6. Never use `white-space: nowrap` (it cannot wrap at all and will overflow) or
-   `word-break` (it breaks in worse places).
+**Write Thai plainly. Never insert U+2060 or other joiners. If a 360px
+screenshot shows a break that reads badly, rephrase the string.**
 
-```ts
-import { keepTogether, stripWordJoiners } from '../lib/thai';
+Rephrasing means changing the copy in the data — `src/i18n/*.json`,
+`src/content/`, `src/data/` — never adding invisible characters and never
+touching a component. Also never use `white-space: nowrap` (it cannot wrap at
+all and will overflow a 360px screen) or `word-break` (it breaks in worse
+places).
 
-keepTogether('สิ่ง', 'แวดล้อม'); // 'สิ่ง⁠แวดล้อม'
-stripWordJoiners(text); // for <title>, aria-label, slugs: the joiner is still a character
-```
-
-The styleguide shows the same sentence with and without the joiner at 360px, so
-the effect can be seen rather than taken on trust.
+The styleguide shows one plain Thai sentence in a narrow box, so the browser's
+word breaking can be seen rather than taken on trust. `npm run site:check`
+screenshots every page at phone width and reports horizontal overflow as an
+error.
 
 > ⚠️ Measured in Chromium only, which is what the site check runs. Safari on
 > iPhone and Firefox use different line-breaking implementations. If the team
-> reports a bad break on a real phone, re-measure there before adding a joiner.
+> reports a bad break on a real phone, re-measure there before changing copy.
 
 ## Spacing, radius, shadow
 - **Spacing:** Tailwind's default 4px scale.
