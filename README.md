@@ -39,13 +39,16 @@ The dev server prints a local URL, usually <http://localhost:4321>.
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server with hot reload |
-| `npm run build` | Build the static site into `dist/` |
-| `npm run preview` | Serve the built `dist/` locally |
-| `npm run check` | Type-check Astro and TypeScript (`astro check`) |
-| `npm test` | Placeholder until Vitest arrives in task 02 |
+| Script                 | What it does                                                      |
+| ---------------------- | ----------------------------------------------------------------- |
+| `npm run dev`          | Start the dev server with hot reload                              |
+| `npm run build`        | Build the static site into `dist/`                                |
+| `npm run preview`      | Serve the built `dist/` locally                                   |
+| `npm run check`        | Type-check Astro and TypeScript (`astro check`)                   |
+| `npm test`             | Run the unit tests (Vitest + the Astro Container API)             |
+| `npm run lint`         | ESLint: Astro, accessibility, TypeScript and the tokens-only rule |
+| `npm run format`       | Rewrite files with Prettier                                       |
+| `npm run format:check` | Fail if anything is unformatted                                   |
 
 ## Project layout
 
@@ -94,10 +97,14 @@ Two rules are worth repeating here:
 
 ## Current state
 
-Bootstrap only (task 01). `src/pages/index.astro` is a temporary page that
-renders the site name and tagline in both fonts so they can be checked; the
-design tokens, components and real pages arrive in the later tasks listed in
-`docs/ROADMAP.md`.
+Bootstrap and quality tooling (tasks 01 and 02). `src/pages/index.astro` is
+still a temporary page that renders the site name and tagline in both fonts so
+they can be checked; the design tokens, components and real pages arrive in the
+later tasks listed in `docs/ROADMAP.md`.
+
+Every commit is checked locally by Husky (ESLint and Prettier on staged files,
+commitlint on the message) and every pull request by GitHub Actions. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Trademark
 

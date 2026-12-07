@@ -1,0 +1,35 @@
+# Block pushing straight to main. CLAUDE.md: one branch per task, one PR.
+#
+# Git feeds pre-push a line per ref being pushed:
+#   <local ref> <local sha> <remote ref> <remote sha>
+# We only care about the remote ref.
+
+protected='main'
+blocked=''
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    "refs/heads/$protected") blocked="yes" ;;
+  esac
+done
+
+if [ -n "$blocked" ]; then
+  current=$(git rev-parse --abbrev-ref HEAD)
+  cat >&2 <<MESSAGE
+
+  Pushing straight to "$protected" is blocked (CLAUDE.md: git workflow).
+
+  Put the work on its own branch and open a pull request instead:
+
+      git switch -c feat/your-change     # or fix/ chore/ docs/ test/
+      git push -u origin feat/your-change
+      gh pr create
+
+  You are on "$current".
+
+  If a merge really has to land on $protected by hand, that is a deliberate
+  choice: run the push again with --no-verify and say why in the PR.
+
+MESSAGE
+  exit 1
+fi
