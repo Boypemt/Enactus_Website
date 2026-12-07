@@ -18,7 +18,7 @@ import {
 } from './site-check/checks';
 import { checkAxe } from './site-check/axe';
 import { LinkChecker } from './site-check/links';
-import { rawDir } from './site-check/paths';
+import { rawDir, screenshotsDir } from './site-check/paths';
 import {
   NOT_FOUND_PROBE,
   SEEDS,
@@ -153,13 +153,33 @@ test.describe('site check', () => {
         }
       }
 
+      // A screenshot of every page at the project's own width, so a reviewer
+      // can see the page without running anything.
+      let screenshot: string | null = null;
+      if (loaded) {
+        const relative = path.join(
+          'screenshots',
+          testInfo.project.name,
+          `${routeToSlug(route)}.png`,
+        );
+        await page.screenshot({
+          path: path.join(
+            screenshotsDir,
+            testInfo.project.name,
+            `${routeToSlug(route)}.png`,
+          ),
+          fullPage: true,
+        });
+        screenshot = relative.split(path.sep).join('/');
+      }
+
       results.push({
         route,
         project: testInfo.project.name,
         status,
         title,
         lang,
-        screenshot: null,
+        screenshot,
         issues,
       });
     }
