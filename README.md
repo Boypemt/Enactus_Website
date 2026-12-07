@@ -105,6 +105,19 @@ so that it always looks at a fresh build rather than whatever was left running.
 - When a Vercel Preview finishes deploying, `site-check-preview.yml` runs the
   same check against the real preview URL and uploads **site-check-preview**.
 
+Two things have to be true before that second workflow ever runs:
+
+1. It must exist on the **default branch**. GitHub runs `deployment_status`
+   workflows from `main` only, so it stays dormant until the branch adding it is
+   merged.
+2. Vercel must report deployments to GitHub through the **Deployments API**. If
+   Vercel is only posting a commit status (a single "Vercel" check on the pull
+   request, linking to the Vercel dashboard rather than to the preview site),
+   no `deployment_status` event is sent and the workflow never fires. Check
+   `https://api.github.com/repos/<owner>/<repo>/deployments`: an empty list
+   means the event is not being sent. Until it is, run
+   `npm run site:check:url -- <preview url>` by hand against a preview.
+
 ### Checking a protected Vercel deployment
 
 If Vercel **Deployment Protection** is on, an unauthenticated request to a
