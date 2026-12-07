@@ -1,0 +1,66 @@
+---
+/**
+ * The one "what now?" band, on forest, just above the footer. Once per page.
+ *
+ * An action may only be `primary` or `onDark`. The other two Button variants
+ * use ink text, which is 1.4:1 on forest — unreadable. Narrowing the type
+ * here means the combination cannot be written, rather than being caught in
+ * review. The first action defaults to primary and the rest to onDark, which
+ * is the hierarchy the design asks for.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import Button from './Button.astro';
+import Container from './Container.astro';
+import Section from './Section.astro';
+import SectionHeader from './SectionHeader.astro';
+
+export interface CtaAction {
+  label: string;
+  href: string;
+  /** Only the two variants that are legible on forest. */
+  variant?: 'primary' | 'onDark';
+  external?: boolean;
+}
+
+interface Props extends HTMLAttributes<'section'> {
+  title: string;
+  body?: string;
+  actions: CtaAction[];
+  /** id of the heading, so the band is a named landmark. */
+  id?: string;
+  class?: string;
+}
+
+const { title, body, actions, id, class: className, ...rest } = Astro.props;
+
+const headingId = `${id ?? 'cta'}-title`;
+---
+
+<Section
+  tone="forest"
+  spacing="md"
+  labelledBy={headingId}
+  id={id}
+  class={className}
+  {...rest}
+>
+  <Container size="prose" class="text-center">
+    <SectionHeader title={title} lead={body} align="center" id={headingId} />
+
+    {actions.length > 0 && (
+      <div class="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:justify-center">
+        {actions.map((action, index) => (
+          <Button
+            href={action.href}
+            external={action.external ?? false}
+            variant={action.variant ?? (index === 0 ? 'primary' : 'onDark')}
+            size="lg"
+          >
+            {action.label}
+          </Button>
+        ))}
+      </div>
+    )}
+  </Container>
+</Section>
