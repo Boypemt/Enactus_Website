@@ -64,7 +64,7 @@ tests/
 - **Never commit to `main`.** Make one branch per task: `feat/…`, `fix/…`, `chore/…`, `docs/…`, `test/…`.
 - **Make small, frequent commits**, each one logical change. Follow the prompt's commit plan, and split any commit that grows past about 200 changed lines.
 - Use Conventional Commits, e.g. `feat(ui): add Button component with variants`.
-  Scopes: `app, ui, layout, sections, content, i18n, seo, ci, deps, docs, test`.
+  Scopes: `app, ui, layout, sections, content, i18n, seo, ci, deps, docs, lib, test`.
 - Before every commit (once the scripts exist), run: `npm run lint && npm run check && npm test -- --run`.
 - When the task is finished:
   - Push the branch and open a PR with `gh pr create`, filling in `.github/pull_request_template.md`.

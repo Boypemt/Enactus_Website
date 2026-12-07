@@ -1,12 +1,31 @@
 name: Site check (Vercel preview)
 
-# Vercel reports each deployment back to GitHub as a deployment_status event.
-# When a Preview goes live, crawl the real deployment rather than a local
-# build, so what reviewers look at is what was checked.
-on: deployment_status
+# Vercel sends a repository_dispatch event whenever a deployment changes state.
+# vercel.deployment.success carries the deployment URL and the commit that was
+# deployed, so the check can crawl the real preview rather than a local build.
+# https://vercel.com/docs/git/vercel-for-github#repository-dispatch-events
+#
+# Note: GitHub only runs repository_dispatch workflows from the default branch,
+# so this file has to be on main before it ever fires. workflow_dispatch is here
+# so it can be tried by hand against any URL before then.
+on:
+  repository_dispatch:
+    types:
+      - vercel.deployment.success
+  workflow_dispatch:
+    inputs:
+      url:
+        description: The deployment URL to check
+        required: true
+        type: string
+      ref:
+        description: The commit, branch or tag to take the crawler's own code from
+        required: false
+        default: main
+        type: string
 
 concurrency:
-  group: site-check-preview-${{ github.event.deployment.environment }}-${{ github.event.deployment.ref }}
+  group: site-check-preview-${{ github.event.client_payload.git.ref || inputs.ref || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -15,36 +34,55 @@ permissions:
 jobs:
   site-check:
     name: Crawl the preview deployment
-    # Only successful Preview deployments. Production is checked by the
-    # site-check job in ci.yml on push to main.
+    # Preview deployments only. Production is covered by the site-check job in
+    # ci.yml on push to main. client_payload.environment is an unconstrained
+    # string in Vercel's schema (custom environments get their own names), so
+    # this excludes production rather than naming one preview value; the first
+    # step prints the value it actually received.
     if: >-
-      github.event.deployment_status.state == 'success' &&
-      contains(github.event.deployment.environment, 'Preview')
+      github.event_name == 'workflow_dispatch' ||
+      github.event.client_payload.environment != 'production'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
-      - name: Work out which URL to check
+      - name: Work out what to check
         id: target
         env:
-          ENVIRONMENT_URL: ${{ github.event.deployment_status.environment_url }}
-          TARGET_URL: ${{ github.event.deployment_status.target_url }}
+          DISPATCH_URL: ${{ github.event.client_payload.url }}
+          DISPATCH_ENVIRONMENT: ${{ github.event.client_payload.environment }}
+          DISPATCH_SHA: ${{ github.event.client_payload.git.sha }}
+          MANUAL_URL: ${{ inputs.url }}
+          MANUAL_REF: ${{ inputs.ref }}
         run: |
-          url="$ENVIRONMENT_URL"
-          if [ -z "$url" ]; then
-            url="$TARGET_URL"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            url="$MANUAL_URL"
+            ref="$MANUAL_REF"
+            echo "Triggered by hand."
+          else
+            url="$DISPATCH_URL"
+            ref="$DISPATCH_SHA"
+            echo "Vercel environment: ${DISPATCH_ENVIRONMENT:-(none)}"
           fi
-          if [ -z "$url" ]; then
-            echo "The deployment_status event carried no URL to check." >&2
-            exit 1
-          fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Checking $url"
 
+          # Accept either form: Vercel's deployment url is often a bare
+          # hostname, and site-check.mjs insists on a full http(s) URL.
+          case "$url" in
+            http://* | https://*) ;;
+            '') echo "No deployment URL in the event." >&2; exit 1 ;;
+            *) url="https://$url" ;;
+          esac
+
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Checking $url at $ref"
+
+      # repository_dispatch runs against the default branch, so the crawler's
+      # own code would not match the deployment unless we ask for that commit.
       - name: Check out the commit that was deployed
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.deployment.sha }}
+          ref: ${{ steps.target.outputs.ref }}
 
       - name: Set up Node 24
         uses: actions/setup-node@v7

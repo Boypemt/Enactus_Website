@@ -19,6 +19,7 @@ export default {
         'ci',
         'deps',
         'docs',
+        'lib',
         'test',
       ],
     ],

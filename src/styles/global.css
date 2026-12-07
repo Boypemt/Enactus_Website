@@ -10,6 +10,177 @@
 @import '@fontsource/sarabun/400.css';
 @import '@fontsource/sarabun/600.css';
 
-/* Design tokens (colours, type scale, radii) are added in task 03. */
-@theme {
+/* The design system in code. Every value here comes from
+   docs/DESIGN_SYSTEM.md; components use these tokens and never a raw value.
+   This file is the one place a hex may be written. */
+@theme static {
+  /* ---- Colour ------------------------------------------------------------
+     Contrast rules from DESIGN_SYSTEM.md:
+       ink on yellow     ✅ ~12:1
+       paper on forest   ✅ ~11:1
+       yellow on forest  ✅ ~7:1   (the only background yellow text may sit on)
+       yellow on paper   ❌ never
+     The styleguide page measures all of these rather than trusting the table. */
+
+  /* ⚠️ Starting value only. Eyedrop the exact yellow from the official Enactus
+     logo SVG as soon as the team provides it (src/assets/brand/), then change
+     this one token. Never use it as text on paper or mist. */
+  --color-yellow: #ffc20e;
+  /* Soft background behind callouts. */
+  --color-yellow-soft: #fff3c4;
+  /* Dark sections: the join CTA and the footer. */
+  --color-forest: #1e3a2b;
+  /* Links, icons, the focus ring, small accents. Passes 4.5:1 on paper. */
+  --color-leaf: #3d6b3f;
+  /* Body text. */
+  --color-ink: #232421;
+  /* Secondary text. Passes 4.5:1 on paper and on mist. */
+  --color-ink-muted: #5a5c55;
+  /* Default page background. */
+  --color-paper: #ffffff;
+  /* Alternate section background: a cool green-grey, deliberately not cream. */
+  --color-mist: #f2f4ee;
+  /* Dividers and borders. */
+  --color-line: #dce0d5;
+
+  /* ---- Type --------------------------------------------------------------
+     IBM Plex Sans Thai is loopless and institutional: it reads as "credible".
+     Sarabun is looped (มีหัว), the familiar face of Thai official documents,
+     so older readers read it easily. Both carry Latin glyphs, so English uses
+     the same families. The fallbacks name Thai system faces first, so a page
+     still looks right in the moment before the webfont arrives. */
+  --font-heading:
+    'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', 'Sukhumvit Set',
+    ui-sans-serif, system-ui, sans-serif;
+  --font-body:
+    'Sarabun', 'Noto Sans Thai', 'Leelawadee UI', 'Sukhumvit Set', ui-sans-serif,
+    system-ui, sans-serif;
+
+  /* Mobile first, and every line-height is generous: Thai tone marks and
+     vowels stack above and below the line, and a tight line-height clips them.
+     --text-h1 never goes below 1.2. */
+  --text-body: 1.125rem; /* 18px, the minimum body size in CLAUDE.md */
+  --text-body--line-height: 1.75;
+  --text-small: 1rem;
+  --text-small--line-height: 1.6;
+  --text-lead: clamp(1.25rem, 2.2vw, 1.5rem);
+  --text-lead--line-height: 1.6;
+  --text-h3: clamp(1.375rem, 2.4vw, 1.625rem);
+  --text-h3--line-height: 1.35;
+  --text-h2: clamp(1.75rem, 3.6vw, 2.5rem);
+  --text-h2--line-height: 1.3;
+  --text-h1: clamp(2.25rem, 5.5vw, 3.75rem);
+  --text-h1--line-height: 1.25;
+
+  /* ---- Radius ------------------------------------------------------------
+     Three steps only, each with a meaning. The third, the leaf silhouette, is
+     a shape rather than a radius and lives in the LeafFrame component. */
+  --radius-control: 10px; /* buttons, inputs */
+  --radius-media: 16px; /* images, panels */
+
+  /* ---- Shadow ------------------------------------------------------------
+     No shadows by default. This one exists for a single job: lifting the
+     sticky header off the page once it is scrolled past. */
+  --shadow-lift: 0 1px 2px rgb(35 36 33 / 0.06), 0 4px 12px rgb(35 36 33 / 0.08);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* Stop iOS Safari inflating text when the phone is turned sideways. */
+    -webkit-text-size-adjust: 100%;
+    /* Thai tone marks sit above the line; never let them be clipped. */
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100svh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    /* Thai has no spaces between words, so the browser decides where a line
+       may break. Chromium does this well with its Thai dictionary; write the
+       copy plainly and leave it alone. If a break reads badly, rephrase the
+       string. See docs/DESIGN_SYSTEM.md → Typography → Thai line breaks. */
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  a {
+    color: var(--color-leaf);
+    text-underline-offset: 4px;
+    transition: color 150ms ease;
+  }
+
+  /* Buttons and nav use the heading face, as the design system specifies. */
+  button,
+  [type='button'],
+  [type='submit'],
+  [type='reset'] {
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+
+  /* 3px leaf ring, 2px offset, visible on paper and mist alike. */
+  :focus-visible {
+    outline: 3px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+
+  /* On forest and on yellow, the leaf ring disappears. Put .on-dark on the
+     element, or on any ancestor, to switch the ring to yellow. */
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-yellow);
+  }
+
+  ::selection {
+    background-color: var(--color-yellow-soft);
+    color: var(--color-ink);
+  }
+
+  /* The site has exactly one automatic animation (the LeafFrame midrib). This
+     turns that, and every transition, off for anyone who asks for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

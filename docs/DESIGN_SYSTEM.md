@@ -35,12 +35,27 @@ Define these in `src/styles/global.css` inside `@theme`, as `--color-*`.
 | `line` | `#DCE0D5` | Dividers and borders |
 
 **Contrast rules**
+
+Ratios measured with `contrastRatio()` in `src/lib/contrast.ts`, and shown live
+on the styleguide page. Do not hand-edit them: change a token and re-read the
+styleguide.
+
 | Combination | Status | Ratio |
 |---|---|---|
-| ink on yellow | ✅ | ~12:1 |
-| paper on forest | ✅ | ~11:1 |
-| yellow on forest | ✅ | ~7:1, so yellow text is allowed **only** on forest |
-| yellow on white | ❌ | never |
+| ink on yellow | ✅ AA | 9.64:1 |
+| paper on forest | ✅ AA | 12.39:1 |
+| yellow on forest | ✅ AA | 7.65:1, so yellow text is allowed **only** on forest |
+| yellow on white | ❌ | 1.62:1, never |
+| ink on paper | ✅ AA | 15.60:1 |
+| ink on mist | ✅ AA | 14.08:1 |
+| ink-muted on paper | ✅ AA | 6.78:1 |
+| ink-muted on mist | ✅ AA | 6.12:1 |
+| leaf on paper | ✅ AA | 6.23:1 |
+| leaf on mist | ✅ AA | 5.62:1 |
+
+`line` (#DCE0D5) on paper is **1.34:1**. That is fine for a plain divider, but
+it is decorative only: never let it be the one thing that carries meaning, and
+do not use it as the border of a control that has to be seen.
 
 ## Typography
 | Role | Family | Weights | Notes |
@@ -64,6 +79,82 @@ English text uses the same families; both include Latin glyphs.
 - Keep line length at 65ch or less for body text (`max-w-prose`).
 - Left-align everything except short centred CTA bands.
 - Never use all-caps for Thai or for labels.
+
+### Spacing around English inside Thai
+
+Thai runs without spaces, so an English word, a number with a unit or a code
+term set tight against Thai looks like part of the Thai word. Put **one space
+on each side** of it, in the data as well as in prose:
+
+| | Example |
+|---|---|
+| ✅ | `ค่าทั้งหมดอ่านจาก global.css โดยตรง` |
+| ❌ | `ค่าทั้งหมดอ่านจากglobal.cssโดยตรง` |
+| ✅ | `ความต่างของสี (contrast ratio) ต้องผ่าน AA` |
+| ❌ | `ความต่างของสี(contrast ratio)ต้องผ่าน AA` |
+| ✅ | `ตรวจที่ความกว้าง 360px ก่อน` |
+| ❌ | `ตรวจที่ความกว้าง360pxก่อน` |
+
+This applies to brackets around an English gloss too: the space goes outside
+the bracket, not inside it. Keep the number and its unit together (`360px`,
+`18px`, `65ch`) — the space is only on the outside.
+
+The one place to leave the space out is where Thai punctuation already
+separates the two, e.g. a word in Thai quotation marks. Do not add a space
+before `,` `.` `)` in an English sentence.
+
+In markup, each English or code run also carries `lang="en"` so a screen
+reader switches voice. Write `{' '}` at the end of a JSX-style line rather
+than relying on the newline, which Astro collapses away.
+
+### Thai line breaks in headings and buttons
+
+Thai is written without spaces between words, so a browser has to decide where
+a line may break. The worry is that it splits a compound word and the heading
+reads as two unrelated words, e.g. "สิ่งแวดล้อม" (environment) becoming
+"สิ่ง" + "แวดล้อม".
+
+**Measured first.** Chromium already breaks Thai at dictionary word boundaries
+(it uses ICU's Thai dictionary). Across every phrase in `docs/CONTENT.md` that
+we tested, at widths from 150px to 330px, it never split a compound word:
+
+```
+ใช้ธุรกิจแก้ปัญหาชุมชนและสิ่งแวดล้อม  @200px →  ใช้ธุรกิจแก้ | ปัญหาชุมชน | และสิ่งแวดล้อม
+เราคุยกับผู้ใหญ่บ้าน                  @180px →  เราคุยกับ | ผู้ใหญ่บ้าน
+```
+
+**U+2060 WORD JOINER makes this worse, not better.** The joiner splits the text
+run that the dictionary analyses, so Chromium loses the good break points on
+both sides of it and falls back to breaking between characters:
+
+```
+ทีมนักศึกษามหาวิทยาลัยเชียงใหม่             @256px →  ทีมนักศึกษา | มหาวิทยาลัยเชียงใหม่
+ทีมนักศึกษา⁠[U+2060]⁠มหาวิทยาลัยเชียงใหม่   @256px →  ทีม | นักศึกษา⁠มหาวิทยาลัย | เชียงใหม่
+```
+
+The joiner did not even keep the two parts together, and at `text-h2` on a
+360px screen the same string **overflowed horizontally**, which the site check
+reports as an error.
+
+#### The rule
+
+**Write Thai plainly. Never insert U+2060 or other joiners. If a 360px
+screenshot shows a break that reads badly, rephrase the string.**
+
+Rephrasing means changing the copy in the data — `src/i18n/*.json`,
+`src/content/`, `src/data/` — never adding invisible characters and never
+touching a component. Also never use `white-space: nowrap` (it cannot wrap at
+all and will overflow a 360px screen) or `word-break` (it breaks in worse
+places).
+
+The styleguide shows one plain Thai sentence in a narrow box, so the browser's
+word breaking can be seen rather than taken on trust. `npm run site:check`
+screenshots every page at phone width and reports horizontal overflow as an
+error.
+
+> ⚠️ Measured in Chromium only, which is what the site check runs. Safari on
+> iPhone and Firefox use different line-breaking implementations. If the team
+> reports a bad break on a real phone, re-measure there before changing copy.
 
 ## Spacing, radius, shadow
 - **Spacing:** Tailwind's default 4px scale.
