@@ -10,6 +10,36 @@
 @import '@fontsource/sarabun/400.css';
 @import '@fontsource/sarabun/600.css';
 
-/* Design tokens (colours, type scale, radii) are added in task 03. */
-@theme {
+/* The design system in code. Every value here comes from
+   docs/DESIGN_SYSTEM.md; components use these tokens and never a raw value.
+   This file is the one place a hex may be written. */
+@theme static {
+  /* ---- Colour ------------------------------------------------------------
+     Contrast rules from DESIGN_SYSTEM.md:
+       ink on yellow     ✅ ~12:1
+       paper on forest   ✅ ~11:1
+       yellow on forest  ✅ ~7:1   (the only background yellow text may sit on)
+       yellow on paper   ❌ never
+     The styleguide page measures all of these rather than trusting the table. */
+
+  /* ⚠️ Starting value only. Eyedrop the exact yellow from the official Enactus
+     logo SVG as soon as the team provides it (src/assets/brand/), then change
+     this one token. Never use it as text on paper or mist. */
+  --color-yellow: #ffc20e;
+  /* Soft background behind callouts. */
+  --color-yellow-soft: #fff3c4;
+  /* Dark sections: the join CTA and the footer. */
+  --color-forest: #1e3a2b;
+  /* Links, icons, the focus ring, small accents. Passes 4.5:1 on paper. */
+  --color-leaf: #3d6b3f;
+  /* Body text. */
+  --color-ink: #232421;
+  /* Secondary text. Passes 4.5:1 on paper and on mist. */
+  --color-ink-muted: #5a5c55;
+  /* Default page background. */
+  --color-paper: #ffffff;
+  /* Alternate section background: a cool green-grey, deliberately not cream. */
+  --color-mist: #f2f4ee;
+  /* Dividers and borders. */
+  --color-line: #dce0d5;
 }
