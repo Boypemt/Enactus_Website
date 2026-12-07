@@ -4,6 +4,40 @@ import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
 import globals from 'globals';
 
+// A raw hex colour: 3, 4, 6 or 8 hex digits, not part of a longer word.
+const HEX_COLOUR = String.raw`#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9A-Za-z_-])`;
+
+// An arbitrary Tailwind value: the `-[` that opens `mt-[37px]`, `text-[#123456]`,
+// `w-[calc(100%-2rem)]` and friends.
+const ARBITRARY_VALUE = String.raw`-\[`;
+
+const HEX_MESSAGE =
+  'No raw hex colours in components (CLAUDE.md golden rule 4). Use a colour token from @theme in src/styles/global.css, and add a token there if one is genuinely missing.';
+const ARBITRARY_MESSAGE =
+  'No arbitrary Tailwind values in components (CLAUDE.md golden rule 4), e.g. text-[#123456] or mt-[37px]. Use a token from @theme in src/styles/global.css, or add one there.';
+
+/**
+ * Golden rule 4, "tokens only", as lint. It reads string and template literals,
+ * which is where Tailwind class lists and inline styles live.
+ *
+ * Known edge case: an id anchor whose fragment happens to be hex, such as
+ * href="#abc", also matches HEX_COLOUR. Rename the id, or disable the rule on
+ * that one line with a comment saying why.
+ */
+const tokensOnly = {
+  name: 'enactus/tokens-only',
+  files: ['src/components/**/*.{astro,ts}', 'src/pages/**/*.{astro,ts}', 'src/layouts/**/*.{astro,ts}'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      { selector: `Literal[value=/${HEX_COLOUR}/]`, message: HEX_MESSAGE },
+      { selector: `TemplateElement[value.raw=/${HEX_COLOUR}/]`, message: HEX_MESSAGE },
+      { selector: `Literal[value=/${ARBITRARY_VALUE}/]`, message: ARBITRARY_MESSAGE },
+      { selector: `TemplateElement[value.raw=/${ARBITRARY_VALUE}/]`, message: ARBITRARY_MESSAGE },
+    ],
+  },
+};
+
 export default tseslint.config(
   {
     name: 'enactus/ignores',
@@ -34,6 +68,8 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+
+  tokensOnly,
 
   {
     name: 'enactus/disable-type-aware-on-config',
