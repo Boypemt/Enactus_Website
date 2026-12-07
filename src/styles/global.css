@@ -1,5 +1,15 @@
 @import 'tailwindcss';
 
+/* Self-hosted fonts (no Google Fonts CDN).
+   Headings/buttons/nav: IBM Plex Sans Thai 600, 700.
+   Body: Sarabun 400, 600.
+   Each weight file carries @font-face rules per subset with unicode-range,
+   so a browser only downloads the Thai and Latin files it actually needs. */
+@import '@fontsource/ibm-plex-sans-thai/600.css';
+@import '@fontsource/ibm-plex-sans-thai/700.css';
+@import '@fontsource/sarabun/400.css';
+@import '@fontsource/sarabun/600.css';
+
 /* Design tokens (colours, type scale, radii) are added in task 03. */
 @theme {
 }
