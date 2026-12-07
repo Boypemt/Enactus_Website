@@ -80,6 +80,33 @@ English text uses the same families; both include Latin glyphs.
 - Left-align everything except short centred CTA bands.
 - Never use all-caps for Thai or for labels.
 
+### Spacing around English inside Thai
+
+Thai runs without spaces, so an English word, a number with a unit or a code
+term set tight against Thai looks like part of the Thai word. Put **one space
+on each side** of it, in the data as well as in prose:
+
+| | Example |
+|---|---|
+| ✅ | `ค่าทั้งหมดอ่านจาก global.css โดยตรง` |
+| ❌ | `ค่าทั้งหมดอ่านจากglobal.cssโดยตรง` |
+| ✅ | `ความต่างของสี (contrast ratio) ต้องผ่าน AA` |
+| ❌ | `ความต่างของสี(contrast ratio)ต้องผ่าน AA` |
+| ✅ | `ตรวจที่ความกว้าง 360px ก่อน` |
+| ❌ | `ตรวจที่ความกว้าง360pxก่อน` |
+
+This applies to brackets around an English gloss too: the space goes outside
+the bracket, not inside it. Keep the number and its unit together (`360px`,
+`18px`, `65ch`) — the space is only on the outside.
+
+The one place to leave the space out is where Thai punctuation already
+separates the two, e.g. a word in Thai quotation marks. Do not add a space
+before `,` `.` `)` in an English sentence.
+
+In markup, each English or code run also carries `lang="en"` so a screen
+reader switches voice. Write `{' '}` at the end of a JSX-style line rather
+than relying on the newline, which Astro collapses away.
+
 ### Thai line breaks in headings and buttons
 
 Thai is written without spaces between words, so a browser has to decide where
