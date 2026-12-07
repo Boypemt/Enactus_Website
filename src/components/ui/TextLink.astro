@@ -1,0 +1,47 @@
+---
+/**
+ * An inline link inside a sentence. Always underlined: colour alone must never
+ * be the only signal (DESIGN_SYSTEM.md → Accessibility checklist), and `leaf`
+ * on paper is 6.23:1.
+ *
+ * It is deliberately not 48px tall. WCAG 2.2 target size (2.5.8) exempts a
+ * link inside a block of text, and padding one out to 48px would break the
+ * line spacing of the paragraph around it. Anything standalone is a Button.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { getLocale, t } from '../../i18n/utils';
+import { cx } from '../../lib/cx';
+import { externalAttrs } from '../../lib/links';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** Opens in a new tab, with an icon and a note for screen readers. */
+  external?: boolean;
+  class?: string;
+}
+
+const { href, external = false, class: className, ...rest } = Astro.props;
+
+const locale = getLocale(Astro);
+---
+
+<a
+  href={href}
+  class={cx(
+    'text-leaf underline underline-offset-4',
+    'transition-colors duration-150 hover:text-forest motion-reduce:transition-none',
+    className,
+  )}
+  {...externalAttrs(external)}
+  {...rest}
+>
+  <slot />
+  {external && (
+    <>
+      <Icon name="external-link" size={16} class="ml-1 inline align-middle" />
+      <span class="sr-only">{t(locale, 'a11y.newTab')}</span>
+    </>
+  )}
+</a>
