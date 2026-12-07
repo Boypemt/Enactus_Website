@@ -15,21 +15,28 @@
    This file is the one place a hex may be written. */
 @theme static {
   /* ---- Colour ------------------------------------------------------------
-     Contrast rules from DESIGN_SYSTEM.md:
-       ink on yellow     ✅ ~12:1
-       paper on forest   ✅ ~11:1
-       yellow on forest  ✅ ~7:1   (the only background yellow text may sit on)
-       yellow on paper   ❌ never
+     Contrast rules from DESIGN_SYSTEM.md, measured with src/lib/contrast.ts:
+       ink on yellow     ✅ 9.64:1
+       paper on forest   ✅ 12.39:1
+       yellow on forest  ✅ 7.65:1  (the only background yellow text may sit on)
+       yellow on paper   ❌ 1.62:1, never
      The styleguide page measures all of these rather than trusting the table. */
 
   /* ⚠️ Starting value only. Eyedrop the exact yellow from the official Enactus
      logo SVG as soon as the team provides it (src/assets/brand/), then change
      this one token. Never use it as text on paper or mist. */
   --color-yellow: #ffc20e;
+  /* Hover/active fill for a yellow button. Derived from --color-yellow, so it
+     has to be re-derived when the official yellow replaces the value above.
+     ink on it measures 8.11:1. */
+  --color-yellow-deep: #f0b000;
   /* Soft background behind callouts. */
   --color-yellow-soft: #fff3c4;
   /* Dark sections: the join CTA and the footer. */
   --color-forest: #1e3a2b;
+  /* Hover/active fill for a forest button. paper on it measures 15.14:1 and
+     yellow on it 9.34:1. */
+  --color-forest-deep: #152a1e;
   /* Links, icons, the focus ring, small accents. Passes 4.5:1 on paper. */
   --color-leaf: #3d6b3f;
   /* Body text. */

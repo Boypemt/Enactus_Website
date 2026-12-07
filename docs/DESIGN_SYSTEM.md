@@ -25,8 +25,10 @@ Define these in `src/styles/global.css` inside `@theme`, as `--color-*`.
 | Token | Hex | Use |
 |---|---|---|
 | `yellow` | `#FFC20E` ⚠️ start value. Eyedrop the exact yellow from the official Enactus logo SVG once the team provides it, then update this one token | Hero field, primary button fill, highlights. **Never use it as text on white or paper.** |
+| `yellow-deep` | `#F0B000` | Hover/active fill of a yellow button only. Derived from `yellow`, so re-derive it when the official yellow lands |
 | `yellow-soft` | `#FFF3C4` | Soft backgrounds behind callouts |
 | `forest` | `#1E3A2B` | Dark sections (join CTA, footer), headings on light backgrounds if needed |
+| `forest-deep` | `#152A1E` | Hover/active fill of a forest button only |
 | `leaf` | `#3D6B3F` | Links, icons, focus ring, small accents. It passes 4.5:1 on paper |
 | `ink` | `#232421` | Body text |
 | `ink-muted` | `#5A5C55` | Secondary text. It passes 4.5:1 on paper and mist |
@@ -52,6 +54,10 @@ styleguide.
 | ink-muted on mist | ✅ AA | 6.12:1 |
 | leaf on paper | ✅ AA | 6.23:1 |
 | leaf on mist | ✅ AA | 5.62:1 |
+| ink on yellow-deep | ✅ AA | 8.11:1 |
+| paper on forest-deep | ✅ AA | 15.14:1 |
+| yellow on forest-deep | ✅ AA | 9.34:1 |
+| leaf on yellow (focus ring, not text) | ✅ 3:1 for UI | 3.84:1 |
 
 `line` (#DCE0D5) on paper is **1.34:1**. That is fine for a plain divider, but
 it is decorative only: never let it be the one thing that carries meaning, and
@@ -209,7 +215,7 @@ Every component is typed with a `Props` interface, and every variant is listed h
 
 | Component | Props / variants | Notes |
 |---|---|---|
-| `Button` | `variant: 'primary' \| 'secondary' \| 'ghost' \| 'onDark'`, `size: 'md' \| 'lg'`, `href?`, `external?`, `iconStart?`, `iconEnd?`, `fullWidth?`, `type?` | Renders `<a>` when `href` is set, otherwise `<button>`. `external` adds `target="_blank" rel="noopener"`, an external icon and a screen-reader note "(เปิดหน้าต่างใหม่)". Min height 48px. Variants: primary = yellow/ink; secondary = forest/paper; ghost = ink text with underline on hover; onDark = yellow on forest. |
+| `Button` | `variant: 'primary' \| 'secondary' \| 'ghost' \| 'onDark'`, `size: 'md' \| 'lg'`, `href?`, `external?`, `iconStart?`, `iconEnd?`, `fullWidth?`, `type?`, `disabled?` | Renders `<a>` when `href` is set, otherwise `<button>`. `external` adds `target="_blank" rel="noopener"`, an external icon and a screen-reader note "(เปิดหน้าต่างใหม่)". Min height 48px. `disabled` uses the native attribute on a `<button>`; a link cannot be disabled, so it renders without `href` and announces `aria-disabled`, staying focusable so the state is discoverable. Variants: primary = yellow/ink; secondary = forest/paper; ghost = ink text with underline on hover; onDark = yellow on forest. |
 | `TextLink` | `href`, `external?` | Inline link in `leaf`, always underlined (`underline-offset-4`) |
 | `Container` | `size: 'prose' \| 'default' \| 'wide'`, `as?` | |
 | `Section` | `tone: 'paper' \| 'mist' \| 'yellow' \| 'forest'`, `spacing: 'md' \| 'lg'`, `id?`, `labelledBy?` | Sets the background and text colour for each tone, so children never set colours themselves |
