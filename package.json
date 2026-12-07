@@ -17,6 +17,8 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
+    "site:check": "node ./scripts/site-check.mjs",
+    "site:check:url": "node ./scripts/site-check.mjs",
     "astro": "astro",
     "prepare": "husky"
   },
