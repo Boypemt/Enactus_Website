@@ -83,3 +83,103 @@
      sticky header off the page once it is scrolled past. */
   --shadow-lift: 0 1px 2px rgb(35 36 33 / 0.06), 0 4px 12px rgb(35 36 33 / 0.08);
 }
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* Stop iOS Safari inflating text when the phone is turned sideways. */
+    -webkit-text-size-adjust: 100%;
+    /* Thai tone marks sit above the line; never let them be clipped. */
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100svh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    /* Thai has no spaces between words, so a browser may break a compound
+       word in two. keepTogether() in src/lib/thai.ts puts U+2060 WORD JOINER
+       where a break must not happen; see docs/DESIGN_SYSTEM.md. */
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  a {
+    color: var(--color-leaf);
+    text-underline-offset: 4px;
+    transition: color 150ms ease;
+  }
+
+  /* Buttons and nav use the heading face, as the design system specifies. */
+  button,
+  [type='button'],
+  [type='submit'],
+  [type='reset'] {
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+
+  /* 3px leaf ring, 2px offset, visible on paper and mist alike. */
+  :focus-visible {
+    outline: 3px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+
+  /* On forest and on yellow, the leaf ring disappears. Put .on-dark on the
+     element, or on any ancestor, to switch the ring to yellow. */
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-yellow);
+  }
+
+  ::selection {
+    background-color: var(--color-yellow-soft);
+    color: var(--color-ink);
+  }
+
+  /* The site has exactly one automatic animation (the LeafFrame midrib). This
+     turns that, and every transition, off for anyone who asks for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
