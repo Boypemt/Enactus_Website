@@ -17,7 +17,12 @@ describe('TextLink', () => {
 
     expect(html).toContain('underline');
     expect(html).toContain('underline-offset-4');
-    expect(html).toContain('text-leaf');
+  });
+
+  it('sets no colour of its own, leaving global.css to pick one per tone', async () => {
+    const html = await render({ href: '/about' });
+
+    expect(html).not.toMatch(/class="[^"]*text-(leaf|forest|ink)/);
   });
 
   it('opens an external link in a new tab and says so', async () => {

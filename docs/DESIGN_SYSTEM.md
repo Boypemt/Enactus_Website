@@ -54,6 +54,11 @@ styleguide.
 | ink-muted on mist | ✅ AA | 6.12:1 |
 | leaf on paper | ✅ AA | 6.23:1 |
 | leaf on mist | ✅ AA | 5.62:1 |
+| ink-muted on yellow | ❌ | 4.12:1, under AA. Quiet text on a yellow band stays `ink` |
+| leaf on yellow (as text) | ❌ | 3.84:1, under AA. A link on a yellow band is `forest` (7.65:1) |
+| leaf on forest | ❌ | 1.90:1, never. A link on a forest band is `yellow` (7.65:1) |
+| line on forest | ✅ AA | 9.23:1, the quiet text colour on a dark band |
+| yellow-soft on forest | ✅ AA | 11.14:1, the link hover on a dark band |
 | ink on yellow-deep | ✅ AA | 8.11:1 |
 | paper on forest-deep | ✅ AA | 15.14:1 |
 | yellow on forest-deep | ✅ AA | 9.34:1 |

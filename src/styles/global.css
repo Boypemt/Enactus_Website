@@ -155,10 +155,38 @@
     line-height: var(--text-lead--line-height);
   }
 
+  /* Link colour lives here, per tone, rather than in TextLink, because leaf
+     only works on light bands. Measured: leaf on paper 6.23:1 and on mist
+     5.62:1, but on forest 1.9:1 and on yellow 3.84:1 — a link in a forest
+     band would have been unreadable, and one on a yellow band under AA.
+     Section marks its band with .on-dark or .on-yellow and these follow.
+     A Button sets its colour with a class, which wins over these. */
   a {
     color: var(--color-leaf);
     text-underline-offset: 4px;
     transition: color 150ms ease;
+  }
+
+  a:hover {
+    color: var(--color-forest);
+  }
+
+  /* yellow on forest 7.65:1, yellow-soft on forest 11.1:1. */
+  .on-dark a {
+    color: var(--color-yellow);
+  }
+
+  .on-dark a:hover {
+    color: var(--color-yellow-soft);
+  }
+
+  /* forest on yellow 7.65:1, ink on yellow 9.64:1. */
+  .on-yellow a {
+    color: var(--color-forest);
+  }
+
+  .on-yellow a:hover {
+    color: var(--color-ink);
   }
 
   /* Buttons and nav use the heading face, as the design system specifies. */
@@ -190,6 +218,23 @@
      shows where an outline width is actually set, which is the card. */
   .on-dark :has(:focus-visible) {
     outline-color: var(--color-yellow);
+  }
+
+  /* Secondary text that survives every tone. Measured: ink-muted is 6.78:1 on
+     paper and 6.12:1 on mist, but only 4.1:1 on yellow — under AA — so quiet
+     text on a yellow band stays ink. On forest, line is 9.2:1, dimmer than
+     paper's 12.39:1 without being hard to read. Section adds .on-dark and
+     .on-yellow, so a component never has to know which band it is in. */
+  .text-quiet {
+    color: var(--color-ink-muted);
+  }
+
+  .on-dark .text-quiet {
+    color: var(--color-line);
+  }
+
+  .on-yellow .text-quiet {
+    color: var(--color-ink);
   }
 
   ::selection {

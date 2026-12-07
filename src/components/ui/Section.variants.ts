@@ -7,11 +7,15 @@ import { variants } from '../../lib/cx';
  * `on-dark` switches the focus ring from leaf to yellow (see global.css). Only
  * forest needs it: leaf on yellow measures 3.84:1, which clears the 3:1 that
  * a non-text indicator needs.
+ *
+ * `on-yellow` is the other half of that marker pair, and exists for .text-quiet:
+ * ink-muted on yellow is 4.1:1, under AA, so quiet text on a yellow band has
+ * to stay ink.
  */
 export const sectionTones = variants({
   paper: 'bg-paper text-ink',
   mist: 'bg-mist text-ink',
-  yellow: 'bg-yellow text-ink',
+  yellow: 'on-yellow bg-yellow text-ink',
   forest: 'on-dark bg-forest text-paper',
 });
 
