@@ -81,36 +81,66 @@ English text uses the same families; both include Latin glyphs.
 - Never use all-caps for Thai or for labels.
 
 ### Thai line breaks in headings and buttons
-Thai is written without spaces between words, so a browser guesses where a line
-may break. The guess is often wrong on compound words, and a heading can end up
-reading as two unrelated words:
+
+Thai is written without spaces between words, so a browser has to decide where
+a line may break. The worry is that it splits a compound word and the heading
+reads as two unrelated words, e.g. "สิ่งแวดล้อม" (environment) becoming
+"สิ่ง" + "แวดล้อม".
+
+**Measured first.** Chromium already breaks Thai at dictionary word boundaries
+(it uses ICU's Thai dictionary). Across every phrase in `docs/CONTENT.md` that
+we tested, at widths from 150px to 330px, it never split a compound word:
 
 ```
-ใช้ธุรกิจแก้ปัญหาชุมชนและสิ่ง
-แวดล้อม                       ← "สิ่งแวดล้อม" (environment) split into "สิ่ง" + "แวดล้อม"
+ใช้ธุรกิจแก้ปัญหาชุมชนและสิ่งแวดล้อม  @200px →  ใช้ธุรกิจแก้ | ปัญหาชุมชน | และสิ่งแวดล้อม
+เราคุยกับผู้ใหญ่บ้าน                  @180px →  เราคุยกับ | ผู้ใหญ่บ้าน
 ```
 
-**Rule.** In **heading and button strings**, put **U+2060 WORD JOINER** between
-the parts of a compound word that must never be split. It is a zero-width
-character with no visual effect: it only tells the browser "not here".
+**U+2060 WORD JOINER makes this worse, not better.** The joiner splits the text
+run that the dictionary analyses, so Chromium loses the good break points on
+both sides of it and falls back to breaking between characters:
 
-- It belongs in **the data** — `src/i18n/*.json`, `src/content/`, `src/data/` —
-  never in a component. A component renders the string it is given.
-- Build it with the `keepTogether(...parts)` helper in `src/lib/thai.ts` rather
-  than typing an invisible character into a JSON file by hand.
-- Use it only where a bad break actually hurts: headings, buttons, nav labels
-  and short labels. Leave body text alone, or long paragraphs lose the ability
-  to wrap and start overflowing on a 360px screen.
-- Do not reach for `white-space: nowrap`, which cannot wrap at all and will
-  overflow, or for `word-break`, which breaks in worse places.
+```
+ทีมนักศึกษามหาวิทยาลัยเชียงใหม่             @256px →  ทีมนักศึกษา | มหาวิทยาลัยเชียงใหม่
+ทีมนักศึกษา⁠[U+2060]⁠มหาวิทยาลัยเชียงใหม่   @256px →  ทีม | นักศึกษา⁠มหาวิทยาลัย | เชียงใหม่
+```
+
+The joiner did not even keep the two parts together, and at `text-h2` on a
+360px screen the same string **overflowed horizontally**, which the site check
+reports as an error.
+
+#### The rule
+
+1. **Write Thai plainly and let the browser break it.** Do not scatter word
+   joiners through headings as a precaution. Nothing in `docs/CONTENT.md`
+   currently needs one.
+2. If you do find a real bad break — a screenshot at 360px, not a guess —
+   `keepTogether(...parts)` in `src/lib/thai.ts` joins parts with
+   **U+2060 WORD JOINER**, a zero-width character meaning "no break here".
+3. **The fix lives in the data** — `src/i18n/*.json`, `src/content/`,
+   `src/data/` — never in a component. A component renders the string it is
+   given. Build the string with the helper rather than typing an invisible
+   character into a JSON file by hand.
+4. **Only in headings, buttons, nav and short labels.** Never in body text: a
+   long paragraph that cannot wrap overflows a 360px screen.
+5. **Re-check at 360px after adding one**, with `npm run site:check`. The
+   overflow check is what catches a joiner that backfired.
+6. Never use `white-space: nowrap` (it cannot wrap at all and will overflow) or
+   `word-break` (it breaks in worse places).
 
 ```ts
-// in src/i18n/th.json, written via the helper
-keepTogether('สิ่ง', 'แวดล้อม'); // → "สิ่ง⁠แวดล้อม"
+import { keepTogether, stripWordJoiners } from '../lib/thai';
+
+keepTogether('สิ่ง', 'แวดล้อม'); // 'สิ่ง⁠แวดล้อม'
+stripWordJoiners(text); // for <title>, aria-label, slugs: the joiner is still a character
 ```
 
-Check it the way a visitor would: at 360px, with the heading at `text-h1`.
-The styleguide shows the same sentence with and without the joiner.
+The styleguide shows the same sentence with and without the joiner at 360px, so
+the effect can be seen rather than taken on trust.
+
+> ⚠️ Measured in Chromium only, which is what the site check runs. Safari on
+> iPhone and Firefox use different line-breaking implementations. If the team
+> reports a bad break on a real phone, re-measure there before adding a joiner.
 
 ## Spacing, radius, shadow
 - **Spacing:** Tailwind's default 4px scale.
