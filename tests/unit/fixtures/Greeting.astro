@@ -1,0 +1,15 @@
+---
+// A test fixture, not a real component. It exists so the Astro Container API
+// wiring has something tiny to render; the actual UI primitives arrive in
+// task 04 (docs/prompts/04-ui-primitives.md).
+interface Props {
+  name: string;
+  lang?: 'th' | 'en';
+}
+
+const { name, lang = 'th' } = Astro.props;
+---
+
+<p class="greeting" lang={lang}>
+  {name}
+</p>

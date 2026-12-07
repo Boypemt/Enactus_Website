@@ -38,7 +38,7 @@ export default defineConfig([
 
   {
     name: 'enactus/node-scripts',
-    files: ['*.{js,mjs,cjs}', 'scripts/**/*.{js,mjs,cjs}'],
+    files: ['*.{js,mjs,cjs}'],
     languageOptions: { globals: globals.node },
   },
 
@@ -73,7 +73,7 @@ export default defineConfig([
 
   {
     name: 'enactus/disable-type-aware-on-config',
-    files: ['*.config.{js,mjs,ts}', 'scripts/**'],
+    files: ['*.config.{js,mjs,ts}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
 ]);
