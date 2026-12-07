@@ -166,8 +166,10 @@
     outline-offset: 2px;
   }
 
-  /* On forest and on yellow, the leaf ring disappears. Put .on-dark on the
-     element, or on any ancestor, to switch the ring to yellow. */
+  /* On forest the leaf ring all but disappears. Put .on-dark on the element,
+     or on any ancestor, to switch the ring to yellow; Section does it for the
+     forest tone. Yellow does not need it: leaf on yellow measures 3.84:1,
+     which clears the 3:1 a non-text indicator needs. */
   .on-dark :focus-visible,
   .on-dark:focus-visible {
     outline-color: var(--color-yellow);

@@ -1,0 +1,45 @@
+---
+/**
+ * A full-bleed band of one tone. Put a Container inside it for the measure.
+ *
+ * Pass `labelledBy` with the id of the heading inside, so the section is a
+ * named landmark; without a name a <section> is not exposed as a region at
+ * all, which is the right default for a band that is purely visual.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import {
+  sectionSpacing,
+  sectionTones,
+  type SectionSpacing,
+  type SectionTone,
+} from './Section.variants';
+
+interface Props extends HTMLAttributes<'section'> {
+  tone?: SectionTone;
+  spacing?: SectionSpacing;
+  id?: string;
+  /** id of the heading that names this section. */
+  labelledBy?: string;
+  class?: string;
+}
+
+const {
+  tone = 'paper',
+  spacing = 'lg',
+  id,
+  labelledBy,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledBy}
+  class={cx(sectionTones(tone), sectionSpacing(spacing), className)}
+  {...rest}
+>
+  <slot />
+</section>
