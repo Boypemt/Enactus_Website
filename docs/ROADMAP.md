@@ -7,7 +7,8 @@ Once PR 02 is merged, Vercel gives every PR a preview link and turns `main` into
 |---|---|---|---|---|
 | 01 | `chore/bootstrap` | chore: bootstrap Astro + TS + Tailwind v4 + fonts | `prompts/01-bootstrap.md` | — |
 | 02 | `chore/quality-ci` | chore(ci): lint, format, commit hooks, tests and CI | `prompts/02-quality-ci.md` | 01 |
-| 03 | `feat/design-tokens` | feat(ui): design tokens, base styles and styleguide page | `prompts/03-design-tokens.md` | 02 |
+| 02b | `test/site-check` | test: automatic site check with crawler, axe and screenshots | `prompts/02b-site-check.md` | 02 |
+| 03 | `feat/design-tokens` | feat(ui): design tokens, base styles and styleguide page | `prompts/03-design-tokens.md` | 02b |
 | 04 | `feat/ui-primitives` | feat(ui): core UI primitives (Button, Section, Card…) | `prompts/04-ui-primitives.md` | 03 |
 | 05 | `feat/i18n-layout` | feat(layout): TH/EN routing, base layout, header, footer | `prompts/05-i18n-layout.md` | 04 |
 | 06 | `feat/content-model` | feat(content): collections, schemas and verified data | `prompts/06-content-model.md` | 05 |
@@ -31,6 +32,7 @@ PRs 08–11 are independent of each other. You may do them in any order.
 ## Review checklist for every PR (you, before merging)
 - [ ] Commits are small and each message explains one change
 - [ ] CI is green and the Vercel preview opens
+- [ ] `site-check` report has no errors (ask Claude to read `site-check/report.md` and the screenshots)
 - [ ] Checked at phone width (360px) and with the keyboard only (Tab / Enter / Esc)
 - [ ] No repeated markup: buttons, cards and headers come from `ui/` components
 - [ ] No made-up facts; every new claim has a source in CONTENT.md
