@@ -56,7 +56,7 @@ docs: explain how the team edits content
 ```
 
 Allowed scopes: `app`, `ui`, `layout`, `sections`, `content`, `i18n`, `seo`,
-`ci`, `deps`, `docs`, `test`. The scope is optional; the type is not.
+`ci`, `deps`, `docs`, `lib`, `test`. The scope is optional; the type is not.
 
 ### Branches and pull requests
 
