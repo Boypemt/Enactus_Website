@@ -60,6 +60,13 @@ const PAIRS: { text: string; background: string; note?: string }[] = [
  * split. See docs/DESIGN_SYSTEM.md → Typography → Thai line breaks.
  */
 const PLAIN_SENTENCE = 'ทีมนักศึกษามหาวิทยาลัยเชียงใหม่';
+
+/**
+ * Which type tokens are heading sizes. A sample has to be shown in the family
+ * and weight it will really be used in: a body size set in IBM Plex Sans Thai
+ * at 700 says nothing about how Sarabun 400 reads at that size.
+ */
+const HEADING_SIZES = new Set(['--text-h1', '--text-h2', '--text-h3']);
 ---
 
 <html lang="th">
@@ -192,7 +199,12 @@ const PLAIN_SENTENCE = 'ทีมนักศึกษามหาวิทย�
                 {step.lineHeight ?? '—'}
               </dt>
               <dd
-                class="mt-2 ml-0 font-heading font-bold"
+                class:list={[
+                  'mt-2 ml-0',
+                  HEADING_SIZES.has(step.name)
+                    ? 'font-heading font-bold'
+                    : 'max-w-prose font-body font-normal',
+                ]}
                 style={`font-size: var(${step.name}); line-height: var(${step.name}--line-height)`}
               >
                 {SAMPLE}
@@ -201,7 +213,7 @@ const PLAIN_SENTENCE = 'ทีมนักศึกษามหาวิทย�
           ))}
           <div class="border-t border-line py-6">
             <dt class="text-small text-ink-muted" lang="en">
-              <code>--font-body</code> · Sarabun 400, body size
+              <code>--font-body</code> · Sarabun 400, default body size
             </dt>
             <dd class="mt-2 ml-0 max-w-prose">{SAMPLE}</dd>
           </div>
