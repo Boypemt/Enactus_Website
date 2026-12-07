@@ -111,8 +111,8 @@
     font-weight: 700;
     /* Thai has no spaces between words, so the browser decides where a line
        may break. Chromium does this well with its Thai dictionary; write the
-       copy plainly and leave it alone. See docs/DESIGN_SYSTEM.md → Typography
-       → Thai line breaks before reaching for a word joiner. */
+       copy plainly and leave it alone. If a break reads badly, rephrase the
+       string. See docs/DESIGN_SYSTEM.md → Typography → Thai line breaks. */
     text-wrap: balance;
   }
 

@@ -16,7 +16,6 @@ import {
   formatRatio,
   passesAaNormal,
 } from '../lib/contrast';
-import { keepTogether, stripWordJoiners } from '../lib/thai';
 import { parseTokens, tokensInGroup, typeScale } from '../lib/tokens';
 
 const css = fs.readFileSync(path.join(process.cwd(), 'src/styles/global.css'), 'utf8');
@@ -56,15 +55,11 @@ const PAIRS: { text: string; background: string; note?: string }[] = [
 ];
 
 /**
- * The same sentence, with and without the word joiner, in a 16rem box so both
- * have to wrap. Measured in Chromium at 256px:
- *   plain  -> 2 lines, breaking between words, proper noun intact
- *   joined -> 3 lines, breaking inside the first word, and the joined parts
- *             still land on different lines
- * See docs/DESIGN_SYSTEM.md → Typography → Thai line breaks.
+ * One plain Thai sentence in a 16rem box so it has to wrap. Measured in
+ * Chromium at 256px: two lines, the break lands between words and no word is
+ * split. See docs/DESIGN_SYSTEM.md → Typography → Thai line breaks.
  */
 const PLAIN_SENTENCE = 'ทีมนักศึกษามหาวิทยาลัยเชียงใหม่';
-const JOINED_SENTENCE = keepTogether('ทีมนักศึกษา', 'มหาวิทยาลัยเชียงใหม่');
 ---
 
 <html lang="th">
@@ -221,43 +216,24 @@ const JOINED_SENTENCE = keepTogether('ทีมนักศึกษา', 'ม�
           การตัดบรรทัดภาษาไทย <span lang="en">— Thai line breaks</span>
         </h2>
         <p class="mt-2 max-w-prose text-ink-muted">
-          ภาษาไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงต้องเดาจุดขึ้นบรรทัดใหม่ จากการทดสอบพบว่า{' '}
-          <span lang="en">Chromium</span> ตัดคำได้ถูกต้องอยู่แล้ว และการใส่{' '}
-          <span lang="en">U+2060 WORD JOINER</span> กลับทำให้แย่ลง ดูรายละเอียดใน{' '}
+          ภาษาไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงต้องเดาจุดขึ้นบรรทัดใหม่ จากการวัดพบว่า{' '}
+          <span lang="en">Chromium</span> ตัดคำได้ถูกต้องอยู่แล้ว ดังนั้นให้เขียนภาษาไทยแบบธรรมดา
+          ไม่ต้องใส่อักขระพิเศษคั่นคำ ถ้าภาพหน้าจอที่ความกว้าง <span lang="en">360px</span>{' '}
+          แสดงการตัดบรรทัดที่อ่านแล้วแปลก ให้แก้ข้อความใหม่ ดูรายละเอียดใน{' '}
           <code lang="en">docs/DESIGN_SYSTEM.md</code>
         </p>
 
-        <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <div class="rounded-media border border-line p-4">
-            <p class="text-small text-ink-muted" lang="en">
-              Plain text — the browser breaks at word boundaries
-            </p>
-            <h3 class="mt-3 max-w-3xs bg-mist p-2">{PLAIN_SENTENCE}</h3>
-            <p class="mt-2 text-small text-ink-muted" lang="en">
-              ✅ Breaks between words. “มหาวิทยาลัยเชียงใหม่” stays whole.
-            </p>
-          </div>
-          <div class="rounded-media border border-line p-4">
-            <p class="text-small text-ink-muted" lang="en">
-              With <code>keepTogether(…)</code> — the joiner interrupts the dictionary
-            </p>
-            <h3 class="mt-3 max-w-3xs bg-yellow-soft p-2">{JOINED_SENTENCE}</h3>
-            <p class="mt-2 text-small text-ink-muted" lang="en">
-              ⚠️ The break moves, and the two joined parts still end up on different
-              lines. Narrower still, it breaks inside “นักศึกษา”.
-            </p>
-          </div>
+        <div class="mt-6 max-w-prose rounded-media border border-line p-4">
+          <p class="text-small text-ink-muted" lang="en">
+            Plain text in a 16rem box, so it has to wrap
+          </p>
+          <h3 class="mt-3 max-w-3xs bg-mist p-2">{PLAIN_SENTENCE}</h3>
+          <p class="mt-2 text-small text-ink-muted" lang="en">
+            Measured in Chromium at 256px: two lines, with the break between{' '}
+            <span lang="th">ทีมนักศึกษา</span> and <span lang="th">มหาวิทยาลัยเชียงใหม่</span>.
+            Neither word is split.
+          </p>
         </div>
-
-        <p class="mt-4 max-w-prose text-small text-ink-muted" lang="en">
-          Both boxes are the same width and hold the same text: stripping the joiners
-          gives “{stripWordJoiners(JOINED_SENTENCE)}”, which is{' '}
-          {stripWordJoiners(JOINED_SENTENCE) === PLAIN_SENTENCE
-            ? 'identical to the left-hand string'
-            : 'DIFFERENT TEXT — fix the sample'}
-          . So write Thai plainly, and reach for <code>keepTogether()</code> only when a
-          screenshot at 360px shows a break that genuinely reads wrong.
-        </p>
       </section>
 
       <!-- ---------- Radius, shadow, focus ---------- -->
