@@ -17,6 +17,8 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
+    "site:check": "node ./scripts/site-check.mjs",
+    "site:check:url": "node ./scripts/site-check.mjs",
     "astro": "astro",
     "prepare": "husky"
   },
@@ -29,9 +31,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "astro-eslint-parser": "^3.2.0",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",

@@ -1,0 +1,92 @@
+name: Site check (Vercel preview)
+
+# Vercel reports each deployment back to GitHub as a deployment_status event.
+# When a Preview goes live, crawl the real deployment rather than a local
+# build, so what reviewers look at is what was checked.
+on: deployment_status
+
+concurrency:
+  group: site-check-preview-${{ github.event.deployment.environment }}-${{ github.event.deployment.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site-check:
+    name: Crawl the preview deployment
+    # Only successful Preview deployments. Production is checked by the
+    # site-check job in ci.yml on push to main.
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      contains(github.event.deployment.environment, 'Preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Work out which URL to check
+        id: target
+        env:
+          ENVIRONMENT_URL: ${{ github.event.deployment_status.environment_url }}
+          TARGET_URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          url="$ENVIRONMENT_URL"
+          if [ -z "$url" ]; then
+            url="$TARGET_URL"
+          fi
+          if [ -z "$url" ]; then
+            echo "The deployment_status event carried no URL to check." >&2
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Checking $url"
+
+      - name: Check out the commit that was deployed
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.deployment.sha }}
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(npm pkg get devDependencies.@playwright/test --workspaces=false | tr -d '\"^~')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run the site check against the preview
+        # With Vercel Deployment Protection on, an unauthenticated request gets
+        # 401. The bypass secret is sent as a header by the Playwright config
+        # when this variable is set. See the "Site check" section of README.md.
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: npm run site:check:url -- "${{ steps.target.outputs.url }}"
+
+      - name: Upload the site check report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-check-preview
+          path: site-check
+          if-no-files-found: error
+          retention-days: 7

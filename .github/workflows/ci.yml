@@ -54,3 +54,53 @@ jobs:
           path: dist
           if-no-files-found: error
           retention-days: 7
+
+  site-check:
+    name: Site check (crawler, axe, screenshots)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(npm pkg get devDependencies.@playwright/test --workspaces=false | tr -d '\"^~')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run the site check
+        run: npm run site:check
+
+      - name: Upload the site check report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-check
+          path: site-check
+          if-no-files-found: error
+          retention-days: 7
