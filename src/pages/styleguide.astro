@@ -16,6 +16,32 @@ import {
   formatRatio,
   passesAaNormal,
 } from '../lib/contrast';
+import Accordion from '../components/ui/Accordion.astro';
+import Badge from '../components/ui/Badge.astro';
+import { badgeTones } from '../components/ui/Badge.variants';
+import Button from '../components/ui/Button.astro';
+import { buttonSizes, buttonVariants } from '../components/ui/Button.variants';
+import Card from '../components/ui/Card.astro';
+import { cardTones } from '../components/ui/Card.variants';
+import Container from '../components/ui/Container.astro';
+import { containerSizes } from '../components/ui/Container.variants';
+import CtaBand from '../components/ui/CtaBand.astro';
+import Heading from '../components/ui/Heading.astro';
+import { headingSizes } from '../components/ui/Heading.variants';
+import Icon from '../components/ui/Icon.astro';
+import { iconNames } from '../components/ui/icons';
+import LeafFrame from '../components/ui/LeafFrame.astro';
+import { leafSizes } from '../components/ui/LeafFrame.variants';
+import Section from '../components/ui/Section.astro';
+import { sectionSpacing, sectionTones } from '../components/ui/Section.variants';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import SmartImage from '../components/ui/SmartImage.astro';
+import SourceLink from '../components/ui/SourceLink.astro';
+import Stat from '../components/ui/Stat.astro';
+import Steps from '../components/ui/Steps.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import Timeline from '../components/ui/Timeline.astro';
+import TimelineItem from '../components/ui/TimelineItem.astro';
 import { parseTokens, tokensInGroup, typeScale } from '../lib/tokens';
 
 const css = fs.readFileSync(path.join(process.cwd(), 'src/styles/global.css'), 'utf8');
@@ -67,6 +93,62 @@ const PLAIN_SENTENCE = 'ทีมนักศึกษามหาวิทย�
  * at 700 says nothing about how Sarabun 400 reads at that size.
  */
 const HEADING_SIZES = new Set(['--text-h1', '--text-h2', '--text-h3']);
+
+/**
+ * Demo data. Every string here is approved copy from docs/CONTENT.md, and
+ * every link is either a page that exists or a source listed there — golden
+ * rule 1 applies to the styleguide as much as to a real page.
+ *
+ * Internal demo links point at the home page on purpose. /contact, /join and
+ * /projects are not built until tasks 08–11, and the site check reports a
+ * link to a page that 404s as an error, which is exactly the behaviour we
+ * want to keep.
+ */
+const DEMO_HREF = '/';
+
+const CMUBS_NEWS = {
+  href: 'https://www.cmubs.cmu.ac.th/blog/2025/07/14/14072025/',
+  label: 'ข่าว CMUBS 14 ก.ค. 2568',
+};
+
+const CMU_NEWS_SEP = {
+  href: 'https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff',
+  label: 'ข่าว มช. 26 ก.ย. 2568',
+};
+
+const DEMO_STEPS = [
+  { title: 'ฟังจากชุมชน', body: 'ลงพื้นที่ คุยกับคนในชุมชน เข้าใจปัญหาและทรัพยากรที่มี' },
+  { title: 'ออกแบบร่วมกัน', body: 'คิดสินค้าหรือบริการกับชุมชน ใช้ของที่มีในพื้นที่' },
+  { title: 'ทดลองขายจริง', body: 'ทดสอบกับลูกค้าจริง ปรับจนขายได้' },
+  { title: 'ส่งต่อให้ชุมชน', body: 'ชุมชนดูแลและหารายได้ต่อได้เอง' },
+];
+
+const DEMO_FAQ = [
+  {
+    q: 'ต้องเรียนคณะบริหารธุรกิจไหม?',
+    a: 'ไม่จำเป็น สมาชิกและอาจารย์ที่ปรึกษามาจากหลายคณะ',
+  },
+];
+
+const DEMO_TIMELINE = [
+  {
+    date: 'มี.ค. 2568',
+    title: 'เตรียมทีมเข้าประกวดระดับประเทศ',
+    body: 'มูลนิธิรากแก้วและ Enactus Global เข้าพบผู้บริหาร มช.',
+  },
+  {
+    date: 'มิ.ย. 2568',
+    title: 'รางวัล Platinum ประเภทโครงการใหม่',
+    body: 'งาน Enactus Thailand National Exposition 2025',
+    source: CMUBS_NEWS,
+  },
+  {
+    date: 'ก.ย. 2568',
+    title: 'ตัวแทนประเทศไทย ในรอบ Early Stage Pitches',
+    body: 'งาน Enactus World Cup 2025 ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ',
+    source: CMU_NEWS_SEP,
+  },
+];
 ---
 
 <html lang="th">
@@ -310,6 +392,391 @@ const HEADING_SIZES = new Set(['--text-h1', '--text-h2', '--text-h3']);
           </div>
         </div>
       </section>
+
+      <!-- ================= Components ================= -->
+      <section class="mt-20" aria-labelledby="components">
+        <h2 id="components">
+          คอมโพเนนต์ <span lang="en">— components</span>
+        </h2>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ทุกตัวแปรของแต่ละคอมโพเนนต์แสดงไว้ที่นี่ รายการตัวแปรอ่านมาจากคอมโพเนนต์โดยตรง ถ้าเพิ่มตัวแปรใหม่
+          หน้านี้จะแสดงเองโดยไม่ต้องแก้ ลิงก์ตัวอย่างชี้ไปหน้าแรก เพราะหน้าอื่นยังไม่ถูกสร้าง
+        </p>
+      </section>
+
+      <!-- ---------- Button ---------- -->
+      <section class="mt-12" aria-labelledby="button">
+        <h3 id="button">
+          <code lang="en">Button</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          สูงอย่างน้อย <span lang="en">48px</span> ทุกตัวแปร กด <kbd lang="en">Tab</kbd>{' '}
+          เพื่อตรวจกรอบโฟกัสบนพื้นทั้งสี่สี
+        </p>
+
+        {buttonSizes.keys.map((size) => (
+          <div class="mt-6">
+            <p class="text-small text-ink-muted" lang="en">
+              size="{size}" — {buttonSizes(size)}
+            </p>
+            <div class="mt-2 flex flex-wrap items-center gap-4 rounded-media bg-mist p-4">
+              {buttonVariants.keys
+                .filter((variant) => variant !== 'onDark')
+                .map((variant) => (
+                  <Button variant={variant} size={size}>
+                    ดูโครงการของเรา
+                  </Button>
+                ))}
+            </div>
+            <div class="on-dark mt-2 flex flex-wrap items-center gap-4 rounded-media bg-forest p-4">
+              <Button variant="primary" size={size}>
+                ติดต่อเรา
+              </Button>
+              <Button variant="onDark" size={size}>
+                ร่วมทีม
+              </Button>
+            </div>
+          </div>
+        ))}
+
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <Button href={DEMO_HREF}>ลิงก์ที่ดูเหมือนปุ่ม</Button>
+          <Button href={CMUBS_NEWS.href} external variant="secondary">
+            เปิดข่าวต้นทาง
+          </Button>
+          <Button iconStart="leaf">มีไอคอนด้านหน้า</Button>
+          <Button iconEnd="arrow-right" variant="ghost">
+            มีไอคอนด้านหลัง
+          </Button>
+          <Button disabled>ปุ่มที่กดไม่ได้</Button>
+          <Button href={DEMO_HREF} disabled variant="secondary">
+            ลิงก์ที่กดไม่ได้
+          </Button>
+        </div>
+
+        <div class="mt-4 max-w-xs">
+          <Button fullWidth>เต็มความกว้าง</Button>
+        </div>
+      </section>
+
+      <!-- ---------- TextLink ---------- -->
+      <section class="mt-12" aria-labelledby="textlink">
+        <h3 id="textlink">
+          <code lang="en">TextLink</code>
+        </h3>
+        <p class="mt-3 max-w-prose">
+          ลิงก์ในประโยค เช่น <TextLink href={DEMO_HREF}>กลับหน้าแรก</TextLink>{' '}
+          หรือลิงก์ออกนอกเว็บไซต์ เช่น{' '}
+          <TextLink href={CMU_NEWS_SEP.href} external>
+            {CMU_NEWS_SEP.label}
+          </TextLink>{' '}
+          ซึ่งจะมีไอคอนและข้อความบอกว่าเปิดหน้าต่างใหม่
+        </p>
+        <div class="on-dark mt-4 rounded-media bg-forest p-4">
+          <p class="max-w-prose">
+            บนพื้นเข้ม ลิงก์เปลี่ยนเป็นสี <code lang="en">yellow</code> โดยอัตโนมัติ เช่น{' '}
+            <TextLink href={DEMO_HREF}>กลับหน้าแรก</TextLink>
+          </p>
+        </div>
+        <div class="on-yellow mt-4 rounded-media bg-yellow p-4">
+          <p class="max-w-prose">
+            บนพื้นเหลือง ลิงก์เปลี่ยนเป็นสี <code lang="en">forest</code> เช่น{' '}
+            <TextLink href={DEMO_HREF}>กลับหน้าแรก</TextLink>
+          </p>
+        </div>
+      </section>
+
+      <!-- ---------- Container and Section ---------- -->
+      <section class="mt-12" aria-labelledby="layout">
+        <h3 id="layout">
+          <code lang="en">Container</code> + <code lang="en">Section</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          <code lang="en">Section</code> กำหนดสีพื้นและสีตัวอักษรของแถบ ส่วน{' '}
+          <code lang="en">Container</code> กำหนดความกว้างและระยะขอบ
+        </p>
+
+        <dl class="mt-4">
+          {containerSizes.keys.map((size) => (
+            <div class="border-t border-line py-3">
+              <dt class="text-small text-ink-muted" lang="en">
+                Container size="{size}" — {containerSizes(size)}
+              </dt>
+              <dd class="mt-1 ml-0">
+                <Container size={size} class="bg-mist py-2">
+                  <span class="text-small" lang="en">
+                    {size}
+                  </span>
+                </Container>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div class="mt-6 space-y-2">
+        {sectionTones.keys.map((tone) => (
+          <Section tone={tone} spacing="md">
+            <Container>
+              <p class="text-small" lang="en">
+                Section tone="{tone}" spacing="md" — {sectionTones(tone)}
+              </p>
+              <p class="mt-2">
+                ข้อความในแถบนี้ไม่ต้องกำหนดสีเอง และ <TextLink href={DEMO_HREF}>ลิงก์</TextLink>{' '}
+                ก็ได้สีที่อ่านออกเสมอ
+              </p>
+            </Container>
+          </Section>
+        ))}
+        <Section tone="mist" spacing="lg">
+          <Container>
+            <p class="text-small" lang="en">
+              Section spacing="lg" — {sectionSpacing('lg')}
+            </p>
+          </Container>
+        </Section>
+      </div>
+
+      <!-- ---------- Heading and SectionHeader ---------- -->
+      <section class="mt-12" aria-labelledby="headings">
+        <h3 id="headings">
+          <code lang="en">Heading</code> + <code lang="en">SectionHeader</code>
+        </h3>
+
+        <div class="mt-4 space-y-3">
+          {headingSizes.keys.map((size) => (
+            <div class="border-t border-line pt-3">
+              <p class="text-small text-ink-muted" lang="en">
+                Heading level={4} size="{size}" — a level 4 that looks like {size}
+              </p>
+              <Heading level={4} size={size}>
+                ผลงานและรางวัล
+              </Heading>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-8 grid gap-8 md:grid-cols-2">
+          <div class="rounded-media border border-line p-4">
+            <p class="text-small text-ink-muted" lang="en">
+              SectionHeader with a lead
+            </p>
+            <SectionHeader
+              class="mt-3"
+              level={3}
+              title="ผลงานและรางวัล"
+              lead="รางวัลและเวทีที่ทีมได้รับเลือก ทุกรายการมีลิงก์ข่าวต้นทาง"
+            />
+          </div>
+          <div class="rounded-media border border-line p-4">
+            <p class="text-small text-ink-muted" lang="en">
+              SectionHeader with a kicker, centred
+            </p>
+            <SectionHeader
+              class="mt-3"
+              level={3}
+              align="center"
+              kicker="2568"
+              title="Enactus World Cup 2025"
+              lead="ตัวแทนประเทศไทย ในรอบ Early Stage Pitches"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Card ---------- -->
+      <section class="mt-12" aria-labelledby="card">
+        <h3 id="card">
+          <code lang="en">Card</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          การ์ดที่มีลิงก์จะคลิกได้ทั้งใบ แต่กด <kbd lang="en">Tab</kbd> แล้วหยุดแค่จุดเดียว{' '}
+          กรอบโฟกัสจะล้อมทั้งใบ ไม่ใช่ล้อมเฉพาะหัวข้อ
+        </p>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {cardTones.keys.map((tone) => (
+            <Card tone={tone} href={DEMO_HREF} title="CMU WhyWaste">
+              <p class="text-small text-ink-muted" lang="en">
+                tone="{tone}", clickable
+              </p>
+              <p>เปลี่ยนใบไม้แห้งที่เป็นเชื้อไฟป่า ให้เป็นจานและชามรักษ์โลก สร้างรายได้ให้ชุมชน</p>
+            </Card>
+          ))}
+          <Card title="Enactus คืออะไร">
+            <p class="text-small text-ink-muted" lang="en">
+              no href: a plain card, not a link
+            </p>
+            <p>Enactus เป็นเครือข่ายนักศึกษาระดับโลก ปัจจุบันมีเครือข่ายใน 6 ทวีป</p>
+          </Card>
+        </div>
+      </section>
+
+      <!-- ---------- Badge ---------- -->
+      <section class="mt-12" aria-labelledby="badge">
+        <h3 id="badge">
+          <code lang="en">Badge</code>
+        </h3>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          {badgeTones.keys.map((tone) => (
+            <Badge tone={tone}>Platinum</Badge>
+          ))}
+          <Badge tone="neutral">2568</Badge>
+        </div>
+      </section>
+
+      <!-- ---------- Icon ---------- -->
+      <section class="mt-12" aria-labelledby="icon">
+        <h3 id="icon">
+          <code lang="en">Icon</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ไอคอนทั้งหมดที่เว็บไซต์ใช้ได้ มาจาก <span lang="en">Lucide</span> โดยค่าเริ่มต้นเป็นภาพประกอบ
+          ไม่ถูกอ่านออกเสียง
+        </p>
+        <ul class="mt-4 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">
+          {iconNames.map((name) => (
+            <li class="flex items-center gap-2 rounded-media border border-line p-3">
+              <Icon name={name} />
+              <code class="text-small" lang="en">
+                {name}
+              </code>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- ---------- SmartImage ---------- -->
+      <section class="mt-12" aria-labelledby="smartimage">
+        <h3 id="smartimage">
+          <code lang="en">SmartImage</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ยังไม่มีรูปจริงในคลัง ดังนั้นที่นี่จึงแสดงพฤติกรรมเมื่อไม่มีรูป คือ <strong>ไม่แสดงอะไรเลย</strong>{' '}
+          ไม่มีกล่องเปล่าและไม่มีคำว่า <span lang="en">“coming soon”</span> ตามกฎข้อ{' '}
+          <span lang="en">1</span> ใน <code lang="en">CLAUDE.md</code>
+        </p>
+        <div class="mt-4 rounded-media border border-dashed border-line p-4">
+          <SmartImage alt="จานใบไม้ที่ชุมชนบ้านซางผลิต" ratio="video" />
+          <p class="text-small text-ink-muted" lang="en">
+            ↑ a SmartImage with no src renders nothing. This dashed box is the
+            styleguide's, not the component's.
+          </p>
+        </div>
+      </section>
+
+      <!-- ---------- LeafFrame ---------- -->
+      <section class="mt-12" aria-labelledby="leafframe">
+        <h3 id="leafframe">
+          <code lang="en">LeafFrame</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          องค์ประกอบประจำตัวของเว็บไซต์ ใช้หน้าละหนึ่งครั้ง เส้นกลางใบวาดตัวเองครั้งเดียวใน{' '}
+          <span lang="en">900ms</span> และจะไม่วาดถ้าผู้ใช้ตั้งค่า{' '}
+          <span lang="en">prefers-reduced-motion</span> ยังไม่มีรูปจริง จึงแสดงใบไม้ทึบ
+        </p>
+        {/* min-w-0 on each cell: the leaf has an intrinsic px width, so a
+            cell that sizes itself to its content would be 480px wide and
+            overflow a 360px screen. */}
+        <div class="mt-4 grid items-end gap-8 sm:grid-cols-3">
+          {leafSizes.keys.map((size) => (
+            <div class="min-w-0">
+              <LeafFrame size={size} />
+              <p class="mt-2 text-small text-ink-muted" lang="en">
+                size="{size}"
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- SourceLink and Stat ---------- -->
+      <section class="mt-12" aria-labelledby="source">
+        <h3 id="source">
+          <code lang="en">SourceLink</code> + <code lang="en">Stat</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ตัวเลขทุกตัวบนเว็บไซต์ต้องมีที่มา <code lang="en">Stat</code> บังคับเรื่องนี้ด้วยชนิดข้อมูล ถ้าไม่ใส่{' '}
+          <code lang="en">source</code> จะไม่ผ่าน <code lang="en">astro check</code>
+        </p>
+        <div class="mt-4 grid gap-6 sm:grid-cols-2">
+          <Stat
+            value="10,000 บาท"
+            label="ทุนรางวัลจากงาน Enactus Thailand National Exposition 2025"
+            source={CMUBS_NEWS}
+          />
+          <div>
+            <p class="text-small text-ink-muted" lang="en">
+              SourceLink on its own
+            </p>
+            <SourceLink
+              class="mt-2"
+              href={CMU_NEWS_SEP.href}
+              label={CMU_NEWS_SEP.label}
+            />
+          </div>
+        </div>
+        <div class="on-dark mt-4 rounded-media bg-forest p-4">
+          <p class="text-small" lang="en">
+            The same SourceLink on forest: .text-quiet switches to `line`, and the link to
+            `yellow`.
+          </p>
+          <SourceLink class="mt-2" href={CMU_NEWS_SEP.href} label={CMU_NEWS_SEP.label} />
+        </div>
+      </section>
+
+      <!-- ---------- Timeline and Steps ---------- -->
+      <section class="mt-12" aria-labelledby="sequence">
+        <h3 id="sequence">
+          <code lang="en">Timeline</code> + <code lang="en">Steps</code>
+        </h3>
+
+        <Timeline class="mt-4">
+          {DEMO_TIMELINE.map((item) => (
+            <TimelineItem
+              date={item.date}
+              title={item.title}
+              body={item.body}
+              source={item.source}
+            />
+          ))}
+        </Timeline>
+
+        <Steps class="mt-10" items={DEMO_STEPS} />
+      </section>
+
+      <!-- ---------- Accordion ---------- -->
+      <section class="mt-12" aria-labelledby="accordion">
+        <h3 id="accordion">
+          <code lang="en">Accordion</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ใช้ <code lang="en">&lt;details&gt;</code> ของเบราว์เซอร์ ไม่มี{' '}
+          <span lang="en">JavaScript</span> กดด้วยคีย์บอร์ดได้ และแถวแต่ละแถวเป็นอิสระต่อกัน
+        </p>
+        <Accordion class="mt-4" items={DEMO_FAQ} />
+      </section>
+
+      <!-- ---------- CtaBand ---------- -->
+      <section class="mt-12" aria-labelledby="ctaband">
+        <h3 id="ctaband">
+          <code lang="en">CtaBand</code>
+        </h3>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          แถบปิดท้ายหน้า ใช้หน้าละหนึ่งครั้ง อยู่บนพื้น <code lang="en">forest</code> เสมอ
+        </p>
+      </section>
+
+      <CtaBand
+        class="mt-4"
+        id="styleguide-cta"
+        title="อยากทำงานกับเรา?"
+        body="ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้โดยตรง"
+        actions={[
+          { label: 'ติดต่อเรา', href: DEMO_HREF },
+          { label: 'ร่วมทีม', href: DEMO_HREF },
+        ]}
+      />
     </main>
   </body>
 </html>
