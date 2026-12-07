@@ -49,6 +49,89 @@ The dev server prints a local URL, usually <http://localhost:4321>.
 | `npm run lint`         | ESLint: Astro, accessibility, TypeScript and the tokens-only rule |
 | `npm run format`       | Rewrite files with Prettier                                       |
 | `npm run format:check` | Fail if anything is unformatted                                   |
+| `npm run site:check`   | Crawl every page and report every problem (see below)             |
+
+## Site check
+
+One command visits **every page on the site**, checks it, and writes a report
+plus screenshots. Nobody has to click through the pages after a change.
+
+```sh
+npm run site:check                                        # build, preview and check locally
+npm run site:check:url -- https://your-deploy.vercel.app  # check a deployment
+```
+
+It runs twice over the site, once as a phone (Pixel 5, 393px) and once as a
+desktop (1280x800), and on each page it checks:
+
+- the HTTP status, and that `/this-page-does-not-exist` really answers 404
+- no `console.error` and no uncaught JavaScript errors
+- no failed requests for CSS, JS, fonts or images
+- exactly one `<h1>`, and it is not empty
+- `<html lang>` matches the route: `th` on Thai pages, `en` under `/en/`
+- a `<title>` that is present and not reused by another page in the same language
+- an `alt` attribute on every `<img>`
+- no sideways scrolling, at the project's own width **and** at 360px
+- every internal link resolves
+- accessibility, with axe against WCAG 2.2 AA
+- no leftover text: `lorem`, `TODO`, `undefined`, `NaN`, `[object Object]` or a
+  raw i18n key showing through
+
+It never stops at the first problem, and it does not hard-code any routes: it
+starts at `/` and `/en/`, then follows every same-origin link it finds, so a new
+page is checked as soon as something links to it.
+
+### Where the output goes
+
+Everything lands in `site-check/`, which is gitignored:
+
+| File                                           | What it is                                                                              |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `site-check/report.md`                         | The short readable version: failures first, then warnings, then one line per clean page |
+| `site-check/report.json`                       | The same findings as data, for a tool or an AI reviewer                                 |
+| `site-check/screenshots/<project>/<route>.png` | A full-page screenshot of every page, e.g. `screenshots/mobile/home.png`                |
+
+The run fails if any page has an **error**. Warnings do not fail it: axe
+findings of moderate or minor impact are warnings, and so are the two things
+that are simply not built yet (the English routes, and a custom 404 page).
+
+Run it with no preview server already on port 4321: the check starts its own,
+so that it always looks at a fresh build rather than whatever was left running.
+
+### In CI
+
+- Every pull request runs the check against a fresh local build and uploads
+  `site-check/` as an artifact named **site-check**, including when it fails.
+- When a Vercel Preview finishes deploying, `site-check-preview.yml` runs the
+  same check against the real preview URL and uploads **site-check-preview**.
+
+### Checking a protected Vercel deployment
+
+If Vercel **Deployment Protection** is on, an unauthenticated request to a
+preview gets `401` and the check cannot read anything. To let it through:
+
+1. In Vercel: **Project → Settings → Deployment Protection → Protection Bypass
+   for Automation**, and create a secret.
+2. In GitHub: **Settings → Secrets and variables → Actions → New repository
+   secret**, named `VERCEL_AUTOMATION_BYPASS_SECRET`, holding that value.
+
+The Playwright config picks the variable up and sends it as the
+`x-vercel-protection-bypass` header, with `x-vercel-set-bypass-cookie: true` so
+later navigations keep working. To check a protected deployment from your own
+machine, set the same variable first:
+
+```sh
+# bash
+VERCEL_AUTOMATION_BYPASS_SECRET=xxx npm run site:check:url -- https://your-deploy.vercel.app
+```
+
+```powershell
+# PowerShell
+$env:VERCEL_AUTOMATION_BYPASS_SECRET = "xxx"
+npm run site:check:url -- https://your-deploy.vercel.app
+```
+
+Without protection on, no secret is needed.
 
 ## Project layout
 
@@ -103,8 +186,8 @@ they can be checked; the design tokens, components and real pages arrive in the
 later tasks listed in `docs/ROADMAP.md`.
 
 Every commit is checked locally by Husky (ESLint and Prettier on staged files,
-commitlint on the message) and every pull request by GitHub Actions. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
+commitlint on the message) and every pull request by GitHub Actions, which also
+runs the [site check](#site-check). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Trademark
 

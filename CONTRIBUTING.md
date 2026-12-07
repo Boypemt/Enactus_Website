@@ -25,7 +25,17 @@ npm test -- --run
 npm run build
 ```
 
-CI runs exactly these, in this order, on every pull request.
+CI runs exactly these, in this order, on every pull request, and then the site
+check:
+
+```sh
+npm run site:check
+```
+
+That crawls every page, checks it for broken links, accessibility, overflow at
+360px and more, and writes `site-check/report.md` plus a screenshot of every
+page. Read the report before you ask for review. The README explains it in
+full under [Site check](README.md#site-check).
 
 ## What the hooks enforce
 
