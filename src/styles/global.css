@@ -175,6 +175,13 @@
     outline-color: var(--color-yellow);
   }
 
+  /* Card draws its ring on itself, with has-focus-visible, because the
+     focused element is the link inside it. Switch that ring too. It only
+     shows where an outline width is actually set, which is the card. */
+  .on-dark :has(:focus-visible) {
+    outline-color: var(--color-yellow);
+  }
+
   ::selection {
     background-color: var(--color-yellow-soft);
     color: var(--color-ink);
