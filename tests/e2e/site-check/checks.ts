@@ -226,10 +226,22 @@ export async function checkOverflow(page: Page): Promise<Issue[]> {
   const issues: Issue[] = [];
   const original = page.viewportSize();
 
-  const measure = async (): Promise<{ scrollWidth: number; innerWidth: number }> =>
+  /**
+   * The width to measure against is `window.innerWidth`, except under mobile
+   * emulation: there Chromium widens the layout viewport to fit overflowing
+   * content, so innerWidth grows with the overflow and the comparison can
+   * never fail. `document.documentElement.clientWidth` keeps reporting the
+   * real viewport, so the narrower of the two is the honest number.
+   */
+  const measure = async (): Promise<{
+    scrollWidth: number;
+    innerWidth: number;
+    clientWidth: number;
+  }> =>
     page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
+      clientWidth: document.documentElement.clientWidth,
     }));
 
   const widest = async (): Promise<string | undefined> =>
@@ -255,12 +267,13 @@ export async function checkOverflow(page: Page): Promise<Issue[]> {
     });
 
   const at = async (label: string): Promise<void> => {
-    const { scrollWidth, innerWidth } = await measure();
-    if (scrollWidth <= innerWidth) return;
+    const { scrollWidth, innerWidth, clientWidth } = await measure();
+    const viewport = Math.min(innerWidth, clientWidth);
+    if (scrollWidth <= viewport) return;
     issues.push({
       check: 'overflow',
       severity: 'error',
-      message: `horizontal overflow at ${label}: scrollWidth ${scrollWidth} > innerWidth ${innerWidth}`,
+      message: `horizontal overflow at ${label}: scrollWidth ${scrollWidth} > viewport ${viewport}`,
       selector: await widest(),
     });
   };

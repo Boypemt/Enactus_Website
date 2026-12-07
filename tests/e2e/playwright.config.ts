@@ -76,7 +76,11 @@ export default defineConfig({
     : {
         command: 'npm run build && npm run preview',
         url: 'http://localhost:4321',
-        reuseExistingServer: !process.env.CI,
+        // Never reuse a server already on 4321. The point of the check is to
+        // look at the code as it is now, and a preview left running from
+        // earlier would quietly serve a stale dist instead. If the port is
+        // busy, Playwright says so, which is the right thing to be told.
+        reuseExistingServer: false,
         timeout: 3 * 60 * 1000,
         stdout: 'ignore',
         stderr: 'pipe',
