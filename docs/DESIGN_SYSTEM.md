@@ -219,7 +219,7 @@ Every component is typed with a `Props` interface, and every variant is listed h
 | `TextLink` | `href`, `external?` | Inline link in `leaf`, always underlined (`underline-offset-4`) |
 | `Container` | `size: 'prose' \| 'default' \| 'wide'`, `as?` | |
 | `Section` | `tone: 'paper' \| 'mist' \| 'yellow' \| 'forest'`, `spacing: 'md' \| 'lg'`, `id?`, `labelledBy?` | Sets the background and text colour for each tone, so children never set colours themselves |
-| `SectionHeader` | `title`, `lead?`, `level?: 2 \| 3`, `align?: 'start' \| 'center'` | No eyebrow by default; an optional `kicker` only when it carries real info |
+| `SectionHeader` | `title`, `lead?`, `level?: 2 \| 3`, `size?`, `align?: 'start' \| 'center'`, `kicker?`, `id?` | No eyebrow by default; an optional `kicker` only when it carries real info. The lead is a size, not a colour: muting it would fail on the forest tone, and Section already owns the text colour. Give `id` the same value as the Section's `labelledBy` to name the landmark |
 | `Heading` | `level: 1..4`, `size?: 'h1' \| 'h2' \| 'h3'` | The visual size is separate from the semantic level |
 | `Card` | `href?`, `media?`, `tone?: 'paper' \| 'mist'` | Border `line`, `radius-media`, no shadow. The whole card is clickable via a stretched link, keeping one tab stop |
 | `Badge` | `tone: 'yellow' \| 'leaf' \| 'neutral'` | For award level and year |

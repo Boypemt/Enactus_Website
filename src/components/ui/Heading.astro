@@ -1,0 +1,28 @@
+---
+/**
+ * A heading whose level and whose size are separate decisions. Heading order
+ * has to follow the document (one h1, then h2, then h3 — WCAG 2.2), but the
+ * design sometimes wants the third heading on a page to look like the second.
+ *
+ * With no `size` it adds no class and the base layer in global.css sizes it
+ * from the tag, so the type scale is written down once.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import { headingSizes, type HeadingLevel, type HeadingSize } from './Heading.variants';
+
+interface Props extends HTMLAttributes<'h2'> {
+  level: HeadingLevel;
+  size?: HeadingSize;
+  class?: string;
+}
+
+const { level, size, class: className, ...rest } = Astro.props;
+
+const Tag = `h${level}` as const;
+---
+
+<Tag class={cx(size && headingSizes(size), className)} {...rest}>
+  <slot />
+</Tag>

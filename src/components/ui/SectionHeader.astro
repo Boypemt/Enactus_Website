@@ -1,0 +1,57 @@
+---
+/**
+ * The title, and optionally one lead sentence, at the top of a section.
+ *
+ * `id` is worth passing: give the same value to the Section's `labelledBy`
+ * and the band becomes a named landmark.
+ *
+ * The lead is a size, not a colour. Muting it would read well on paper and
+ * fail outright on forest, and Section already owns the text colour for the
+ * tone, so the lead simply inherits it.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import Heading from './Heading.astro';
+import type { HeadingSize } from './Heading.variants';
+
+interface Props extends HTMLAttributes<'div'> {
+  title: string;
+  lead?: string;
+  /** Semantic level. 2 for a top-level section, 3 inside one. */
+  level?: 2 | 3;
+  /** Visual size, if it should differ from the level. */
+  size?: HeadingSize;
+  align?: 'start' | 'center';
+  /**
+   * A short label above the title. Only use it when it carries real
+   * information, such as a year — never as decoration (DESIGN_SYSTEM.md →
+   * What we deliberately avoid).
+   */
+  kicker?: string;
+  id?: string;
+  class?: string;
+}
+
+const {
+  title,
+  lead,
+  level = 2,
+  size,
+  align = 'start',
+  kicker,
+  id,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const centred = align === 'center';
+---
+
+<div class={cx(centred && 'text-center', className)} {...rest}>
+  {kicker && <p class={cx('text-small font-semibold', centred && 'mx-auto')}>{kicker}</p>}
+  <Heading level={level} size={size} id={id} class={cx(kicker && 'mt-1')}>
+    {title}
+  </Heading>
+  {lead && <p class={cx('mt-3 max-w-prose text-lead', centred && 'mx-auto')}>{lead}</p>}
+</div>
