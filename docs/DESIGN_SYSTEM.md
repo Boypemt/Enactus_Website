@@ -35,12 +35,27 @@ Define these in `src/styles/global.css` inside `@theme`, as `--color-*`.
 | `line` | `#DCE0D5` | Dividers and borders |
 
 **Contrast rules**
+
+Ratios measured with `contrastRatio()` in `src/lib/contrast.ts`, and shown live
+on the styleguide page. Do not hand-edit them: change a token and re-read the
+styleguide.
+
 | Combination | Status | Ratio |
 |---|---|---|
-| ink on yellow | ✅ | ~12:1 |
-| paper on forest | ✅ | ~11:1 |
-| yellow on forest | ✅ | ~7:1, so yellow text is allowed **only** on forest |
-| yellow on white | ❌ | never |
+| ink on yellow | ✅ AA | 9.64:1 |
+| paper on forest | ✅ AA | 12.39:1 |
+| yellow on forest | ✅ AA | 7.65:1, so yellow text is allowed **only** on forest |
+| yellow on white | ❌ | 1.62:1, never |
+| ink on paper | ✅ AA | 15.60:1 |
+| ink on mist | ✅ AA | 14.08:1 |
+| ink-muted on paper | ✅ AA | 6.78:1 |
+| ink-muted on mist | ✅ AA | 6.12:1 |
+| leaf on paper | ✅ AA | 6.23:1 |
+| leaf on mist | ✅ AA | 5.62:1 |
+
+`line` (#DCE0D5) on paper is **1.34:1**. That is fine for a plain divider, but
+it is decorative only: never let it be the one thing that carries meaning, and
+do not use it as the border of a control that has to be seen.
 
 ## Typography
 | Role | Family | Weights | Notes |
