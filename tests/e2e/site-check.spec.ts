@@ -3,6 +3,16 @@ import path from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import {
+  checkHeadings,
+  checkHtmlLang,
+  checkSignals,
+  checkStatus,
+  checkTitle,
+  hasCustom404,
+  watchPage,
+  type StatusExpectation,
+} from './site-check/checks';
 import { rawDir } from './site-check/paths';
 import {
   NOT_FOUND_PROBE,
@@ -27,6 +37,38 @@ async function collectHrefs(page: Page): Promise<string[]> {
   );
 }
 
+/**
+ * What a route is expected to answer, and whether a miss is an error.
+ *
+ * `/en/` does not exist until the i18n routing lands in task 05, and the
+ * custom 404 page does not exist yet either, so findings on those two are
+ * warnings for now. Everything else is an error.
+ */
+function expectationFor(route: string, custom404: boolean): StatusExpectation {
+  if (route === NOT_FOUND_PROBE) {
+    return custom404
+      ? { route, expected: 404 }
+      : {
+          route,
+          expected: 404,
+          soft: true,
+          softReason: 'no src/pages/404.astro yet, so Astro serves its own 404 page',
+        };
+  }
+
+  const seed = SEEDS.find((s) => normaliseRoute(s.route) === route);
+  if (seed?.optionalUntilBuilt) {
+    return {
+      route,
+      expected: 200,
+      soft: true,
+      softReason: 'this locale is not built yet (see docs/prompts/05-i18n-layout.md)',
+    };
+  }
+
+  return { route, expected: 200 };
+}
+
 test.describe('site check', () => {
   test('crawls every page and records what is wrong', async ({
     page,
@@ -34,25 +76,26 @@ test.describe('site check', () => {
   }, testInfo) => {
     expect(baseURL, 'baseURL must be set by the Playwright config').toBeTruthy();
     const base = baseURL as string;
+    const custom404 = hasCustom404();
+    const signals = watchPage(page, base);
 
     const startedAt = new Date().toISOString();
     const results: PageResult[] = [];
+    const titlesSeen = new Map<string, string>();
 
-    /** Routes still to visit, and the page that linked to each. */
     const queue: string[] = [];
     const queued = new Set<string>();
     const visited = new Set<string>();
     const skipped: string[] = [];
 
-    for (const seed of SEEDS) {
-      const route = normaliseRoute(seed.route);
-      if (!queued.has(route)) {
-        queued.add(route);
-        queue.push(route);
-      }
-    }
-    queued.add(NOT_FOUND_PROBE);
-    queue.push(NOT_FOUND_PROBE);
+    const enqueue = (route: string): void => {
+      if (queued.has(route)) return;
+      queued.add(route);
+      queue.push(route);
+    };
+
+    for (const seed of SEEDS) enqueue(normaliseRoute(seed.route));
+    enqueue(NOT_FOUND_PROBE);
 
     while (queue.length > 0) {
       const route = queue.shift() as string;
@@ -64,25 +107,46 @@ test.describe('site check', () => {
       }
       visited.add(route);
 
+      // Only findings from this page, not from the ones before it.
+      signals.consoleErrors.length = 0;
+      signals.pageErrors.length = 0;
+      signals.failedRequests.length = 0;
+
       const issues: Issue[] = [];
+      const expectation = expectationFor(route, custom404);
+
       const response = await page.goto(route, { waitUntil: 'load' });
       const status = response?.status() ?? null;
+      issues.push(...checkStatus(status, expectation));
 
-      const hrefs = await collectHrefs(page);
-      for (const href of hrefs) {
-        const link = resolveLink(href, page.url(), base);
-        if (!link?.route) continue;
-        if (visited.has(link.route) || queued.has(link.route)) continue;
-        queued.add(link.route);
-        queue.push(link.route);
+      // A page that did not load has nothing else worth checking.
+      const loaded = status !== null && status < 500;
+      const soft = expectation.soft === true;
+
+      const title = loaded ? await page.title() : null;
+      const lang = loaded ? await page.locator('html').getAttribute('lang') : null;
+
+      if (loaded) {
+        issues.push(...checkSignals(signals));
+        issues.push(...(await checkHeadings(page, soft)));
+        issues.push(...checkHtmlLang(route, lang, soft));
+        issues.push(...checkTitle(route, title, titlesSeen, soft));
+
+        const hrefs = await collectHrefs(page);
+        for (const href of hrefs) {
+          const link = resolveLink(href, page.url(), base);
+          if (!link?.route) continue;
+          if (visited.has(link.route)) continue;
+          enqueue(link.route);
+        }
       }
 
       results.push({
         route,
         project: testInfo.project.name,
         status,
-        title: await page.title(),
-        lang: await page.locator('html').getAttribute('lang'),
+        title,
+        lang,
         screenshot: null,
         issues,
       });
@@ -104,9 +168,12 @@ test.describe('site check', () => {
       'utf8',
     );
 
-    expect(
-      results.length,
-      'the crawler must visit at least the Thai home page',
-    ).toBeGreaterThan(0);
+    const errors = results.flatMap((result) =>
+      result.issues
+        .filter((issue) => issue.severity === 'error')
+        .map((issue) => `${result.route} [${issue.check}] ${issue.message}`),
+    );
+
+    expect(errors, 'see site-check/report.md for the full report').toEqual([]);
   });
 });
