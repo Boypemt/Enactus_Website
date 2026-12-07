@@ -65,7 +65,7 @@ const isLink = href !== undefined;
 const endIcon: IconName | undefined = external ? 'external-link' : iconEnd;
 
 const linkAttrs = disabled
-  ? { role: 'link', 'aria-disabled': 'true', tabindex: 0 }
+  ? { role: 'link' as const, 'aria-disabled': 'true' as const, tabindex: 0 }
   : { href, ...externalAttrs(external) };
 
 const classes = cx(
