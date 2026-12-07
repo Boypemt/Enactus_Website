@@ -4,6 +4,11 @@ import { variants } from '../../lib/cx';
  * A section owns the background *and* the text colour for its tone, so nothing
  * inside ever has to set a colour and no child can end up with ink on forest.
  *
+ * For paper and mist the colour is the page default. For the other two it
+ * comes with the marker class: .on-dark is paper text and .on-yellow is ink
+ * text (see global.css), so any element marked as that surface is legible,
+ * not only a Section.
+ *
  * `on-dark` switches the focus ring from leaf to yellow (see global.css). Only
  * forest needs it: leaf on yellow measures 3.84:1, which clears the 3:1 that
  * a non-text indicator needs.
@@ -15,8 +20,8 @@ import { variants } from '../../lib/cx';
 export const sectionTones = variants({
   paper: 'bg-paper text-ink',
   mist: 'bg-mist text-ink',
-  yellow: 'on-yellow bg-yellow text-ink',
-  forest: 'on-dark bg-forest text-paper',
+  yellow: 'on-yellow bg-yellow',
+  forest: 'on-dark bg-forest',
 });
 
 /** DESIGN_SYSTEM.md sets the default band at py-16 / md:py-24; `md` is a tighter one. */

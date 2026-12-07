@@ -55,7 +55,14 @@
      is --text-body (18px), so every rem on this site is 18px and Tailwind's
      spacing scale is 12.5% larger than its names suggest: w-70 is 315px, not
      280px. These three are the sizes the leaf was actually drawn and checked
-     at, so they are written as the numbers they are. */
+     at, so they are written as the numbers they are.
+
+     They are plain px, and LeafFrame pairs them with max-w-full. min(x, 100%)
+     was tried and reverted: a percentage against a shrink-to-fit parent is
+     circular, so an empty leaf — which has no content to size it — collapsed
+     to nothing. A px width plus max-w-full never collapses. The cost is that
+     a shrink-to-fit ancestor must carry min-w-0, or it sizes itself to the
+     leaf and overflows a 360px screen; the site check catches that. */
   --container-leaf-sm: 280px;
   --container-leaf-md: 360px;
   --container-leaf-lg: 480px;
@@ -198,10 +205,19 @@
     font-weight: 600;
   }
 
-  /* 3px leaf ring, 2px offset, visible on paper and mist alike. */
+  /* 3px leaf ring, 2px offset, visible on paper and mist alike.
+
+     The !important is deliberate, and the one on this site. Tailwind's
+     transition-colors, which Button and Card use for their hover, lists
+     outline-color, so the ring faded in over 150ms from currentColor —
+     measured by tabbing the styleguide and reading the computed style at
+     once. transition-colors is a utility, and utilities win over this layer
+     whatever the specificity, so !important is the only way to reach it. A
+     focus indicator has to be there the moment focus is. */
   :focus-visible {
     outline: 3px solid var(--color-leaf);
     outline-offset: 2px;
+    transition-property: none !important;
   }
 
   /* On forest the leaf ring all but disappears. Put .on-dark on the element,
@@ -218,6 +234,18 @@
      shows where an outline width is actually set, which is the card. */
   .on-dark :has(:focus-visible) {
     outline-color: var(--color-yellow);
+  }
+
+  /* .on-dark and .on-yellow mark a surface, and a surface owns its text
+     colour. Carrying it here rather than in Section means a plain <div>
+     marked .on-dark is legible too — the styleguide's demo boxes found this
+     the hard way, with ink on forest at 1.4:1. */
+  .on-dark {
+    color: var(--color-paper);
+  }
+
+  .on-yellow {
+    color: var(--color-ink);
   }
 
   /* Secondary text that survives every tone. Measured: ink-muted is 6.78:1 on

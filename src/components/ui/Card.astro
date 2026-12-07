@@ -80,3 +80,14 @@ const hasMedia = Astro.slots.has('media');
     <slot />
   </div>
 </article>
+
+<style>
+  /* The ring has to appear at once. Tailwind's transition-colors, which this
+     card uses for its hover border, also transitions outline-color, so the
+     ring faded in over 150ms. global.css handles the focused element itself;
+     here the ring is on the card while the link is what has focus, so the
+     reset belongs on the card. Unlayered, so it wins over the utility. */
+  article:has(:focus-visible) {
+    transition-property: none;
+  }
+</style>

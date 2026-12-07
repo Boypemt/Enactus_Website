@@ -53,12 +53,15 @@ describe('Section', () => {
     expect(html).toContain('md:py-24');
   });
 
-  it('owns a background and a text colour for every tone', async () => {
+  it('owns a background for every tone', async () => {
     for (const tone of sectionTones.keys) {
-      const html = await render(Section, { tone });
-      expect(html, tone).toMatch(/class="[^"]*\bbg-/);
-      expect(html, tone).toMatch(/class="[^"]*\btext-/);
+      expect(await render(Section, { tone }), tone).toContain(sectionTones(tone));
     }
+  });
+
+  it('marks the two surfaces that carry their own text colour', async () => {
+    expect(await render(Section, { tone: 'forest' })).toContain('on-dark');
+    expect(await render(Section, { tone: 'yellow' })).toContain('on-yellow');
   });
 
   it('adds .on-dark for forest only, so the focus ring turns yellow there', async () => {
