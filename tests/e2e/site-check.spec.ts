@@ -6,6 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   checkHeadings,
   checkHtmlLang,
+  checkImageAlt,
+  checkLeftoverText,
+  checkOverflow,
   checkSignals,
   checkStatus,
   checkTitle,
@@ -13,6 +16,7 @@ import {
   watchPage,
   type StatusExpectation,
 } from './site-check/checks';
+import { LinkChecker } from './site-check/links';
 import { rawDir } from './site-check/paths';
 import {
   NOT_FOUND_PROBE,
@@ -72,12 +76,14 @@ function expectationFor(route: string, custom404: boolean): StatusExpectation {
 test.describe('site check', () => {
   test('crawls every page and records what is wrong', async ({
     page,
+    request,
     baseURL,
   }, testInfo) => {
     expect(baseURL, 'baseURL must be set by the Playwright config').toBeTruthy();
     const base = baseURL as string;
     const custom404 = hasCustom404();
     const signals = watchPage(page, base);
+    const links = new LinkChecker(request, base);
 
     const startedAt = new Date().toISOString();
     const results: PageResult[] = [];
@@ -131,8 +137,12 @@ test.describe('site check', () => {
         issues.push(...(await checkHeadings(page, soft)));
         issues.push(...checkHtmlLang(route, lang, soft));
         issues.push(...checkTitle(route, title, titlesSeen, soft));
+        issues.push(...(await checkImageAlt(page)));
+        issues.push(...(await checkOverflow(page)));
+        issues.push(...(await checkLeftoverText(page)));
 
         const hrefs = await collectHrefs(page);
+        issues.push(...(await links.check(hrefs, page.url())));
         for (const href of hrefs) {
           const link = resolveLink(href, page.url(), base);
           if (!link?.route) continue;
