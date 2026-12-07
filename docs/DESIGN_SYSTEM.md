@@ -65,6 +65,38 @@ English text uses the same families; both include Latin glyphs.
 - Left-align everything except short centred CTA bands.
 - Never use all-caps for Thai or for labels.
 
+### Thai line breaks in headings and buttons
+Thai is written without spaces between words, so a browser guesses where a line
+may break. The guess is often wrong on compound words, and a heading can end up
+reading as two unrelated words:
+
+```
+ใช้ธุรกิจแก้ปัญหาชุมชนและสิ่ง
+แวดล้อม                       ← "สิ่งแวดล้อม" (environment) split into "สิ่ง" + "แวดล้อม"
+```
+
+**Rule.** In **heading and button strings**, put **U+2060 WORD JOINER** between
+the parts of a compound word that must never be split. It is a zero-width
+character with no visual effect: it only tells the browser "not here".
+
+- It belongs in **the data** — `src/i18n/*.json`, `src/content/`, `src/data/` —
+  never in a component. A component renders the string it is given.
+- Build it with the `keepTogether(...parts)` helper in `src/lib/thai.ts` rather
+  than typing an invisible character into a JSON file by hand.
+- Use it only where a bad break actually hurts: headings, buttons, nav labels
+  and short labels. Leave body text alone, or long paragraphs lose the ability
+  to wrap and start overflowing on a 360px screen.
+- Do not reach for `white-space: nowrap`, which cannot wrap at all and will
+  overflow, or for `word-break`, which breaks in worse places.
+
+```ts
+// in src/i18n/th.json, written via the helper
+keepTogether('สิ่ง', 'แวดล้อม'); // → "สิ่ง⁠แวดล้อม"
+```
+
+Check it the way a visitor would: at 360px, with the heading at `text-h1`.
+The styleguide shows the same sentence with and without the joiner.
+
 ## Spacing, radius, shadow
 - **Spacing:** Tailwind's default 4px scale.
 - **Section padding:** `py-16` on mobile, `md:py-24`.
