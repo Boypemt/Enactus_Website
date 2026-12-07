@@ -30,6 +30,7 @@ export default defineConfig({
   testDir: '.',
   outputDir: '../../test-results',
   globalSetup: './global-setup.ts',
+  globalTeardown: './global-teardown.ts',
 
   // The crawler is one long test per project; running the projects in
   // parallel is fine, but retrying would double-write the report.
