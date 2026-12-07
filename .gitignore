@@ -8,8 +8,13 @@ dist/
 # dependencies
 node_modules/
 
-# test and coverage output
+# test, coverage and site-check output.
+# The leading slash matters: an unanchored site-check/ would also hide the
+# helper modules in tests/e2e/site-check/.
 coverage/
+/site-check/
+/playwright-report/
+/test-results/
 
 # logs
 npm-debug.log*
