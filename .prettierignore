@@ -1,0 +1,13 @@
+dist/
+.astro/
+node_modules/
+coverage/
+.vercel/
+playwright-report/
+test-results/
+package-lock.json
+
+# Written by the team and by hand; leave the wrapping alone.
+docs/
+CLAUDE.md
+AGENTS.md

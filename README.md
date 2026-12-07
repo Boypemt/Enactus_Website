@@ -39,13 +39,13 @@ The dev server prints a local URL, usually <http://localhost:4321>.
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server with hot reload |
-| `npm run build` | Build the static site into `dist/` |
-| `npm run preview` | Serve the built `dist/` locally |
-| `npm run check` | Type-check Astro and TypeScript (`astro check`) |
-| `npm test` | Placeholder until Vitest arrives in task 02 |
+| Script            | What it does                                    |
+| ----------------- | ----------------------------------------------- |
+| `npm run dev`     | Start the dev server with hot reload            |
+| `npm run build`   | Build the static site into `dist/`              |
+| `npm run preview` | Serve the built `dist/` locally                 |
+| `npm run check`   | Type-check Astro and TypeScript (`astro check`) |
+| `npm test`        | Placeholder until Vitest arrives in task 02     |
 
 ## Project layout
 
