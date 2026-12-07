@@ -163,7 +163,7 @@ error.
 > reports a bad break on a real phone, re-measure there before changing copy.
 
 ## Spacing, radius, shadow
-- **Spacing:** Tailwind's default 4px scale.
+- **Spacing:** Tailwind's rem scale. ⚠️ Measured: the root font-size is `--text-body` (18px), so every rem on this site is 18px and the scale renders **12.5% larger than its names suggest** — `w-70` is 315px, not 280px, and `min-h-12` is 54px, not 48px. That is the safe direction for a tap target, but write a width that has to be exact (the LeafFrame sizes) as a px token instead.
 - **Section padding:** `py-16` on mobile, `md:py-24`.
 - **Container:** `max-w-6xl` with `px-4` (16px gutter) on mobile and `md:px-6`.
 - **Radius, three steps only, each with a meaning:**
@@ -225,7 +225,7 @@ Every component is typed with a `Props` interface, and every variant is listed h
 | `Badge` | `tone: 'yellow' \| 'leaf' \| 'neutral'` | For award level and year |
 | `Icon` | `name`, `size?`, `label?` | Decorative by default (`aria-hidden`). `label` makes it meaningful |
 | `SmartImage` | wraps `astro:assets` `<Picture>`; `alt` **required**, `ratio?`, `priority?` | AVIF/WebP, lazy unless `priority`. With no `src` it renders nothing |
-| `LeafFrame` | `image?`, `alt?`, `size?` | Signature hero element (see above) |
+| `LeafFrame` | `image?`, `alt?` (required together with `image`), `size?: 'sm' \| 'md' \| 'lg'` (280 / 360 / 480px) | Signature hero element (see above). The silhouette is an `objectBoundingBox` clipPath, so the photo stays a real `<img>` that `astro:assets` serves as AVIF and WebP. The midrib is 0.6 user units on a 100-wide viewBox: 1.7px on the small leaf, 2.9px on the large one. `non-scaling-stroke` would pin it to 2px but makes the browser read `stroke-dasharray` in screen pixels, which turns the draw-on into a dotted line. On the empty leaf the midrib is yellow, because forest on forest is invisible |
 | `SourceLink` | `href`, `label` (e.g. "ข่าว มช. 26 ก.ย. 2568") | Small muted "ที่มา:" plus the link, opening in a new tab |
 | `Stat` | `value`, `label`, `source` (**required**) | A number cannot exist without a source; the type enforces it |
 | `Timeline` / `TimelineItem` | `date`, `title`, `body?`, `source?` | An ordered list (`<ol>`). Numbering is allowed here because the content is a real sequence |

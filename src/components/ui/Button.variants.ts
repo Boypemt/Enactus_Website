@@ -16,10 +16,16 @@ export const buttonVariants = variants({
   onDark: 'border-2 border-yellow text-yellow hover:bg-yellow hover:text-ink',
 });
 
+/**
+ * Sizes. The rendered heights are larger than the utility names suggest: the
+ * root font-size is 18px (--text-body), so every rem on this site is 18px and
+ * min-h-12 is 54px, not 48px. That is the right direction for a tap target,
+ * but it is worth knowing before anyone trims a number here.
+ */
 export const buttonSizes = variants({
-  /** 48px tall: the minimum tap target. */
+  /** 54px tall. Comfortably over the 48px minimum tap target. */
   md: 'min-h-12 px-5 text-body',
-  /** 56px tall, for a hero call to action. */
+  /** 63px tall, for a hero call to action. */
   lg: 'min-h-14 px-7 text-lead',
 });
 

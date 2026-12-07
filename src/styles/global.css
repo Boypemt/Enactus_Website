@@ -50,6 +50,16 @@
   /* Dividers and borders. */
   --color-line: #dce0d5;
 
+  /* ---- Widths -----------------------------------------------------------
+     The LeafFrame sizes, in px rather than rem on purpose. The root font-size
+     is --text-body (18px), so every rem on this site is 18px and Tailwind's
+     spacing scale is 12.5% larger than its names suggest: w-70 is 315px, not
+     280px. These three are the sizes the leaf was actually drawn and checked
+     at, so they are written as the numbers they are. */
+  --container-leaf-sm: 280px;
+  --container-leaf-md: 360px;
+  --container-leaf-lg: 480px;
+
   /* ---- Type --------------------------------------------------------------
      IBM Plex Sans Thai is loopless and institutional: it reads as "credible".
      Sarabun is looped (มีหัว), the familiar face of Thai official documents,

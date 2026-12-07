@@ -12,6 +12,8 @@ export const imageRatios = variants({
   square: 'aspect-square',
   video: 'aspect-video',
   portrait: 'aspect-3/4',
+  /** No ratio of its own: fill the parent box, whatever shape it is. */
+  fill: 'h-full w-full',
 });
 
 export type ImageRatio = (typeof imageRatios.keys)[number];
