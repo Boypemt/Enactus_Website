@@ -16,6 +16,7 @@ import {
   watchPage,
   type StatusExpectation,
 } from './site-check/checks';
+import { checkAxe } from './site-check/axe';
 import { LinkChecker } from './site-check/links';
 import { rawDir } from './site-check/paths';
 import {
@@ -140,6 +141,7 @@ test.describe('site check', () => {
         issues.push(...(await checkImageAlt(page)));
         issues.push(...(await checkOverflow(page)));
         issues.push(...(await checkLeftoverText(page)));
+        issues.push(...(await checkAxe(page)));
 
         const hrefs = await collectHrefs(page);
         issues.push(...(await links.check(hrefs, page.url())));
