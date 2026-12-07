@@ -1,0 +1,44 @@
+---
+/**
+ * One event on a Timeline.
+ *
+ * The rail is this item's own left border and the marker sits on it, pulled
+ * half its width to the left. Keeping both on the item rather than on the list
+ * means the rail is exactly as tall as the content, at any number of items.
+ *
+ * The marker is `bg-current` under `.text-quiet`, so it takes whatever colour
+ * quiet text takes in this band. A fixed `leaf` dot would be 1.9:1 on forest
+ * and effectively invisible.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import Heading from './Heading.astro';
+import SourceLink from './SourceLink.astro';
+import type { StatSource } from './Stat.astro';
+
+interface Props extends HTMLAttributes<'li'> {
+  /** As written for the page's language, e.g. "มิ.ย. 2568" or "Jun 2025". */
+  date: string;
+  title: string;
+  body?: string;
+  source?: StatSource;
+  class?: string;
+}
+
+const { date, title, body, source, class: className, ...rest } = Astro.props;
+---
+
+<li class={cx('relative border-l border-line pb-8 pl-6 last:pb-0', className)} {...rest}>
+  <span
+    class="text-quiet absolute top-2 left-0 size-3 -translate-x-1/2 rounded-full bg-current"
+    aria-hidden="true"
+  ></span>
+
+  <p class="text-quiet text-small">{date}</p>
+  <Heading level={3} class="mt-1">
+    {title}
+  </Heading>
+  {body && <p class="mt-2 max-w-prose">{body}</p>}
+  {source && <SourceLink href={source.href} label={source.label} class="mt-2" />}
+</li>
