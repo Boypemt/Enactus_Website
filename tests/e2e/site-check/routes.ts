@@ -13,6 +13,10 @@ export interface Seed {
 export const SEEDS: Seed[] = [
   { route: '/', optionalUntilBuilt: false },
   { route: '/en/', optionalUntilBuilt: true },
+  // Nothing links to the styleguide on purpose: it is noindex and internal.
+  // Seed it anyway, because it is a real page the team opens on a phone, and
+  // without a link the crawler would never reach it.
+  { route: '/styleguide', optionalUntilBuilt: false },
 ];
 
 /** Visited on purpose: it must answer 404 and render the 404 page. */
