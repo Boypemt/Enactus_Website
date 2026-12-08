@@ -1,0 +1,33 @@
+---
+/**
+ * The English 404 page, built to dist/en/404.html. Its Thai twin at
+ * src/pages/404.astro is the one the host serves for an unknown path; this one
+ * exists so an English reader who is sent to /en/404 gets English, and so the
+ * copy has somewhere to live once task 12 wires a per-locale rewrite.
+ *
+ * It is noindex, and its language comes from its path like every other page.
+ */
+import Button from '../../components/ui/Button.astro';
+import Container from '../../components/ui/Container.astro';
+import Heading from '../../components/ui/Heading.astro';
+import Section from '../../components/ui/Section.astro';
+import { getLocale, localizePath, useT } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+---
+
+<BaseLayout title={t('404.title')} description={t('404.body')} noindex>
+  <Section tone="paper" spacing="lg">
+    <Container size="prose">
+      <Heading level={1}>{t('404.title')}</Heading>
+      <p class="mt-6 text-lead">{t('404.body')}</p>
+      <p class="mt-8">
+        <Button href={localizePath('/', locale)} variant="primary" size="lg">
+          {t('404.cta')}
+        </Button>
+      </p>
+    </Container>
+  </Section>
+</BaseLayout>
