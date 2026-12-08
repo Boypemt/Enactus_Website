@@ -359,17 +359,30 @@ describe('Footer', () => {
     expect(html).not.toContain('tel:');
   });
 
-  it('shows each partner as a name, linked only where CONTENT.md gives a URL', async () => {
+  it('shows every partner as a name linking to its own page', async () => {
     const html = await renderAt(Footer, 'https://example.com/');
-    const [cmu, rakkaew] = site.partners;
 
     expect(html).toContain(th['footer.partners']);
-    expect(html).toContain(cmu.name.th);
-    expect(html).toContain(`href="${cmu.url}"`);
+    for (const partner of site.partners) {
+      expect(html, partner.name.en).toContain(partner.name.th);
+      expect(html, partner.name.en).toContain(`href="${partner.url}"`);
+    }
+  });
 
-    expect(html).toContain(rakkaew.name.th);
-    // No URL for this one, so its name is text, not a dead link.
-    expect(html).not.toMatch(/<a[^>]*>\s*มูลนิธิรากแก้ว/);
+  it('opens a partner link in a new tab, and says so', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    // Leaving the site should never be a surprise (DESIGN_SYSTEM.md).
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener"');
+    expect(html).toContain(th['a11y.newTab']);
+  });
+
+  it('shows a partner with no URL as text rather than a dead link', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    // Nothing in the data has an empty url today; this pins the behaviour
+    // for the next partner, who may arrive without a page.
+    const linked = [...html.matchAll(/<a[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+    expect(linked).not.toContain('');
   });
 
   it('carries no partner logo, only their names', async () => {

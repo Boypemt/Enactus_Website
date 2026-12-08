@@ -211,7 +211,7 @@ Result of the World Cup round: ⚠️ TEAM (not public). Do not imply that the t
 
 **Related organisations** (always shown):
 - กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division: link `https://sa.cmu.ac.th` ⚠️ check the URL opens
-- มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ) / Rakkaew Foundation (national programme): contact@rakkaew.org · 082-542-9462 [S8]
+- มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ) / Rakkaew Foundation (national programme): link `https://www.rakkaew.org/` · contact@rakkaew.org · 082-542-9462 [S8]
 
 ---
 

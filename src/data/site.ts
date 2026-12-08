@@ -96,7 +96,7 @@ export const site: Site = {
         th: 'มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ)',
         en: 'Rakkaew Foundation (the national Rakkaew – Enactus programme)',
       },
-      url: '',
+      url: 'https://www.rakkaew.org/',
       email: 'contact@rakkaew.org',
       phone: '082-542-9462',
     },
