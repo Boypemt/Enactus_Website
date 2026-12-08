@@ -1,14 +1,20 @@
 /**
- * The string table for UI chrome — the few words a primitive has to say by
- * itself, such as the screen-reader note on an external link. Page copy does
- * not belong here; it lives in src/content/ and src/data/ (CLAUDE.md golden
- * rule 2).
+ * Everything the site needs to know about its two languages: the string table,
+ * the locale of the page being rendered, and how to build a path in the other
+ * language.
  *
- * Routing is not set up yet: that is task 05 (docs/prompts/05-i18n-layout.md).
- * Until then `Astro.currentLocale` is undefined and everything falls back to
- * Thai, which is the default locale anyway. Once task 05 configures i18n in
- * astro.config.mjs, the same `getLocale(Astro)` call starts returning 'en'
- * under /en/ with no change to any component.
+ * Thai is the site's language and is served unprefixed from `/`; English lives
+ * under `/en/`. That is `prefixDefaultLocale: false` in astro.config.mjs, and
+ * the sitemap in docs/PROJECT_BRIEF.md.
+ *
+ * This module is deliberately a plain `.ts` file with no Astro import: the
+ * locale comes from a URL, not from `Astro.currentLocale`, so every function
+ * here is callable from a unit test, from another `.ts` file and from a
+ * component alike. In a component the call is `getLocale(Astro.url)`.
+ *
+ * The table holds UI chrome — the words the site's own frame has to say. Page
+ * copy lives in `src/content/` and `src/data/` (CLAUDE.md golden rule 2), and
+ * every string here also appears in the Global table of docs/CONTENT.md.
  */
 import en from './en.json';
 import th from './th.json';
@@ -41,10 +47,125 @@ export function t(locale: Locale, key: StringKey): string {
 }
 
 /**
- * The locale of the page being rendered. Pass the component's `Astro` global.
- * It is typed structurally so this module stays importable from a plain .ts
- * file and from a unit test.
+ * A `t` bound to one locale, for a component that has already worked out which
+ * language it is rendering: `const t = useT(locale)`, then `t('nav.home')`.
+ * A key that is not in th.json is a type error, not a blank on the page.
  */
-export function getLocale(astro: { currentLocale?: string | undefined }): Locale {
-  return isLocale(astro.currentLocale) ? astro.currentLocale : defaultLocale;
+export function useT(locale: Locale): (key: StringKey) => string {
+  return (key) => tables[locale][key];
 }
+
+/** Accepts the `URL` from `Astro.url` or a bare path such as `/en/about`. */
+export type PathLike = URL | string;
+
+function pathnameOf(url: PathLike): string {
+  if (typeof url !== 'string') return url.pathname;
+  try {
+    return new URL(url).pathname;
+  } catch {
+    // Not an absolute URL, so it is already a path.
+    return url;
+  }
+}
+
+/**
+ * The locale of a page, read from its path: anything under `/en/` is English
+ * and everything else is Thai. `undefined` is accepted so a component can pass
+ * `Astro.url` without guarding — in the Container API there may be no request.
+ */
+export function getLocale(url: PathLike | undefined): Locale {
+  if (url === undefined) return defaultLocale;
+  const first = pathnameOf(url)
+    .split('/')
+    .find((segment) => segment !== '');
+  // `/th/...` is not a route: Thai has no prefix, so it falls through to the
+  // default here and 404s in the build, which is the honest answer.
+  return isLocale(first) && first !== defaultLocale ? first : defaultLocale;
+}
+
+/**
+ * Strip any locale prefix and the trailing slash, so every path is in one
+ * shape before anything is done to it. `/en/about/` and `/about` both become
+ * `/about`; `/en` becomes `/`.
+ */
+export function canonicalPath(path: string): string {
+  const absolute = path.startsWith('/') ? path : `/${path}`;
+  const trimmed = absolute.replace(/\/+$/, '');
+  if (trimmed === '') return '/';
+
+  for (const locale of locales) {
+    if (locale === defaultLocale) continue;
+    if (trimmed === `/${locale}`) return '/';
+    // The prefix is `/` + the code, so 1 + its length is where the rest starts.
+    if (trimmed.startsWith(`/${locale}/`)) return trimmed.slice(1 + locale.length);
+  }
+
+  return trimmed;
+}
+
+/**
+ * The path a page lives at in one language. It is idempotent and works from a
+ * path in either language, so a caller never has to strip a prefix first.
+ *
+ * The site is `trailingSlash: 'never'`, so the English home page is `/en` and
+ * not `/en/`.
+ */
+export function localizePath(path: string, locale: Locale): string {
+  const canonical = canonicalPath(path);
+  if (locale === defaultLocale) return canonical;
+  return canonical === '/' ? `/${locale}` : `/${locale}${canonical}`;
+}
+
+/**
+ * The same page in the other language — what the language switcher links to.
+ * Switching language never sends anyone back to the home page.
+ */
+export function switchLocalePath(currentUrl: PathLike, targetLocale: Locale): string {
+  return localizePath(pathnameOf(currentUrl), targetLocale);
+}
+
+/**
+ * Thailand counts years in the Buddhist era: พ.ศ. = ค.ศ. + 543. docs/CONTENT.md
+ * writes Thai years that way (2568) and English years as 2025, so a date in a
+ * content collection can be stored once and shown correctly in both.
+ */
+const BUDDHIST_ERA_OFFSET = 543;
+
+/**
+ * The Common Era year of a date. Dates in content collections are written
+ * `2025-06-07` and parse as UTC midnight, so the year is read in UTC: reading
+ * it locally would show the year before for a 1 January date west of
+ * Greenwich.
+ */
+function commonEraYear(date: Date | string): number {
+  if (typeof date === 'string') {
+    const yearOnly = /^\s*(-?\d{4})/.exec(date);
+    if (yearOnly) return Number(yearOnly[1]);
+  }
+  const parsed = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error(`formatYear was given something that is not a date: ${String(date)}`);
+  }
+  return parsed.getUTCFullYear();
+}
+
+/** A year as the reader of that language expects it: 2568 in Thai, 2025 in English. */
+export function formatYear(date: Date | string, locale: Locale): string {
+  const year = commonEraYear(date);
+  return String(locale === 'th' ? year + BUDDHIST_ERA_OFFSET : year);
+}
+
+/**
+ * Which key holds a language's own name. The switcher shows the short form and
+ * announces the full one, and this map keeps those keys typed rather than
+ * built by string concatenation.
+ */
+export const languageLabelKey: Record<Locale, StringKey> = {
+  th: 'lang.th',
+  en: 'lang.en',
+};
+
+export const languageNameKey: Record<Locale, StringKey> = {
+  th: 'lang.th.full',
+  en: 'lang.en.full',
+};
