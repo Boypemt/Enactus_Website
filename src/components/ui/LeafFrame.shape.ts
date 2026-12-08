@@ -74,23 +74,17 @@ export const LEAF_MIDRIB_WIDTH = 0.9;
 export const LEAF_STEM_WIDTH = 1.3;
 
 /**
- * Turn a path written on the 100 x 120 grid into one on the 0..1 grid that an
- * objectBoundingBox clipPath needs. Numbers are rounded to 4 places, which is
- * finer than a pixel at any size we render.
+ * The blade as a CSS mask image: the same path, in its own little SVG
+ * document, as a data URI. `preserveAspectRatio="none"` lets it stretch to
+ * whatever box it masks, and the box is always the shape's own 5:6, so it
+ * lands exactly where a drawn blade would.
+ *
+ * Only the alpha of the mask matters, so the fill colour is arbitrary.
+ * The URI is percent-encoded in full: an unencoded `#` ends a URL, and
+ * Firefox rejects the rest.
  */
-export function toUnitSquare(path: string): string {
-  let axis = 0;
-  return path.replace(/-?\d+(?:\.\d+)?/g, (raw) => {
-    const divisor = axis++ % 2 === 0 ? LEAF_VIEWBOX_WIDTH : LEAF_VIEWBOX_HEIGHT;
-    return String(Number((Number(raw) / divisor).toFixed(4)));
-  });
-}
+const MASK_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LEAF_VIEWBOX}" preserveAspectRatio="none">` +
+  `<path d="${LEAF_OUTLINE}" fill="black"/></svg>`;
 
-export const LEAF_OUTLINE_UNIT = toUnitSquare(LEAF_OUTLINE);
-
-/** Ids have to be unique on a page; a counter keeps the built HTML stable. */
-let counter = 0;
-export function nextLeafId(): string {
-  counter += 1;
-  return `leaf-${counter}`;
-}
+export const LEAF_MASK_IMAGE = `url("data:image/svg+xml,${encodeURIComponent(MASK_SVG)}")`;

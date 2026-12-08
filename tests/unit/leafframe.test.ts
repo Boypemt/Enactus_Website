@@ -4,11 +4,10 @@ import { describe, expect, it } from 'vitest';
 import LeafFrame from '../../src/components/ui/LeafFrame.astro';
 import {
   LEAF_BASE,
+  LEAF_MASK_IMAGE,
   LEAF_MIDRIB,
   LEAF_OUTLINE,
-  LEAF_OUTLINE_UNIT,
   LEAF_STEM,
-  toUnitSquare,
 } from '../../src/components/ui/LeafFrame.shape';
 import { leafSizes } from '../../src/components/ui/LeafFrame.variants';
 import leaf from './fixtures/leaf.png';
@@ -47,17 +46,15 @@ const turnAt = (incoming: Point, outgoing: Point): number =>
   );
 
 describe('leaf shape', () => {
-  it('normalises the outline to the 0..1 box a clipPath needs', () => {
-    expect(LEAF_OUTLINE_UNIT).toBe(toUnitSquare(LEAF_OUTLINE));
+  it('publishes the blade as a mask image that carries the same path', () => {
+    expect(LEAF_MASK_IMAGE.startsWith('url("data:image/svg+xml,')).toBe(true);
 
-    for (const value of LEAF_OUTLINE_UNIT.match(/-?\d+(\.\d+)?/g) ?? []) {
-      expect(Number(value), value).toBeGreaterThanOrEqual(-0.05);
-      expect(Number(value), value).toBeLessThanOrEqual(1.05);
-    }
-  });
+    const decoded = decodeURIComponent(LEAF_MASK_IMAGE);
 
-  it('divides x by the width and y by the height, not both by one number', () => {
-    expect(toUnitSquare('M50 60')).toBe('M0.5 0.5');
+    expect(decoded).toContain(LEAF_OUTLINE);
+    expect(decoded).toContain('preserveAspectRatio="none"');
+    // an unencoded # would end the URL and lose the rest of the document
+    expect(LEAF_MASK_IMAGE).not.toContain('#');
   });
 
   it('is four cubics that close back on the base', () => {
@@ -151,40 +148,37 @@ describe('leaf shape', () => {
 });
 
 describe('LeafFrame', () => {
-  it('clips with a path of its own, referenced by a unique id', async () => {
-    const first = await render();
-    const second = await render();
+  it('draws the empty blade as a filled path, so its edge is anti-aliased', async () => {
+    const html = await render();
 
-    const idOf = (html: string): string => /id="(leaf-\d+)"/.exec(html)?.[1] ?? '';
-
-    expect(idOf(first)).not.toBe('');
-    expect(idOf(first)).not.toBe(idOf(second));
-    expect(first).toContain(`clip-path: url(#${idOf(first)})`);
+    expect(html).toMatch(/<path class="blade" d="M30 100/);
+    expect(html).not.toContain('clip-path');
+    expect(html).not.toContain('mask-image');
   });
 
   it('draws midrib and stem as stroked paths, not part of the silhouette', async () => {
     const html = await render();
 
-    expect(html).toContain(LEAF_OUTLINE_UNIT);
     expect(html).toContain(LEAF_MIDRIB);
     expect(html).toContain(LEAF_STEM);
     expect(html).toContain('fill="none"');
     expect(html).toContain('pathLength="1"');
   });
 
-  it('puts the stem outside the clipped box, so it can reach past the leaf', async () => {
-    const html = await render();
-    const clipped = html.indexOf('clip-path: url(');
+  it('leaves the stem outside the masked box, so it can reach past the leaf', async () => {
+    const html = await render({ image: leaf, alt: 'x' });
+    const masked = html.indexOf('--leaf-mask');
     const stem = html.indexOf(LEAF_STEM);
 
-    expect(stem).toBeGreaterThan(clipped);
-    expect(html.slice(clipped, stem)).toContain('</div>');
+    expect(masked).toBeGreaterThan(-1);
+    expect(stem).toBeGreaterThan(masked);
+    expect(html.slice(masked, stem)).toContain('</div>');
   });
 
   it('renders a forest leaf with a yellow midrib when there is no photo', async () => {
     const html = await render();
 
-    expect(html).toContain('bg-forest');
+    expect(html).toContain('class="blade"');
     expect(html).toContain('midrib-on-fill');
     expect(html).not.toContain('<img');
   });
@@ -197,7 +191,8 @@ describe('LeafFrame', () => {
     const html = await render({ image: leaf, alt: 'จานใบไม้ที่ชุมชนบ้านซางผลิต' });
 
     expect(html).toContain('alt="จานใบไม้ที่ชุมชนบ้านซางผลิต"');
-    expect(html).not.toContain('bg-forest');
+    expect(html).toContain('--leaf-mask');
+    expect(html).not.toContain('class="blade"');
   });
 
   it('lightens the midrib over a photo, so it is a highlight and not a scratch', async () => {
