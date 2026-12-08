@@ -1,0 +1,33 @@
+---
+/**
+ * A short label: an award level, a year, a project status.
+ *
+ * It is text, not a control, so the 48px tap target does not apply. It must
+ * never be the only thing carrying a meaning either — colour alone says
+ * nothing (DESIGN_SYSTEM.md → Accessibility checklist), so the word inside it
+ * has to stand on its own.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import { badgeTones, type BadgeTone } from './Badge.variants';
+
+interface Props extends HTMLAttributes<'span'> {
+  tone?: BadgeTone;
+  class?: string;
+}
+
+const { tone = 'neutral', class: className, ...rest } = Astro.props;
+---
+
+<span
+  class={cx(
+    'inline-flex items-center gap-1 rounded-control px-3 py-1',
+    'font-heading text-small font-semibold',
+    badgeTones(tone),
+    className,
+  )}
+  {...rest}
+>
+  <slot />
+</span>

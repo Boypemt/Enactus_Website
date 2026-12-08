@@ -1,0 +1,31 @@
+---
+/**
+ * A Lucide icon.
+ *
+ * Decorative by default: Lucide marks the <svg> aria-hidden unless an
+ * accessibility attribute is passed, so an icon sitting beside its own label
+ * is not read out twice. Pass `label` only when the icon is the *only* thing
+ * carrying the meaning — and remember that colour and shape alone must never
+ * carry meaning (DESIGN_SYSTEM.md → Accessibility checklist).
+ */
+import type { LucideProps } from '@lucide/astro';
+
+import { cx } from '../../lib/cx';
+import { icons, type IconName } from './icons';
+
+interface Props extends Omit<LucideProps, 'size' | 'class'> {
+  name: IconName;
+  /** Edge length in px. 20 sits with 18px body text without crowding it. */
+  size?: number;
+  /** Makes the icon meaningful: it is announced with this text. */
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 20, label, class: className, ...rest } = Astro.props;
+
+const Svg = icons[name];
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : {};
+---
+
+<Svg size={size} class={cx('shrink-0', className)} {...a11y} {...rest} />

@@ -1,0 +1,67 @@
+---
+/**
+ * An FAQ list built from native <details>/<summary>. No JavaScript: it opens,
+ * closes, takes focus and is announced correctly on its own, and it still
+ * works if a script fails to load.
+ *
+ * The rows are independent rather than exclusive. The native `name` attribute
+ * would close the others, but on an FAQ people often want to compare two
+ * answers, and closing one they just opened is a surprise.
+ *
+ * The default disclosure triangle is removed in CSS rather than with an
+ * arbitrary Tailwind variant, and replaced with a chevron that turns when the
+ * row opens. The chevron is decorative: the summary text says what the row is.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import Icon from './Icon.astro';
+
+export interface AccordionItem {
+  /** The question, as written for the page's language. */
+  q: string;
+  /** The answer. */
+  a: string;
+}
+
+interface Props extends HTMLAttributes<'div'> {
+  items: AccordionItem[];
+  class?: string;
+}
+
+const { items, class: className, ...rest } = Astro.props;
+---
+
+{items.length > 0 && (
+  <div class={cx('border-t border-line', className)} {...rest}>
+    {items.map((item) => (
+      <details class="border-b border-line">
+        <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-heading font-semibold">
+          {item.q}
+          <Icon name="chevron-down" class="accordion-chevron" />
+        </summary>
+        <p class="mt-1 mb-4 max-w-prose">{item.a}</p>
+      </details>
+    ))}
+  </div>
+)}
+
+<style>
+  /* Remove the browser's own disclosure triangle. Two rules: the standard
+     one, and the WebKit pseudo-element that Safari still needs. */
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details[open] .accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  .accordion-chevron {
+    transition: transform 150ms ease;
+  }
+</style>

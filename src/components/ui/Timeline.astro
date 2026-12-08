@@ -1,0 +1,23 @@
+---
+/**
+ * An ordered list of dated events. It is an <ol> because the order is the
+ * meaning: this is a sequence that happened, not a styling choice
+ * (DESIGN_SYSTEM.md → What we deliberately avoid).
+ *
+ * Put TimelineItem elements in the slot. The rail and the markers live on the
+ * items, so the list itself only resets the browser's list styling.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+
+interface Props extends HTMLAttributes<'ol'> {
+  class?: string;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<ol class={cx('m-0 list-none p-0', className)} {...rest}>
+  <slot />
+</ol>

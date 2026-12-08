@@ -1,0 +1,93 @@
+---
+/**
+ * A card that is clickable as a whole but costs exactly one tab stop.
+ *
+ * The stretched-link pattern: the title is a real <a>, and its ::after is
+ * absolutely positioned over the whole card. The card is the positioning
+ * context. Nothing else in the card is focusable, so a keyboard user tabs
+ * through a list of cards once per card, not once per element.
+ *
+ * Because the hit area is the card but the focused element is the link, the
+ * ring is drawn on the card with has-focus-visible, and the link's own ring is
+ * turned off — otherwise it would hug the title text and look like a mistake.
+ *
+ * Card renders the title itself rather than taking it in the slot. The
+ * stretched link needs an accessible name, and the only ways to give it one
+ * from outside are to duplicate the title in sr-only text or to guess an id.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import { externalAttrs } from '../../lib/links';
+import { cardTones, type CardTone } from './Card.variants';
+import Heading from './Heading.astro';
+
+type CardProps = Omit<HTMLAttributes<'article'>, 'title'> & {
+  tone?: CardTone;
+  /** Semantic level of the card title inside the page's heading order. */
+  titleLevel?: 2 | 3 | 4;
+  class?: string;
+};
+
+/** `href` and `title` go together: a link with no name is not a link. */
+type Props = CardProps &
+  (
+    | { href: string; title: string; external?: boolean }
+    | { href?: undefined; title?: string; external?: never }
+  );
+
+const {
+  href,
+  title,
+  external = false,
+  tone = 'paper',
+  titleLevel = 3,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const hasMedia = Astro.slots.has('media');
+---
+
+<article
+  class={cx(
+    'relative flex flex-col overflow-hidden rounded-media border border-line',
+    'transition-colors duration-150',
+    'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf',
+    href && 'hover:border-leaf',
+    cardTones(tone),
+    className,
+  )}
+  {...rest}
+>
+  {hasMedia && <slot name="media" />}
+
+  <div class="flex flex-col gap-2 p-5">
+    {title &&
+      (href ? (
+        <Heading level={titleLevel}>
+          <a
+            href={href}
+            class="after:absolute after:inset-0 focus-visible:outline-none"
+            {...externalAttrs(external)}
+          >
+            {title}
+          </a>
+        </Heading>
+      ) : (
+        <Heading level={titleLevel}>{title}</Heading>
+      ))}
+    <slot />
+  </div>
+</article>
+
+<style>
+  /* The ring has to appear at once. Tailwind's transition-colors, which this
+     card uses for its hover border, also transitions outline-color, so the
+     ring faded in over 150ms. global.css handles the focused element itself;
+     here the ring is on the card while the link is what has focus, so the
+     reset belongs on the card. Unlayered, so it wins over the utility. */
+  article:has(:focus-visible) {
+    transition-property: none;
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+/**
+ * The site's only button. It renders an <a> when `href` is set and a <button>
+ * otherwise, because "looks like a button" and "navigates somewhere" are
+ * different things and a screen reader has to hear the right one.
+ *
+ * Every variant is at least 48px tall (DESIGN_SYSTEM.md → Accessibility
+ * checklist). The focus ring is not set here: src/styles/global.css gives
+ * every :focus-visible a 3px leaf outline, and .on-dark switches it to yellow,
+ * so a button inside a forest Section is already covered.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { getLocale, t } from '../../i18n/utils';
+import { cx } from '../../lib/cx';
+import { externalAttrs } from '../../lib/links';
+import {
+  buttonSizes,
+  buttonVariants,
+  type ButtonSize,
+  type ButtonVariant,
+} from './Button.variants';
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props extends Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'type'> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Set it and the button becomes a link. */
+  href?: string | undefined;
+  /** Opens in a new tab, with an icon and a note for screen readers. */
+  external?: boolean;
+  iconStart?: IconName;
+  iconEnd?: IconName;
+  fullWidth?: boolean;
+  /** Only meaningful without `href`. */
+  type?: 'button' | 'submit' | 'reset';
+  /**
+   * A <button> gets the native attribute. A link cannot be disabled, so it
+   * renders without href: aria-disabled announces the state and tabindex keeps
+   * it reachable, so the state is discovered rather than silently missed.
+   */
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  external = false,
+  iconStart,
+  iconEnd,
+  fullWidth = false,
+  type = 'button',
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const locale = getLocale(Astro);
+const isLink = href !== undefined;
+
+/** An external link says so with an icon; it overrides iconEnd rather than stacking. */
+const endIcon: IconName | undefined = external ? 'external-link' : iconEnd;
+
+const linkAttrs = disabled
+  ? { role: 'link' as const, 'aria-disabled': 'true' as const, tabindex: 0 }
+  : { href, ...externalAttrs(external) };
+
+const classes = cx(
+  'inline-flex items-center justify-center gap-2 rounded-control font-heading font-semibold',
+  'transition-colors duration-150',
+  'disabled:cursor-not-allowed disabled:opacity-60',
+  'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
+  buttonVariants(variant),
+  buttonSizes(size),
+  fullWidth && 'w-full',
+  className,
+);
+---
+
+{isLink ? (
+  <a class={classes} {...linkAttrs} {...rest}>
+    {iconStart && <Icon name={iconStart} />}
+    <slot />
+    {endIcon && <Icon name={endIcon} />}
+    {external && !disabled && <span class="sr-only">{t(locale, 'a11y.newTab')}</span>}
+  </a>
+) : (
+  <button class={classes} type={type} disabled={disabled} {...rest}>
+    {iconStart && <Icon name={iconStart} />}
+    <slot />
+    {endIcon && <Icon name={endIcon} />}
+  </button>
+)}

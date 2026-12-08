@@ -1,0 +1,101 @@
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it } from 'vitest';
+
+import Steps from '../../src/components/ui/Steps.astro';
+import Timeline from '../../src/components/ui/Timeline.astro';
+import TimelineItem from '../../src/components/ui/TimelineItem.astro';
+
+const container = await AstroContainer.create();
+
+describe('Timeline', () => {
+  it('is an ordered list, because the order is the meaning', async () => {
+    const html = await container.renderToString(Timeline, {
+      slots: { default: '<li>a</li>' },
+    });
+
+    expect(html).toContain('<ol');
+    expect(html).toContain('list-none');
+  });
+});
+
+describe('TimelineItem', () => {
+  const props = {
+    date: 'ก.ย. 2568',
+    title: 'ตัวแทนประเทศไทย ในรอบ Early Stage Pitches',
+    body: 'งาน Enactus World Cup 2025 ที่ศูนย์การประชุมแห่งชาติสิริกิติ์',
+    source: {
+      href: 'https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff',
+      label: 'ข่าว มช. 26 ก.ย. 2568',
+    },
+  };
+
+  it('renders the date, the title, the body and the source', async () => {
+    const html = await container.renderToString(TimelineItem, { props });
+
+    expect(html).toContain('ก.ย. 2568');
+    expect(html).toContain(props.title);
+    expect(html).toContain(props.body);
+    expect(html).toContain('ที่มา:');
+  });
+
+  it('renders nothing for a body or a source it was not given', async () => {
+    const html = await container.renderToString(TimelineItem, {
+      props: { date: 'มี.ค. 2568', title: 'เริ่มต้น' },
+    });
+
+    expect(html).not.toContain('ที่มา:');
+    expect(html).not.toContain('<p class="mt-2');
+  });
+
+  it('puts the title at level 3, under the section heading', async () => {
+    expect(await container.renderToString(TimelineItem, { props })).toContain('<h3');
+  });
+
+  it('draws the marker in the current colour, so it survives a dark band', async () => {
+    const html = await container.renderToString(TimelineItem, { props });
+
+    expect(html).toContain('bg-current');
+    expect(html).toContain('text-quiet');
+    expect(html).not.toContain('bg-leaf');
+  });
+
+  it('hides the marker from screen readers', async () => {
+    expect(await container.renderToString(TimelineItem, { props })).toMatch(
+      /<span[^>]*aria-hidden="true"/,
+    );
+  });
+});
+
+describe('Steps', () => {
+  const items = [
+    { title: 'ฟังจากชุมชน', body: 'ลงพื้นที่ คุยกับคนในชุมชน' },
+    { title: 'ออกแบบร่วมกัน', body: 'คิดสินค้าหรือบริการกับชุมชน' },
+  ];
+
+  it('renders an ordered list of the steps it is given', async () => {
+    const html = await container.renderToString(Steps, { props: { items } });
+
+    expect(html).toContain('<ol');
+    expect(html).toContain('ฟังจากชุมชน');
+    expect(html).toContain('ออกแบบร่วมกัน');
+  });
+
+  it('numbers them visually but hides the number, which the <ol> already says', async () => {
+    const html = await container.renderToString(Steps, { props: { items } });
+
+    expect(html).toMatch(/aria-hidden="true"[^>]*>\s*1/);
+    expect(html).toMatch(/aria-hidden="true"[^>]*>\s*2/);
+  });
+
+  it('draws the number circle in the current colour', async () => {
+    expect(await container.renderToString(Steps, { props: { items } })).toContain(
+      'border-current',
+    );
+  });
+
+  it('renders nothing at all for an empty list', async () => {
+    const html = await container.renderToString(Steps, { props: { items: [] } });
+
+    expect(html.trim()).toBe('');
+  });
+});

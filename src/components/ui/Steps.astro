@@ -1,0 +1,46 @@
+---
+/**
+ * A numbered process: the four steps of working with a community. Only for a
+ * real sequence, never as decoration for a list of features.
+ *
+ * The <ol> carries the order for a screen reader, so the circled number is
+ * aria-hidden — otherwise every step is announced twice. The circle is drawn
+ * in `currentColor`, so it stays visible on any Section tone.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import Heading from './Heading.astro';
+
+export interface Step {
+  title: string;
+  body: string;
+}
+
+interface Props extends HTMLAttributes<'ol'> {
+  items: Step[];
+  class?: string;
+}
+
+const { items, class: className, ...rest } = Astro.props;
+---
+
+{items.length > 0 && (
+  <ol
+    class={cx('m-0 grid list-none gap-8 p-0 sm:grid-cols-2 lg:grid-cols-4', className)}
+    {...rest}
+  >
+    {items.map((item, index) => (
+      <li class="flex flex-col gap-2">
+        <span
+          class="flex size-10 items-center justify-center rounded-full border-2 border-current font-heading font-bold"
+          aria-hidden="true"
+        >
+          {index + 1}
+        </span>
+        <Heading level={3}>{item.title}</Heading>
+        <p class="max-w-prose">{item.body}</p>
+      </li>
+    ))}
+  </ol>
+)}

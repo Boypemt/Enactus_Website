@@ -1,0 +1,34 @@
+---
+/**
+ * A number with a label and, by the type, a source.
+ *
+ * `source` is required and not optional: a number on this site cannot exist
+ * without somewhere to check it (CLAUDE.md golden rules 1 and 8). Leaving it
+ * out is a type error, which is the point — the rule is enforced by the
+ * compiler rather than by anyone remembering it in review.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import SourceLink from './SourceLink.astro';
+
+export interface StatSource {
+  href: string;
+  label: string;
+}
+
+interface Props extends HTMLAttributes<'div'> {
+  value: string;
+  label: string;
+  source: StatSource;
+  class?: string;
+}
+
+const { value, label, source, class: className, ...rest } = Astro.props;
+---
+
+<div class={cx('flex flex-col gap-1', className)} {...rest}>
+  <p class="font-heading text-h2 font-bold">{value}</p>
+  <p class="text-small">{label}</p>
+  <SourceLink href={source.href} label={source.label} class="mt-1" />
+</div>

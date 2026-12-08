@@ -1,0 +1,24 @@
+---
+/**
+ * Horizontal measure and gutter. It sets no background and no colour: that is
+ * Section's job, so a Container can sit inside any tone.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { cx } from '../../lib/cx';
+import { containerSizes, type ContainerSize } from './Container.variants';
+
+type ContainerTag = 'div' | 'section' | 'article' | 'header' | 'footer' | 'nav' | 'main';
+
+interface Props extends HTMLAttributes<'div'> {
+  size?: ContainerSize;
+  as?: ContainerTag;
+  class?: string;
+}
+
+const { size = 'default', as: Tag = 'div', class: className, ...rest } = Astro.props;
+---
+
+<Tag class={cx('mx-auto w-full px-4 md:px-6', containerSizes(size), className)} {...rest}>
+  <slot />
+</Tag>

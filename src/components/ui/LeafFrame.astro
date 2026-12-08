@@ -1,0 +1,159 @@
+---
+/**
+ * The site's signature element: a photo shaped into a leaf, with the midrib
+ * drawn over it and the petiole drawn outside it. Used once per page, in the
+ * hero.
+ *
+ * How it is built, and why:
+ *
+ * - **The blade is drawn, not clipped.** With no photo it is an SVG
+ *   `<path fill>`, which the browser anti-aliases like any other filled shape.
+ *   It used to be a forest `<div>` behind a `clip-path`, which is a shape the
+ *   browser has to rasterise twice over.
+ * - **With a photo, the shape is a CSS mask** carrying the same path, so the
+ *   photo stays a real `<img>`: `astro:assets` keeps serving it as AVIF and
+ *   WebP at several widths, and the alt text stays on an element screen
+ *   readers already understand. A mask composites with alpha, so its edge is
+ *   anti-aliased too. Putting the photo inside the SVG as an `<image>` would
+ *   also work, but SVG has no `srcset`, so it would cost the responsive sizes.
+ * - The midrib and the stem are stroked `<path>`s in the same SVG, above the
+ *   blade. The stem can reach past the blade because nothing here is clipped
+ *   to the silhouette: the mask shapes the photo, not this layer.
+ * - They draw themselves once with stroke-dashoffset, stem first and midrib
+ *   straight after, so the line grows from the tip of the stem to the apex.
+ *   `pathLength="1"` normalises each path, so the dash maths needs no measured
+ *   length. This is the only automatic motion on the site, and it is inside
+ *   `prefers-reduced-motion: no-preference`: anyone who asks for less motion
+ *   simply gets the finished line.
+ * - With no photo the midrib is yellow, because forest on forest would be
+ *   invisible. Over a photo it is paper at 70%, so it reads as a highlight
+ *   along the centre line rather than a scratch across the image.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { ImageMetadata } from 'astro';
+
+import { cx } from '../../lib/cx';
+import { leafSizes, type LeafSize } from './LeafFrame.variants';
+import {
+  LEAF_MASK_IMAGE,
+  LEAF_MIDRIB,
+  LEAF_MIDRIB_WIDTH,
+  LEAF_OUTLINE,
+  LEAF_STEM,
+  LEAF_STEM_WIDTH,
+  LEAF_VIEWBOX,
+} from './LeafFrame.shape';
+import SmartImage from './SmartImage.astro';
+
+type LeafProps = HTMLAttributes<'div'> & {
+  size?: LeafSize;
+  class?: string;
+};
+
+/** A photo needs alt text; an empty leaf is decoration and needs none. */
+type Props = LeafProps &
+  ({ image: ImageMetadata; alt: string } | { image?: undefined; alt?: never });
+
+const { image, alt, size = 'md', class: className, ...rest } = Astro.props;
+
+const hasImage = image !== undefined;
+---
+
+<div
+  class={cx('relative aspect-5/6 max-w-full', leafSizes(size), className)}
+  aria-hidden={hasImage ? undefined : 'true'}
+  {...rest}
+>
+  {hasImage && (
+    <div class="leaf-mask h-full w-full" style={`--leaf-mask: ${LEAF_MASK_IMAGE}`}>
+      <SmartImage src={image} alt={alt ?? ''} ratio="fill" priority />
+    </div>
+  )}
+
+  <svg
+    viewBox={LEAF_VIEWBOX}
+    class="pointer-events-none absolute inset-0 h-full w-full"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {!hasImage && <path class="blade" d={LEAF_OUTLINE} />}
+    <path
+      class="stem draw"
+      d={LEAF_STEM}
+      pathLength="1"
+      fill="none"
+      stroke-width={LEAF_STEM_WIDTH}
+      stroke-linecap="round"
+    ></path>
+    <path
+      class:list={['midrib', 'draw', !hasImage && 'midrib-on-fill']}
+      d={LEAF_MIDRIB}
+      pathLength="1"
+      fill="none"
+      stroke-width={LEAF_MIDRIB_WIDTH}
+      stroke-linecap="round"
+    ></path>
+  </svg>
+</div>
+
+<style>
+  /* The mask is the leaf, sized to the box. The box is already the shape's own
+     5:6, so the path inside it is drawn with preserveAspectRatio="none" and
+     lands exactly on the blade the SVG above would have drawn. */
+  .leaf-mask {
+    -webkit-mask-image: var(--leaf-mask);
+    mask-image: var(--leaf-mask);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .blade {
+    fill: var(--color-forest);
+  }
+
+  /* The stem is always forest: it is outside the blade, on the page's own
+     surface, where paper or yellow would disappear. */
+  .stem {
+    stroke: var(--color-forest);
+  }
+
+  /* Over a photo the midrib is a highlight, not a line scored across the
+     picture, so it is paper and it is not opaque. */
+  .midrib {
+    stroke: var(--color-paper);
+    stroke-opacity: 0.7;
+  }
+
+  /* Forest on forest is invisible, so the empty leaf gets a yellow midrib. */
+  .midrib-on-fill {
+    stroke: var(--color-yellow);
+    stroke-opacity: 1;
+  }
+
+  /* The site's one automatic animation. pathLength="1" means the dash and the
+     offset are both the whole line, so each path starts hidden and draws to
+     full. The stem runs first and the midrib follows it without a gap, so the
+     two read as one line growing from the stem's tip to the apex. The split is
+     by length: the stem is about a sixth of the whole. */
+  @media (prefers-reduced-motion: no-preference) {
+    .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: leaf-draw 750ms ease-out 150ms forwards;
+    }
+
+    .stem {
+      animation-duration: 150ms;
+      animation-delay: 0ms;
+      animation-timing-function: linear;
+    }
+  }
+
+  @keyframes leaf-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
