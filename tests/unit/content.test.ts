@@ -1,0 +1,345 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  localiseAward,
+  localiseAwards,
+  localiseProject,
+  localiseSource,
+  localiseTimeline,
+  sourceIndex,
+  type Award,
+  type AwardEntry,
+  type Source,
+} from '../../src/lib/content';
+import { locales, type Locale } from '../../src/i18n/utils';
+import {
+  awardEntries,
+  awardFiles,
+  projectEntries,
+  sourceEntries,
+  timelineEntries,
+} from './content-fixtures';
+
+const sources = sourceEntries();
+const awards = awardEntries();
+const projects = projectEntries();
+const timeline = timelineEntries();
+
+const indexFor = (locale: Locale): Map<string, Source> => sourceIndex(sources, locale);
+
+const awardMap = (locale: Locale): Map<string, Award> =>
+  new Map(
+    localiseAwards(awards, indexFor(locale), locale).map((award) => [award.id, award]),
+  );
+
+describe('sources', () => {
+  it('is every source docs/CONTENT.md lists', () => {
+    expect(sources.map((entry) => entry.id)).toEqual([
+      'S1',
+      'S2',
+      'S3',
+      'S4',
+      'S5',
+      'S6',
+      'S7',
+      'S8',
+    ]);
+  });
+
+  it('serves every source over https', () => {
+    for (const entry of sources) {
+      expect(entry.data.url, entry.id).toMatch(/^https:\/\//);
+      expect(() => new URL(entry.data.url), entry.id).not.toThrow();
+    }
+  });
+
+  it('localises title and publisher, and leaves the URL alone', () => {
+    const s5 = sources.find((entry) => entry.id === 'S5');
+    if (!s5) throw new Error('S5 is missing');
+
+    const thai = localiseSource(s5, 'th');
+    const english = localiseSource(s5, 'en');
+
+    expect(thai.title).toBe(s5.data.title.th);
+    expect(english.title).toBe(s5.data.title.en);
+    expect(thai.publisher).not.toBe(english.publisher);
+    expect(thai.url).toBe(english.url);
+    expect(typeof thai.title).toBe('string');
+  });
+
+  it('dates a source in the reader’s own era, and omits a date it does not have', () => {
+    const dated = sources.find((entry) => entry.data.date !== undefined);
+    const undated = sources.find((entry) => entry.data.date === undefined);
+    if (!dated || !undated)
+      throw new Error('expected both a dated and an undated source');
+
+    expect(localiseSource(dated, 'th').date).toContain('2568');
+    expect(localiseSource(dated, 'en').date).toContain('2025');
+    // Absent, not an empty string: a component skips it rather than
+    // rendering a stray separator.
+    expect(localiseSource(undated, 'th').date).toBeUndefined();
+    expect('date' in localiseSource(undated, 'th')).toBe(false);
+  });
+});
+
+describe('awards', () => {
+  it('is the three awards from docs/CONTENT.md', () => {
+    expect(awards.map((entry) => entry.id).sort()).toEqual([
+      'expo-2025-north',
+      'expo-2025-platinum',
+      'worldcup-2025',
+    ]);
+  });
+
+  it('gives every award at least one source', () => {
+    for (const entry of awards) {
+      expect(entry.data.sources.length, entry.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('cites only sources that exist', () => {
+    const known = new Set(sources.map((entry) => entry.id));
+    for (const entry of awards) {
+      for (const ref of entry.data.sources) {
+        expect(known, `${entry.id} → ${ref.id}`).toContain(ref.id);
+      }
+    }
+  });
+
+  it('keeps each file’s id the same as its filename', () => {
+    const names = awardFiles().map((name) => name.replace(/\.json$/, ''));
+    expect(awards.map((entry) => entry.data.id).sort()).toEqual(names.sort());
+  });
+
+  it('claims no win anywhere, because no source says so', () => {
+    for (const entry of awards) {
+      expect(entry.data.verifiedOutcome, entry.id).toBe(false);
+      for (const locale of locales) {
+        expect(entry.data.result[locale], `${entry.id} ${locale}`).not.toMatch(
+          /ชนะ|คว้าแชมป์|won|winner|champion/i,
+        );
+      }
+    }
+  });
+
+  it('says nothing about the World Cup round result, because nobody has told us', () => {
+    const worldCup = awards.find((entry) => entry.id === 'worldcup-2025');
+    if (!worldCup) throw new Error('worldcup-2025 is missing');
+
+    // Absent, not a line explaining the absence: a public "result not
+    // disclosed" is itself an unverified claim, and reads as hiding a bad
+    // result. CONTENT_GAPS.md item 9 is where this waits.
+    expect(worldCup.data.outcomeNote).toBeUndefined();
+    expect(worldCup.data.result.th).not.toMatch(/ผล|เปิดเผย/);
+    expect(worldCup.data.result.en).not.toMatch(/result|disclos/i);
+  });
+
+  it('carries no outcome note at all while none is confirmed', () => {
+    for (const entry of awards) {
+      expect(entry.data.outcomeNote, entry.id).toBeUndefined();
+    }
+    for (const award of localiseAwards(awards, indexFor('th'), 'th')) {
+      expect('outcomeNote' in award, award.id).toBe(false);
+    }
+  });
+
+  it('describes the Platinum award as the size of the field, not a ranking', () => {
+    const platinum = awards.find((entry) => entry.id === 'expo-2025-platinum');
+    if (!platinum) throw new Error('expo-2025-platinum is missing');
+
+    // "จาก 21 สถาบัน" could be read as "chosen ahead of 21 institutions".
+    // What the source supports is that 21 institutions took part.
+    expect(platinum.data.result.th).toContain('ในงานที่มี 21 สถาบันเข้าร่วม');
+    expect(platinum.data.result.en).toContain(
+      'at an event with 21 participating institutions',
+    );
+    expect(platinum.data.result.th).not.toContain('จาก 21 สถาบัน');
+  });
+
+  it('returns plain localised strings with the sources resolved', () => {
+    const [first] = localiseAwards(awards, indexFor('th'), 'th');
+    if (!first) throw new Error('no awards');
+
+    expect(typeof first.event).toBe('string');
+    expect(typeof first.result).toBe('string');
+    expect(first.sources[0]?.url).toMatch(/^https:\/\//);
+    expect(first.sources[0]?.title).toBe(
+      sources.find((entry) => entry.id === first.sources[0]?.id)?.data.title.th,
+    );
+  });
+
+  it('counts the year in the era of the language asked for', () => {
+    const thai = localiseAwards(awards, indexFor('th'), 'th');
+    const english = localiseAwards(awards, indexFor('en'), 'en');
+
+    expect(thai.every((award) => award.year === '2568')).toBe(true);
+    expect(english.every((award) => award.year === '2025')).toBe(true);
+  });
+
+  it('sorts newest first', () => {
+    const sorted = localiseAwards(awards, indexFor('en'), 'en');
+    expect(sorted[0]?.id).toBe('worldcup-2025');
+    for (let i = 1; i < sorted.length; i += 1) {
+      const previous = sorted[i - 1];
+      const current = sorted[i];
+      if (!previous || !current) throw new Error('missing award');
+      expect(previous.date.getTime()).toBeGreaterThanOrEqual(current.date.getTime());
+    }
+  });
+
+  it('leaves a grant out rather than empty when there was none', () => {
+    const north = localiseAwards(awards, indexFor('th'), 'th').find(
+      (award) => award.id === 'expo-2025-north',
+    );
+    const platinum = localiseAwards(awards, indexFor('th'), 'th').find(
+      (award) => award.id === 'expo-2025-platinum',
+    );
+
+    expect(north && 'grant' in north).toBe(false);
+    expect(platinum?.grant).toContain('10,000');
+  });
+
+  it('refuses an award that cites a source which does not exist', () => {
+    const broken: AwardEntry = {
+      id: 'made-up',
+      data: {
+        ...(awards[0] as AwardEntry).data,
+        sources: [{ id: 'S99' }],
+      },
+    };
+    expect(() => localiseAward(broken, indexFor('th'), 'th')).toThrow('S99');
+  });
+});
+
+describe('projects', () => {
+  it('has one file per language, paired by slug', () => {
+    expect(projects).toHaveLength(2);
+    const slugs = new Set(projects.map((entry) => entry.data.slug));
+    expect(slugs.size).toBe(1);
+    expect([...slugs]).toEqual(['whywaste']);
+  });
+
+  it('declares a locale that matches its filename', () => {
+    for (const entry of projects) {
+      expect(entry.id, entry.id).toBe(`${entry.data.slug}.${entry.data.locale}`);
+    }
+    expect(projects.map((entry) => entry.data.locale).sort()).toEqual(['en', 'th']);
+  });
+
+  it('references the same awards from both languages', () => {
+    const [a, b] = projects;
+    if (!a || !b) throw new Error('expected two project files');
+
+    const refs = (entry: typeof a): string[] =>
+      (entry.data.awards ?? []).map((ref) => ref.id).sort();
+
+    expect(refs(a)).toEqual(refs(b));
+    expect(refs(a)).toEqual(['expo-2025-north', 'expo-2025-platinum', 'worldcup-2025']);
+  });
+
+  it('counts the same year in each language’s own era', () => {
+    const years = Object.fromEntries(
+      projects.map((entry) => [entry.data.locale, Number(entry.data.year)]),
+    );
+    // พ.ศ. = ค.ศ. + 543. Two files, one project, one year.
+    expect(years.th).toBe((years.en ?? 0) + 543);
+  });
+
+  it('references only awards and sources that exist', () => {
+    const knownAwards = new Set(awards.map((entry) => entry.id));
+    const knownSources = new Set(sources.map((entry) => entry.id));
+
+    for (const entry of projects) {
+      for (const ref of entry.data.awards ?? []) {
+        expect(knownAwards, ref.id).toContain(ref.id);
+      }
+      for (const ref of entry.data.sources) {
+        expect(knownSources, ref.id).toContain(ref.id);
+      }
+    }
+  });
+
+  it('leaves the unconfirmed values out entirely', () => {
+    for (const entry of projects) {
+      // CONTENT_GAPS.md items 7, 3 and 8: numbers, photos, sub-district.
+      expect(entry.data.results, entry.id).toBeUndefined();
+      expect(entry.data.images, entry.id).toBeUndefined();
+      expect(entry.data.community.subDistrict, entry.id).toBeUndefined();
+      // The district is in CONTENT.md and is kept.
+      expect(entry.data.community.district, entry.id).toBeTruthy();
+    }
+  });
+
+  it('returns plain strings with the awards resolved', () => {
+    for (const locale of locales) {
+      const entry = projects.find((candidate) => candidate.data.locale === locale);
+      if (!entry) throw new Error(`no ${locale} project`);
+
+      const project = localiseProject(entry, indexFor(locale), awardMap(locale), locale);
+
+      expect(typeof project.summary).toBe('string');
+      expect(project.awards).toHaveLength(3);
+      expect(project.awards[0]?.event).toBeTruthy();
+      expect(project.sources[0]?.url).toMatch(/^https:\/\//);
+      expect(project.results).toBeUndefined();
+      expect(project.images).toBeUndefined();
+    }
+  });
+
+  it('is in the language it was asked for', () => {
+    const thai = projects.find((entry) => entry.data.locale === 'th');
+    const english = projects.find((entry) => entry.data.locale === 'en');
+    if (!thai || !english) throw new Error('expected both languages');
+
+    expect(localiseProject(thai, indexFor('th'), awardMap('th'), 'th').summary).toBe(
+      thai.data.summary,
+    );
+    expect(localiseProject(english, indexFor('en'), awardMap('en'), 'en').summary).toBe(
+      english.data.summary,
+    );
+    // A file whose `locale` disagrees with the page would show the wrong
+    // language with nothing to explain it, so it throws instead.
+    expect(() => localiseProject(thai, indexFor('en'), awardMap('en'), 'en')).toThrow();
+  });
+});
+
+describe('timeline', () => {
+  it('is the three milestones from docs/CONTENT.md, each with a source', () => {
+    expect(timeline).toHaveLength(3);
+    for (const entry of timeline) {
+      expect(entry.data.sources.length, entry.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('reads forwards, oldest first', () => {
+    const items = localiseTimeline(timeline, indexFor('en'), 'en');
+    expect(items.map((item) => item.date)).toEqual(['2025-03', '2025-06', '2025-09']);
+  });
+
+  it('shows a month-only date as a month, in the reader’s era', () => {
+    const [first] = localiseTimeline(timeline, indexFor('th'), 'th');
+    const [firstEn] = localiseTimeline(timeline, indexFor('en'), 'en');
+
+    expect(first?.when).toBe('มี.ค. 2568');
+    expect(firstEn?.when).toBe('Mar 2025');
+    // No invented day: CONTENT.md dates this one to a month.
+    expect(firstEn?.when).not.toMatch(/\d{1,2} Mar/);
+  });
+
+  it('localises the title and resolves the sources', () => {
+    const [, second] = localiseTimeline(timeline, indexFor('th'), 'th');
+    const entry = timeline.find(
+      (candidate) => candidate.id === '2025-06-national-exposition',
+    );
+
+    expect(second?.title).toBe(entry?.data.title.th);
+    expect(second?.sources[0]?.id).toBe('S5');
+    expect(second?.sources[0]?.url).toMatch(/^https:\/\//);
+  });
+
+  it('leaves a body out when there is none to show', () => {
+    for (const item of localiseTimeline(timeline, indexFor('th'), 'th')) {
+      expect('body' in item, item.id).toBe(false);
+    }
+  });
+});

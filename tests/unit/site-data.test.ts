@@ -42,6 +42,12 @@ describe('site data', () => {
     expect(channels[1].label).toBe('team@example.org');
   });
 
+  it('gives every partner a link, over https', () => {
+    for (const partner of site.partners) {
+      expect(partner.url, partner.name.en).toMatch(/^https:\/\//);
+    }
+  });
+
   it('lists the two partners from docs/CONTENT.md, with names in both languages', () => {
     expect(site.partners).toHaveLength(2);
     for (const partner of site.partners) {
@@ -58,9 +64,9 @@ describe('site data', () => {
     expect(cmu.email).toBe('');
     expect(cmu.phone).toBe('');
 
+    expect(rakkaew.url).toBe('https://www.rakkaew.org/');
     expect(rakkaew.email).toBe('contact@rakkaew.org');
     expect(rakkaew.phone).toBe('082-542-9462');
-    expect(rakkaew.url).toBe('');
   });
 });
 

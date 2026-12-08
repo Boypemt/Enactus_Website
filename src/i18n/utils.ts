@@ -156,6 +156,48 @@ export function formatYear(date: Date | string, locale: Locale): string {
 }
 
 /**
+ * The locale tags the date formatters use. Thai asks ICU for the Buddhist
+ * calendar, so the year comes out 2568 without any arithmetic here. English
+ * uses en-GB because it writes the day first, like the dates in
+ * docs/CONTENT.md; its three-letter month is "Sept" rather than "Sep", which
+ * is correct British English.
+ */
+const DATE_LOCALE: Record<Locale, string> = { th: 'th-TH-u-ca-buddhist', en: 'en-GB' };
+
+function toDate(date: Date | string): Date {
+  const parsed = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error(`not a date: ${String(date)}`);
+  }
+  return parsed;
+}
+
+/**
+ * A full date: "26 ก.ย. 2568" / "26 Sept 2025".
+ *
+ * Everything is formatted in UTC. Content dates are written as plain days
+ * (`2025-09-26`) and parse as UTC midnight, so formatting them in the
+ * machine's own zone would show the day before anywhere west of Greenwich.
+ */
+export function formatDate(date: Date | string, locale: Locale): string {
+  return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(toDate(date));
+}
+
+/** A month and a year: "มี.ค. 2568" / "Mar 2025", for a date with no day. */
+export function formatMonthYear(date: Date | string, locale: Locale): string {
+  return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
+    year: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(toDate(date));
+}
+
+/**
  * Which key holds a language's own name. The switcher shows the short form and
  * announces the full one, and this map keeps those keys typed rather than
  * built by string concatenation.

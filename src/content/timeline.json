@@ -1,0 +1,29 @@
+[
+  {
+    "id": "2025-03-rakkaew-visit",
+    "date": "2025-03",
+    "title": {
+      "th": "มูลนิธิรากแก้วและ Enactus Global เข้าพบผู้บริหาร มช. เพื่อเตรียมทีมเข้าประกวดระดับประเทศ",
+      "en": "Rakkaew Foundation and Enactus Global met CMU leadership to prepare a team for the national competition"
+    },
+    "sources": ["S4"]
+  },
+  {
+    "id": "2025-06-national-exposition",
+    "date": "2025-06",
+    "title": {
+      "th": "ได้รับ 3 รางวัล ในงาน Enactus Thailand National Exposition 2025",
+      "en": "Three awards at the Enactus Thailand National Exposition 2025"
+    },
+    "sources": ["S5"]
+  },
+  {
+    "id": "2025-09-world-cup",
+    "date": "2025-09",
+    "title": {
+      "th": "เป็นตัวแทนประเทศไทย ในงาน Enactus World Cup 2025 กรุงเทพฯ",
+      "en": "Represented Thailand at the Enactus World Cup 2025 in Bangkok"
+    },
+    "sources": ["S7"]
+  }
+]

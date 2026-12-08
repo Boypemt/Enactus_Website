@@ -1,0 +1,376 @@
+/**
+ * Everything a page asks the content collections, in one place.
+ *
+ * The rule these helpers exist to enforce: **a component never picks `.th` or
+ * `.en` itself.** Everything out of here is already in one language, as plain
+ * strings, with every `reference()` resolved into the thing it points at. A
+ * page renders what it is given.
+ *
+ * Each helper is a thin wrapper around a pure `localise…` function that takes
+ * entries and returns localised objects. The split is deliberate: Astro's
+ * content store only exists inside a build, so the pure half is what the unit
+ * tests exercise, against the real files read from disk.
+ *
+ * An absent field stays absent. `results`, `images`, `grant` and the rest are
+ * optional in the schema because the team has not confirmed them, and a
+ * component is meant to skip the block — never to render an empty one
+ * (CLAUDE.md golden rule 1).
+ */
+import { getCollection } from 'astro:content';
+
+import { formatDate, formatMonthYear, formatYear, type Locale } from '../i18n/utils';
+
+/** A field written in both languages. */
+export interface Bilingual {
+  th: string;
+  en: string;
+}
+
+/** What a `reference()` looks like once zod has parsed it. */
+interface Ref {
+  id: string;
+}
+
+/** Pick one language. The only place in the site that indexes by locale. */
+function pick(text: Bilingual, locale: Locale): string {
+  return text[locale];
+}
+
+/* ---------------------------------------------------------------- sources */
+
+export interface SourceEntry {
+  id: string;
+  data: {
+    title: Bilingual;
+    url: string;
+    publisher: Bilingual;
+    date?: string | undefined;
+  };
+}
+
+export interface Source {
+  id: string;
+  /** What the ที่มา link says. */
+  title: string;
+  url: string;
+  publisher: string;
+  /** Formatted for this language, and absent when the page is undated. */
+  date?: string;
+}
+
+export function localiseSource(entry: SourceEntry, locale: Locale): Source {
+  const { title, url, publisher, date } = entry.data;
+  return {
+    id: entry.id,
+    title: pick(title, locale),
+    url,
+    publisher: pick(publisher, locale),
+    ...(date === undefined ? {} : { date: formatDate(date, locale) }),
+  };
+}
+
+/** Sources by id, so a reference can be resolved without re-reading them. */
+export function sourceIndex(entries: SourceEntry[], locale: Locale): Map<string, Source> {
+  return new Map(entries.map((entry) => [entry.id, localiseSource(entry, locale)]));
+}
+
+function resolveSources(refs: Ref[], index: Map<string, Source>, who: string): Source[] {
+  return refs.map((ref) => {
+    const source = index.get(ref.id);
+    if (!source) {
+      throw new Error(
+        `${who} cites the source "${ref.id}", which is not in sources.json`,
+      );
+    }
+    return source;
+  });
+}
+
+/* ----------------------------------------------------------------- awards */
+
+export interface AwardEntry {
+  id: string;
+  data: {
+    id: string;
+    date: Date;
+    eventDates?: Bilingual | undefined;
+    event: Bilingual;
+    place: Bilingual;
+    result: Bilingual;
+    grant?: Bilingual | undefined;
+    sources: Ref[];
+    projectId?: string | undefined;
+    outcomeNote?: Bilingual | undefined;
+    verifiedOutcome: boolean;
+  };
+}
+
+export interface Award {
+  id: string;
+  /** For sorting and for anything that needs the raw value. */
+  date: Date;
+  /** 2568 in Thai, 2025 in English. */
+  year: string;
+  /** The span to show, where the event ran over more than one day. */
+  eventDates?: string;
+  event: string;
+  place: string;
+  result: string;
+  grant?: string;
+  /** Anything a reader would otherwise assume, e.g. a result not made public. */
+  outcomeNote?: string;
+  projectId?: string;
+  sources: Source[];
+}
+
+export function localiseAward(
+  entry: AwardEntry,
+  sources: Map<string, Source>,
+  locale: Locale,
+): Award {
+  const d = entry.data;
+  return {
+    id: entry.id,
+    date: d.date,
+    year: formatYear(d.date, locale),
+    event: pick(d.event, locale),
+    place: pick(d.place, locale),
+    result: pick(d.result, locale),
+    ...(d.eventDates === undefined ? {} : { eventDates: pick(d.eventDates, locale) }),
+    ...(d.grant === undefined ? {} : { grant: pick(d.grant, locale) }),
+    ...(d.outcomeNote === undefined ? {} : { outcomeNote: pick(d.outcomeNote, locale) }),
+    ...(d.projectId === undefined ? {} : { projectId: d.projectId }),
+    sources: resolveSources(d.sources, sources, `the award "${entry.id}"`),
+  };
+}
+
+/** Newest first: the most recent thing the team did is the one to lead with. */
+export function localiseAwards(
+  entries: AwardEntry[],
+  sources: Map<string, Source>,
+  locale: Locale,
+): Award[] {
+  return entries
+    .map((entry) => localiseAward(entry, sources, locale))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+}
+
+/* --------------------------------------------------------------- projects */
+
+/** What `image()` produces. Kept structural so a test needs no real image. */
+export interface ImageSrc {
+  src: string;
+  width: number;
+  height: number;
+  format: string;
+}
+
+export interface ProjectEntry {
+  id: string;
+  data: {
+    slug: string;
+    locale: Locale;
+    title: string;
+    year: string;
+    status: 'active' | 'completed' | 'planned';
+    summary: string;
+    problem: string;
+    approach: string;
+    community: {
+      name: string;
+      subDistrict?: string | undefined;
+      district?: string | undefined;
+      province: string;
+    };
+    results?: { value: string; label: string; source: Ref }[] | undefined;
+    images?: { src: ImageSrc; alt: string }[] | undefined;
+    awards?: Ref[] | undefined;
+    sources: Ref[];
+  };
+}
+
+export interface ProjectResult {
+  value: string;
+  label: string;
+  source: Source;
+}
+
+export interface Project {
+  slug: string;
+  locale: Locale;
+  title: string;
+  year: string;
+  status: 'active' | 'completed' | 'planned';
+  summary: string;
+  problem: string;
+  approach: string;
+  community: {
+    name: string;
+    subDistrict?: string;
+    district?: string;
+    province: string;
+  };
+  /** Absent until the team gives real numbers with a source. */
+  results?: ProjectResult[];
+  /** Absent until the team sends photos with consent. */
+  images?: { src: ImageSrc; alt: string }[];
+  awards: Award[];
+  sources: Source[];
+}
+
+export function localiseProject(
+  entry: ProjectEntry,
+  sources: Map<string, Source>,
+  awards: Map<string, Award>,
+  locale: Locale,
+): Project {
+  const d = entry.data;
+  const who = `the project "${d.slug}" (${d.locale})`;
+
+  // The file already is one language; `locale` is here to catch a file that
+  // says `locale: en` in a `.th.md`, which would otherwise show English on a
+  // Thai page with nothing to explain why.
+  if (d.locale !== locale) {
+    throw new Error(`${who} was asked for as ${locale}, but the file says ${d.locale}`);
+  }
+
+  return {
+    slug: d.slug,
+    locale: d.locale,
+    title: d.title,
+    year: d.year,
+    status: d.status,
+    summary: d.summary,
+    problem: d.problem,
+    approach: d.approach,
+    community: {
+      name: d.community.name,
+      province: d.community.province,
+      ...(d.community.district === undefined ? {} : { district: d.community.district }),
+      ...(d.community.subDistrict === undefined
+        ? {}
+        : { subDistrict: d.community.subDistrict }),
+    },
+    ...(d.results === undefined
+      ? {}
+      : {
+          results: d.results.map((result) => ({
+            value: result.value,
+            label: result.label,
+            source: resolveSources([result.source], sources, who)[0] as Source,
+          })),
+        }),
+    ...(d.images === undefined ? {} : { images: d.images }),
+    awards: (d.awards ?? []).map((ref) => {
+      const award = awards.get(ref.id);
+      if (!award) {
+        throw new Error(`${who} references the award "${ref.id}", which does not exist`);
+      }
+      return award;
+    }),
+    sources: resolveSources(d.sources, sources, who),
+  };
+}
+
+/* --------------------------------------------------------------- timeline */
+
+export interface TimelineEntry {
+  id: string;
+  data: {
+    date: string;
+    title: Bilingual;
+    body?: Bilingual | undefined;
+    sources: Ref[];
+  };
+}
+
+export interface TimelineItem {
+  id: string;
+  /** The stored value, `YYYY-MM` or `YYYY-MM-DD`, which the list sorts by. */
+  date: string;
+  /** The date as the reader sees it, to the precision the source has. */
+  when: string;
+  title: string;
+  body?: string;
+  sources: Source[];
+}
+
+/** `2025-03` is a month the source gave; only a full date gets a day. */
+function formatPartialDate(date: string, locale: Locale): string {
+  return date.length === 'YYYY-MM'.length
+    ? formatMonthYear(date, locale)
+    : formatDate(date, locale);
+}
+
+/** Oldest first: a journey reads forwards. */
+export function localiseTimeline(
+  entries: TimelineEntry[],
+  sources: Map<string, Source>,
+  locale: Locale,
+): TimelineItem[] {
+  return entries
+    .map((entry) => ({
+      id: entry.id,
+      date: entry.data.date,
+      when: formatPartialDate(entry.data.date, locale),
+      title: pick(entry.data.title, locale),
+      ...(entry.data.body === undefined ? {} : { body: pick(entry.data.body, locale) }),
+      sources: resolveSources(
+        entry.data.sources,
+        sources,
+        `the timeline entry "${entry.id}"`,
+      ),
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* ------------------------------------------------- what a page actually calls */
+
+async function sources(locale: Locale): Promise<Map<string, Source>> {
+  return sourceIndex(await getCollection('sources'), locale);
+}
+
+/** The sources with these ids, in the order asked for. */
+export async function getSources(ids: string[], locale: Locale): Promise<Source[]> {
+  const index = await sources(locale);
+  return resolveSources(
+    ids.map((id) => ({ id })),
+    index,
+    'getSources',
+  );
+}
+
+/** Every award, newest first. */
+export async function getAwards(locale: Locale): Promise<Award[]> {
+  return localiseAwards(await getCollection('awards'), await sources(locale), locale);
+}
+
+/** Every project written in this language. */
+export async function getProjects(locale: Locale): Promise<Project[]> {
+  const index = await sources(locale);
+  const awards = new Map(
+    localiseAwards(await getCollection('awards'), index, locale).map((award) => [
+      award.id,
+      award,
+    ]),
+  );
+  const entries = await getCollection('projects');
+
+  return entries
+    .filter((entry) => entry.data.locale === locale)
+    .map((entry) => localiseProject(entry, index, awards, locale));
+}
+
+/** One project, or undefined when this language does not have it. */
+export async function getProject(
+  slug: string,
+  locale: Locale,
+): Promise<Project | undefined> {
+  const all = await getProjects(locale);
+  return all.find((project) => project.slug === slug);
+}
+
+/** The team's milestones, oldest first. */
+export async function getTimeline(locale: Locale): Promise<TimelineItem[]> {
+  return localiseTimeline(await getCollection('timeline'), await sources(locale), locale);
+}

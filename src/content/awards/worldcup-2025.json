@@ -1,0 +1,16 @@
+{
+  "id": "worldcup-2025",
+  "date": "2025-09-27",
+  "eventDates": { "th": "26–28 ก.ย. 2568", "en": "26–28 Sep 2025" },
+  "event": { "th": "Enactus World Cup 2025", "en": "Enactus World Cup 2025" },
+  "place": {
+    "th": "ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ",
+    "en": "Queen Sirikit National Convention Center, Bangkok"
+  },
+  "result": {
+    "th": "ตัวแทนประเทศไทย ในรอบ Early Stage Pitches",
+    "en": "Represented Thailand in the Early Stage Pitches"
+  },
+  "projectId": "whywaste",
+  "sources": ["S7", "S6"]
+}
