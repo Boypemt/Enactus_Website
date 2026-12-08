@@ -12,21 +12,24 @@ import { describe, expect, it } from 'vitest';
 
 import AudiencePaths from '../../src/components/sections/AudiencePaths.astro';
 import AwardsStrip from '../../src/components/sections/AwardsStrip.astro';
+import FeaturedProject from '../../src/components/sections/FeaturedProject.astro';
 import Hero from '../../src/components/sections/Hero.astro';
 import WhatIsEnactus from '../../src/components/sections/WhatIsEnactus.astro';
-import { LEAF_OUTLINE } from '../../src/components/ui/LeafFrame.shape';
+import { LEAF_MIDRIB, LEAF_OUTLINE } from '../../src/components/ui/LeafFrame.shape';
 import { home } from '../../src/data/home';
 import { routeFor } from '../../src/data/routes';
 import type { Locale } from '../../src/i18n/utils';
 import th from '../../src/i18n/th.json';
 import {
   localiseAwards,
+  localiseProject,
   sourceIndex,
   sourceLabel,
   type Award,
+  type Project,
   type Source,
 } from '../../src/lib/content';
-import { awardEntries, sourceEntries } from './content-fixtures';
+import { awardEntries, projectEntries, sourceEntries } from './content-fixtures';
 
 const url = (locale: Locale, path = '/'): string =>
   locale === 'th' ? `https://example.com${path}` : `https://example.com/en${path}`;
@@ -280,5 +283,89 @@ describe('the audience paths', () => {
     expect(countOf(html, /<svg/g)).toBe(3);
     expect(countOf(html, /aria-hidden="true"/g)).toBe(3);
     expect(html).not.toContain('role="img"');
+  });
+});
+
+describe('the featured project', () => {
+  const featured = (locale: Locale): Project => {
+    const index = sourceIndex(sourceEntries(), locale);
+    const awards = new Map(
+      localiseAwards(awardEntries(), index, locale).map((award) => [award.id, award]),
+    );
+    const entry = projectEntries().find(
+      (candidate) =>
+        candidate.data.slug === home.featuredProject.slug &&
+        candidate.data.locale === locale,
+    );
+    if (!entry) throw new Error(`no ${home.featuredProject.slug} project in ${locale}`);
+    return localiseProject(entry, index, awards, locale);
+  };
+
+  it('tells the project in the language of the path', async () => {
+    const project = featured('th');
+    const html = await render(FeaturedProject, 'th', { project });
+
+    expect(html).toContain(project.title);
+    expect(html).toContain(project.summary);
+    expect(html).toContain(project.community.name);
+    expect(html).toContain(home.featuredProject.action.label.th);
+
+    const english = featured('en');
+    const englishHtml = await render(FeaturedProject, 'en', { project: english });
+    expect(englishHtml).toContain(asHtml(english.summary));
+    expect(englishHtml).toContain(asHtml(english.community.name));
+    expect(englishHtml).not.toContain(project.summary);
+  });
+
+  it('links on to the project, localised', async () => {
+    expect(await render(FeaturedProject, 'th', { project: featured('th') })).toContain(
+      'href="/projects"',
+    );
+    expect(await render(FeaturedProject, 'en', { project: featured('en') })).toContain(
+      'href="/en/projects"',
+    );
+  });
+
+  it('badges every award the project has won', async () => {
+    const project = featured('th');
+    const html = await render(FeaturedProject, 'th', { project });
+
+    expect(project.awards).toHaveLength(3);
+    for (const award of project.awards) {
+      expect(html).toContain(award.result);
+    }
+  });
+
+  /** Golden rule 8 again: the claim is checkable here, not only in the strip. */
+  it('links every source behind those awards, each one once', async () => {
+    const project = featured('th');
+    const html = await render(FeaturedProject, 'th', { project });
+
+    const cited = new Set(
+      project.awards.flatMap((award) => award.sources.map((source) => source.url)),
+    );
+    expect(cited.size).toBe(3);
+    for (const url of cited) {
+      expect(countOf(html, new RegExp(`href="${url}"`, 'g'))).toBe(1);
+    }
+  });
+
+  /**
+   * The leaf is the hero's, once per page. With no photo this band shows the
+   * midrib on its own, which is a motif rather than a second signature.
+   */
+  it('shows the midrib panel, not a second leaf, while there is no photo', async () => {
+    const html = await render(FeaturedProject, 'th', { project: featured('th') });
+
+    expect(html).toContain(LEAF_MIDRIB);
+    expect(html).not.toContain(LEAF_OUTLINE);
+    expect(html).toContain('bg-forest');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<picture');
+  });
+
+  it('renders nothing when the project is missing from this language', async () => {
+    const html = await render(FeaturedProject, 'th', { project: undefined });
+    expect(html.trim()).toBe('');
   });
 });

@@ -79,10 +79,17 @@ export interface AudiencePath {
   action: HomeAction;
 }
 
+export interface FeaturedProjectCopy {
+  /** The `slug` of the entry in src/content/projects. */
+  slug: string;
+  action: HomeAction;
+}
+
 export interface HomeCopy {
   hero: HeroCopy;
   whatIsEnactus: WhatIsEnactusCopy;
   audiencePaths: AudiencePath[];
+  featuredProject: FeaturedProjectCopy;
 }
 
 /**
@@ -176,4 +183,18 @@ export const home: HomeCopy = {
       },
     },
   ],
+
+  featuredProject: {
+    slug: 'whywaste',
+    action: {
+      label: { th: 'อ่านเรื่องโครงการ', en: 'Read about the project' },
+      /**
+       * The projects list, not `/projects/whywaste`: that page is built in
+       * task 09 (docs/ROADMAP.md), and a link to a page that does not exist
+       * is a 404 for a reader and an error in the site check. Point this at
+       * the project's own page in the same commit that creates it.
+       */
+      path: '/projects',
+    },
+  },
 };

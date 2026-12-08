@@ -16,6 +16,7 @@
  * component is meant to skip the block — never to render an empty one
  * (CLAUDE.md golden rule 1).
  */
+import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 
 import { formatDate, formatMonthYear, formatYear, type Locale } from '../i18n/utils';
@@ -173,13 +174,13 @@ export function localiseAwards(
 
 /* --------------------------------------------------------------- projects */
 
-/** What `image()` produces. Kept structural so a test needs no real image. */
-export interface ImageSrc {
-  src: string;
-  width: number;
-  height: number;
-  format: string;
-}
+/**
+ * What `image()` produces: the same metadata an `import` of the file gives, so
+ * a project photo can go straight to `SmartImage` and be served as AVIF and
+ * WebP at several widths. The import is type-only, so nothing here needs a
+ * real image at test time.
+ */
+export type ImageSrc = ImageMetadata;
 
 export interface ProjectEntry {
   id: string;
