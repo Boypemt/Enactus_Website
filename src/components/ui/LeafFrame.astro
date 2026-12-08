@@ -1,28 +1,28 @@
 ---
 /**
  * The site's signature element: a photo clipped into a leaf, with the midrib
- * drawn over it. Used once per page, in the hero.
+ * drawn over it and the petiole drawn outside it. Used once per page, in the
+ * hero.
  *
  * How it is built, and why:
  *
  * - The silhouette is an SVG clipPath in objectBoundingBox units, so one path
  *   fits a leaf of any size, and the photo stays a real <img> that
- *   astro:assets can serve as AVIF and WebP.
- * - The midrib is a separate <path>, not part of the silhouette, because it
- *   has to be a stroke rather than an edge. Its width is 0.6 user units on a
- *   100-wide viewBox, so it renders at 1.7px on the 280px leaf and 2.9px on
- *   the 480px one — the 2px the design asks for at the middle size, scaling
- *   gently either side. non-scaling-stroke would pin it to exactly 2px, but
- *   it also makes the browser read stroke-dasharray in screen pixels, which
- *   turns the draw-on animation into a dotted line.
- * - It draws itself once in 900ms with stroke-dashoffset. `pathLength="1"`
- *   normalises the path, so the dash maths needs no measured length. This is
- *   the only automatic motion on the site, and it is inside
+ *   astro:assets can serve as AVIF and WebP. The shape itself, and the
+ *   measurements behind it, are in LeafFrame.shape.ts.
+ * - The midrib and the stem are separate stroked <path>s, not part of the
+ *   silhouette, because they have to be strokes rather than edges. They sit in
+ *   one overlay SVG above the clipped box, which is how the stem can reach
+ *   past the blade: the clip shapes the photo, not this layer.
+ * - They draw themselves once with stroke-dashoffset, stem first and midrib
+ *   straight after, so the line grows from the tip of the stem to the apex.
+ *   `pathLength="1"` normalises each path, so the dash maths needs no measured
+ *   length. This is the only automatic motion on the site, and it is inside
  *   `prefers-reduced-motion: no-preference`: anyone who asks for less motion
  *   simply gets the finished line.
  * - With no photo it is a filled forest leaf, so an empty hero still looks
- *   intentional. The midrib turns yellow there, because forest on forest
- *   would be invisible.
+ *   intentional. The midrib turns yellow there, because forest on forest would
+ *   be invisible.
  */
 import type { HTMLAttributes } from 'astro/types';
 import type { ImageMetadata } from 'astro';
@@ -31,7 +31,10 @@ import { cx } from '../../lib/cx';
 import { leafSizes, type LeafSize } from './LeafFrame.variants';
 import {
   LEAF_MIDRIB,
+  LEAF_MIDRIB_WIDTH,
   LEAF_OUTLINE_UNIT,
+  LEAF_STEM,
+  LEAF_STEM_WIDTH,
   LEAF_VIEWBOX,
   nextLeafId,
 } from './LeafFrame.shape';
@@ -81,17 +84,31 @@ const hasImage = image !== undefined;
     focusable="false"
   >
     <path
-      class:list={['midrib', !hasImage && 'midrib-on-fill']}
+      class="stem draw"
+      d={LEAF_STEM}
+      pathLength="1"
+      fill="none"
+      stroke-width={LEAF_STEM_WIDTH}
+      stroke-linecap="round"
+    ></path>
+    <path
+      class:list={['midrib', 'draw', !hasImage && 'midrib-on-fill']}
       d={LEAF_MIDRIB}
       pathLength="1"
       fill="none"
-      stroke-width="0.6"
+      stroke-width={LEAF_MIDRIB_WIDTH}
       stroke-linecap="round"
     ></path>
   </svg>
 </div>
 
 <style>
+  /* The stem is always forest: it is outside the blade, on the page's own
+     surface, where paper or yellow would disappear. */
+  .stem {
+    stroke: var(--color-forest);
+  }
+
   .midrib {
     stroke: var(--color-forest);
   }
@@ -102,16 +119,25 @@ const hasImage = image !== undefined;
   }
 
   /* The site's one automatic animation. pathLength="1" means the dash and the
-     offset are both the whole line, so it starts hidden and draws to full. */
+     offset are both the whole line, so each path starts hidden and draws to
+     full. The stem runs first and the midrib follows it without a gap, so the
+     two read as one line growing from the stem's tip to the apex. The split is
+     by length: the stem is about a sixth of the whole. */
   @media (prefers-reduced-motion: no-preference) {
-    .midrib {
+    .draw {
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      animation: leaf-midrib-draw 900ms ease-out forwards;
+      animation: leaf-draw 750ms ease-out 150ms forwards;
+    }
+
+    .stem {
+      animation-duration: 150ms;
+      animation-delay: 0ms;
+      animation-timing-function: linear;
     }
   }
 
-  @keyframes leaf-midrib-draw {
+  @keyframes leaf-draw {
     to {
       stroke-dashoffset: 0;
     }
