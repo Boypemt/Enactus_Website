@@ -39,8 +39,32 @@ export interface HeroCopy {
   imageAlt: Bilingual;
 }
 
+/**
+ * One line of what the name means: the English word, the part of it that the
+ * name is built from, and the gloss in the reader's language.
+ *
+ * `emphasis` is the first few letters of `word` rather than markup inside a
+ * string, so the component decides how to show it and the data stays text.
+ */
+export interface NameMeaning {
+  /** The English word, the same in both languages. */
+  word: string;
+  /** The leading letters the name takes, e.g. `En` of `Entrepreneurial`. */
+  emphasis: string;
+  gloss: Bilingual;
+}
+
+export interface WhatIsEnactusCopy {
+  title: Bilingual;
+  body: Bilingual;
+  meaning: NameMeaning[];
+  /** Ids in src/content/sources.json, in the order they should be shown. */
+  sourceIds: string[];
+}
+
 export interface HomeCopy {
   hero: HeroCopy;
+  whatIsEnactus: WhatIsEnactusCopy;
 }
 
 /**
@@ -65,5 +89,34 @@ export const home: HomeCopy = {
       },
     },
     imageAlt: { th: '', en: '' },
+  },
+
+  whatIsEnactus: {
+    title: { th: 'Enactus คืออะไร', en: 'What is Enactus?' },
+    body: {
+      th: 'Enactus เป็นเครือข่ายนักศึกษาระดับโลก ก่อตั้งในสหรัฐอเมริกาเมื่อปี 2518 (ค.ศ. 1975) ปัจจุบันมีเครือข่ายใน 6 ทวีป นักศึกษาใช้ความรู้ด้านธุรกิจและนวัตกรรม ทำโครงการที่สร้างรายได้และแก้ปัญหาสังคมไปพร้อมกัน ในประเทศไทยดำเนินงานโดยมูลนิธิรากแก้ว ในชื่อ "โครงการรากแก้ว – Enactus"',
+      en: 'Enactus is a global student network founded in the United States in 1975, now active on six continents. Students use business and innovation to run projects that earn income and solve social problems at the same time. In Thailand it runs as the "Rakkaew – Enactus" programme of the Rakkaew Foundation.',
+    },
+    meaning: [
+      {
+        word: 'Entrepreneurial',
+        emphasis: 'En',
+        gloss: { th: 'คิดแบบผู้ประกอบการ', en: 'think like a business' },
+      },
+      {
+        word: 'Action',
+        emphasis: 'Act',
+        gloss: { th: 'ลงมือทำจริง', en: 'take real action' },
+      },
+      {
+        word: 'Us',
+        emphasis: 'Us',
+        gloss: {
+          th: 'นักศึกษา อาจารย์ และภาคธุรกิจร่วมกัน',
+          en: 'students, academics and business leaders together',
+        },
+      },
+    ],
+    sourceIds: ['S1', 'S3'],
   },
 };

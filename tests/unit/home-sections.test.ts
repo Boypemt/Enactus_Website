@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import AwardsStrip from '../../src/components/sections/AwardsStrip.astro';
 import Hero from '../../src/components/sections/Hero.astro';
+import WhatIsEnactus from '../../src/components/sections/WhatIsEnactus.astro';
 import { LEAF_OUTLINE } from '../../src/components/ui/LeafFrame.shape';
 import { home } from '../../src/data/home';
 import { routeFor } from '../../src/data/routes';
@@ -22,6 +23,7 @@ import {
   sourceIndex,
   sourceLabel,
   type Award,
+  type Source,
 } from '../../src/lib/content';
 import { awardEntries, sourceEntries } from './content-fixtures';
 
@@ -44,6 +46,9 @@ const render = async (
 
 const countOf = (html: string, pattern: RegExp): number =>
   (html.match(pattern) ?? []).length;
+
+/** Astro escapes a double quote in text, so compare copy like for like. */
+const asHtml = (text: string): string => text.replace(/"/g, '&quot;');
 
 const homeRoute = routeFor('/');
 if (!homeRoute) throw new Error('src/data/routes.ts has no row for /');
@@ -166,5 +171,64 @@ describe('the awards strip', () => {
   it('renders nothing at all when there are no awards', async () => {
     const html = await render(AwardsStrip, 'th', { awards: [] });
     expect(html.trim()).toBe('');
+  });
+});
+
+describe('what Enactus is', () => {
+  const sourcesFor = (locale: Locale): Source[] =>
+    home.whatIsEnactus.sourceIds.map((id) => {
+      const source = sourceIndex(sourceEntries(), locale).get(id);
+      if (!source) throw new Error(`sources.json has no ${id}`);
+      return source;
+    });
+
+  it('explains the name in the language of the path', async () => {
+    const thai = await render(WhatIsEnactus, 'th', { sources: sourcesFor('th') });
+    expect(thai).toContain(home.whatIsEnactus.title.th);
+    expect(thai).toContain(asHtml(home.whatIsEnactus.body.th));
+
+    const english = await render(WhatIsEnactus, 'en', { sources: sourcesFor('en') });
+    expect(english).toContain(home.whatIsEnactus.title.en);
+    expect(english).toContain(asHtml(home.whatIsEnactus.body.en));
+  });
+
+  it('pairs each English word with its meaning in a definition list', async () => {
+    const html = await render(WhatIsEnactus, 'th', { sources: sourcesFor('th') });
+
+    expect(countOf(html, /<dt\b/g)).toBe(3);
+    expect(countOf(html, /<dd\b/g)).toBe(3);
+    for (const row of home.whatIsEnactus.meaning) {
+      expect(html).toContain(`<b>${row.emphasis}</b>`);
+      expect(html).toContain(row.word.slice(row.emphasis.length));
+      expect(html).toContain(row.gloss.th);
+    }
+  });
+
+  it('marks the English terms as English on the Thai page only', async () => {
+    const thai = await render(WhatIsEnactus, 'th', { sources: sourcesFor('th') });
+    expect(countOf(thai, /<dt[^>]*lang="en"/g)).toBe(3);
+
+    const english = await render(WhatIsEnactus, 'en', { sources: sourcesFor('en') });
+    expect(english).not.toContain('lang="en"');
+  });
+
+  it('is not shouted: no all-caps term and no numbering', async () => {
+    const html = await render(WhatIsEnactus, 'th', { sources: sourcesFor('th') });
+    expect(html).not.toContain('uppercase');
+    expect(html).not.toContain('<ol');
+    for (const row of home.whatIsEnactus.meaning) {
+      expect(html).not.toContain(row.word.toUpperCase());
+    }
+  });
+
+  it('links the sources the claim rests on', async () => {
+    const list = sourcesFor('th');
+    const html = await render(WhatIsEnactus, 'th', { sources: list });
+
+    expect(list).toHaveLength(2);
+    for (const source of list) {
+      expect(html).toContain(`href="${source.url}"`);
+      expect(html).toContain(sourceLabel(source));
+    }
   });
 });

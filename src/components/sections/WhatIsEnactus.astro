@@ -1,0 +1,69 @@
+---
+/**
+ * What Enactus is, for a reader who has never heard the word: one paragraph of
+ * plain language, then the three words the name is built from.
+ *
+ * The three words are a `<dl>`, because that is what they are — a term and
+ * what it means — and a definition list gives a screen reader the pairing for
+ * free. No circled numbers and no all-caps: they are not a sequence and they
+ * are not decoration (DESIGN_SYSTEM.md → What we deliberately avoid).
+ *
+ * Each term is an English word sitting in Thai text, so on the Thai page it
+ * carries `lang="en"` and a screen reader switches voice for it rather than
+ * reading "Entrepreneurial" with Thai phonetics (DESIGN_SYSTEM.md →
+ * Accessibility checklist).
+ *
+ * The sources are the band's own, not decoration: this is a factual claim
+ * about another organisation, so it links to that organisation's own pages.
+ */
+import { home } from '../../data/home';
+import { getLocale } from '../../i18n/utils';
+import { sourceLabel, type Source } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SourceLink from '../ui/SourceLink.astro';
+
+interface Props {
+  /** The sources named in `home.whatIsEnactus.sourceIds`, already localised. */
+  sources: Source[];
+}
+
+const { sources } = Astro.props;
+
+const HEADING_ID = 'what-is-enactus-title';
+
+const locale = getLocale(Astro.url);
+const { title, body, meaning } = home.whatIsEnactus;
+
+/** An English term inside Thai text has to say so; on the English page it is the page language. */
+const termLang = locale === 'th' ? 'en' : undefined;
+---
+
+<Section tone="mist" spacing="lg" labelledBy={HEADING_ID}>
+  <Container>
+    <SectionHeader id={HEADING_ID} title={title[locale]} />
+
+    <p class="mt-5 max-w-prose">{body[locale]}</p>
+
+    <dl class="mt-10 grid gap-6 sm:grid-cols-3">
+      {meaning.map((row) => (
+        <div>
+          <dt class="font-heading text-h3 font-bold" lang={termLang}>
+            <b>{row.emphasis}</b>
+            {row.word.slice(row.emphasis.length)}
+          </dt>
+          <dd class="mt-1 max-w-prose">{row.gloss[locale]}</dd>
+        </div>
+      ))}
+    </dl>
+
+    {sources.length > 0 && (
+      <div class="mt-10 flex flex-col gap-1">
+        {sources.map((source) => (
+          <SourceLink href={source.url} label={sourceLabel(source)} />
+        ))}
+      </div>
+    )}
+  </Container>
+</Section>
