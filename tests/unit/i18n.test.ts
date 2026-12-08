@@ -5,6 +5,8 @@ import th from '../../src/i18n/th.json';
 import {
   canonicalPath,
   defaultLocale,
+  formatDate,
+  formatMonthYear,
   formatYear,
   getLocale,
   isLocale,
@@ -241,5 +243,29 @@ describe('the two languages together', () => {
         expect(getLocale(localized), localized).toBe(locale);
       }
     }
+  });
+});
+
+describe('formatDate and formatMonthYear', () => {
+  it('writes a full date in the reader’s own era', () => {
+    expect(formatDate('2025-09-26', 'th')).toBe('26 ก.ย. 2568');
+    expect(formatDate('2025-09-26', 'en')).toBe('26 Sept 2025');
+  });
+
+  it('writes a month and year when that is all the source gives', () => {
+    expect(formatMonthYear('2025-03', 'th')).toBe('มี.ค. 2568');
+    expect(formatMonthYear('2025-03', 'en')).toBe('Mar 2025');
+  });
+
+  it('formats in UTC, so a date does not slip back a day', () => {
+    // Content dates are plain days and parse as UTC midnight. Read in a zone
+    // west of Greenwich they would show the day before.
+    expect(formatDate('2025-01-01', 'en')).toBe('1 Jan 2025');
+    expect(formatDate(new Date('2025-01-01T00:00:00Z'), 'th')).toBe('1 ม.ค. 2568');
+  });
+
+  it('throws rather than printing "Invalid Date"', () => {
+    expect(() => formatDate('not a date', 'th')).toThrow();
+    expect(() => formatMonthYear('nonsense', 'en')).toThrow();
   });
 });
