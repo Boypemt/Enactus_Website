@@ -1,0 +1,80 @@
+[
+  {
+    "id": "S1",
+    "title": {
+      "th": "Enactus – เราคือใคร",
+      "en": "Enactus — Who we are"
+    },
+    "publisher": { "th": "Enactus", "en": "Enactus" },
+    "url": "https://enactus.org/who-we-are/"
+  },
+  {
+    "id": "S2",
+    "title": {
+      "th": "Enactus – หน้าแรก",
+      "en": "Enactus — home"
+    },
+    "publisher": { "th": "Enactus", "en": "Enactus" },
+    "url": "https://enactus.org/"
+  },
+  {
+    "id": "S3",
+    "title": {
+      "th": "มูลนิธิรากแก้ว – โครงการของเรา",
+      "en": "Rakkaew Foundation — Our project"
+    },
+    "publisher": { "th": "มูลนิธิรากแก้ว", "en": "Rakkaew Foundation" },
+    "url": "https://www.rakkaew.org/our-project/"
+  },
+  {
+    "id": "S4",
+    "title": {
+      "th": "มูลนิธิรากแก้ว – เกี่ยวกับมูลนิธิและข่าว",
+      "en": "Rakkaew Foundation — about and news"
+    },
+    "publisher": { "th": "มูลนิธิรากแก้ว", "en": "Rakkaew Foundation" },
+    "url": "https://www.rakkaew.org/rakkaew_foundation/"
+  },
+  {
+    "id": "S5",
+    "title": {
+      "th": "ข่าวคณะบริหารธุรกิจ มช. 14 ก.ค. 2568",
+      "en": "CMU Business School news, 14 Jul 2025"
+    },
+    "publisher": {
+      "th": "คณะบริหารธุรกิจ มหาวิทยาลัยเชียงใหม่",
+      "en": "CMU Business School"
+    },
+    "url": "https://www.cmubs.cmu.ac.th/blog/2025/07/14/14072025/",
+    "date": "2025-07-14"
+  },
+  {
+    "id": "S6",
+    "title": {
+      "th": "ข่าว มช. 10 ก.ย. 2568",
+      "en": "CMU news, 10 Sep 2025"
+    },
+    "publisher": { "th": "มหาวิทยาลัยเชียงใหม่", "en": "Chiang Mai University" },
+    "url": "https://www.cmu.ac.th/th/60years/article/53086498-bbe9-4eaf-9186-b17b99d9e68d",
+    "date": "2025-09-10"
+  },
+  {
+    "id": "S7",
+    "title": {
+      "th": "ข่าว มช. 26 ก.ย. 2568 – พิธีเปิด Enactus World Cup 2025",
+      "en": "CMU news, 26 Sep 2025 — Enactus World Cup 2025 opening"
+    },
+    "publisher": { "th": "มหาวิทยาลัยเชียงใหม่", "en": "Chiang Mai University" },
+    "url": "https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff",
+    "date": "2025-09-26"
+  },
+  {
+    "id": "S8",
+    "title": {
+      "th": "มูลนิธิรากแก้ว – Enactus Thailand National Exposition 2026",
+      "en": "Rakkaew Foundation — Enactus Thailand National Exposition 2026"
+    },
+    "publisher": { "th": "มูลนิธิรากแก้ว", "en": "Rakkaew Foundation" },
+    "url": "https://www.rakkaew.org/enactus-thailand-national-exposition-2026/"
+  }
+]
