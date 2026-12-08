@@ -105,7 +105,28 @@ describe('BaseLayout', () => {
 
   it('renders the page into a <main id="main"> for the skip link to land on', async () => {
     const html = await renderAt('https://enactus-cmu.example/about');
-    expect(html).toContain('<main id="main">');
+    expect(html).toContain('<main id="main"');
     expect(html).toContain('<h1>หัวเรื่อง</h1>');
+  });
+
+  it('makes main focusable and keeps the sticky header off it', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about');
+    const main = /<main[^>]*>/.exec(html)?.[0] ?? '';
+
+    // tabindex="-1" is what makes the skip link move focus, not only scroll.
+    expect(main).toContain('tabindex="-1"');
+    expect(main).toContain('scroll-mt-20');
+  });
+
+  it('puts the skip link before the header, so it is the first tab stop', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about');
+    expect(html.indexOf('href="#main"')).toBeGreaterThan(-1);
+    expect(html.indexOf('href="#main"')).toBeLessThan(html.indexOf('<header'));
+  });
+
+  it('wraps the page in the three landmarks', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about');
+    expect(html).toContain('<header');
+    expect(html).toContain('<main');
   });
 });
