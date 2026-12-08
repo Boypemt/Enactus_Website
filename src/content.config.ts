@@ -174,4 +174,26 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { sources, awards, projects };
+/**
+ * "Our journey": the team's dated milestones, shown on the about page.
+ *
+ * `date` allows month precision (`2025-03`) as well as a full day, because
+ * docs/CONTENT.md dates two of the three to a month only. Writing
+ * `2025-03-01` would invent a day nobody has told us, so the format carries
+ * how precise the source actually is, and src/lib/content.ts formats each one
+ * to the precision it has.
+ */
+const timeline = defineCollection({
+  loader: file('src/content/timeline.json'),
+  schema: z.object({
+    /** YYYY-MM or YYYY-MM-DD. Also what the list is sorted by. */
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}(-\d{2})?$/, 'a timeline date is YYYY-MM or YYYY-MM-DD'),
+    title: bilingual,
+    body: bilingual.optional(),
+    sources: z.array(reference('sources')).min(1),
+  }),
+});
+
+export const collections = { sources, awards, projects, timeline };
