@@ -21,6 +21,7 @@ import ChevronRight from '@lucide/astro/icons/chevron-right';
 import ExternalLink from '@lucide/astro/icons/external-link';
 import GraduationCap from '@lucide/astro/icons/graduation-cap';
 import Handshake from '@lucide/astro/icons/handshake';
+import House from '@lucide/astro/icons/house';
 import Leaf from '@lucide/astro/icons/leaf';
 import Link from '@lucide/astro/icons/link';
 import Mail from '@lucide/astro/icons/mail';
@@ -40,6 +41,7 @@ export const icons = {
   'external-link': ExternalLink,
   'graduation-cap': GraduationCap,
   handshake: Handshake,
+  house: House,
   leaf: Leaf,
   link: Link,
   mail: Mail,

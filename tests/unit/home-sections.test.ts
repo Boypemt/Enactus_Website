@@ -10,6 +10,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import AudiencePaths from '../../src/components/sections/AudiencePaths.astro';
 import AwardsStrip from '../../src/components/sections/AwardsStrip.astro';
 import Hero from '../../src/components/sections/Hero.astro';
 import WhatIsEnactus from '../../src/components/sections/WhatIsEnactus.astro';
@@ -47,8 +48,9 @@ const render = async (
 const countOf = (html: string, pattern: RegExp): number =>
   (html.match(pattern) ?? []).length;
 
-/** Astro escapes a double quote in text, so compare copy like for like. */
-const asHtml = (text: string): string => text.replace(/"/g, '&quot;');
+/** Astro escapes quotes and apostrophes in text, so compare copy like for like. */
+const asHtml = (text: string): string =>
+  text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 const homeRoute = routeFor('/');
 if (!homeRoute) throw new Error('src/data/routes.ts has no row for /');
@@ -230,5 +232,53 @@ describe('what Enactus is', () => {
       expect(html).toContain(`href="${source.url}"`);
       expect(html).toContain(sourceLabel(source));
     }
+  });
+});
+
+describe('the audience paths', () => {
+  it('shows all three rows in the language of the path', async () => {
+    const thai = await render(AudiencePaths, 'th');
+    for (const path of home.audiencePaths) {
+      expect(thai).toContain(path.title.th);
+      expect(thai).toContain(path.text.th);
+      expect(thai).toContain(path.action.label.th);
+    }
+
+    const english = await render(AudiencePaths, 'en');
+    for (const path of home.audiencePaths) {
+      expect(english).toContain(path.title.en);
+      expect(english).toContain(asHtml(path.text.en));
+    }
+  });
+
+  it('localises every button, and sends each one to its own page', async () => {
+    const thai = await render(AudiencePaths, 'th');
+    expect(thai).toContain('href="/contact"');
+    expect(thai).toContain('href="/join"');
+
+    const english = await render(AudiencePaths, 'en');
+    expect(english).toContain('href="/en/contact"');
+    expect(english).toContain('href="/en/join"');
+  });
+
+  it('keeps the heading outline flat: three h2s and no h3', async () => {
+    const html = await render(AudiencePaths, 'th');
+    expect(countOf(html, /<h2\b/g)).toBe(3);
+    expect(html).not.toContain('<h3');
+  });
+
+  it('is plain blocks, not three identical cards', async () => {
+    const html = await render(AudiencePaths, 'th');
+    expect(html).not.toContain('shadow');
+    expect(html).not.toContain('rounded-media');
+    expect(html).not.toContain('border-line');
+  });
+
+  /** The icon is a hint beside the title; the title is what carries the meaning. */
+  it('hides its icons from screen readers', async () => {
+    const html = await render(AudiencePaths, 'th');
+    expect(countOf(html, /<svg/g)).toBe(3);
+    expect(countOf(html, /aria-hidden="true"/g)).toBe(3);
+    expect(html).not.toContain('role="img"');
   });
 });

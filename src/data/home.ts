@@ -14,6 +14,7 @@
  * for the site; a block whose copy the team has not approved is not in this
  * file (CLAUDE.md golden rule 1).
  */
+import type { IconName } from '../components/ui/icons';
 import type { Bilingual } from './site';
 
 /** A button, with the Thai-canonical path it goes to. */
@@ -62,9 +63,26 @@ export interface WhatIsEnactusCopy {
   sourceIds: string[];
 }
 
+/**
+ * One of the three people the site is written for: who they are, what the team
+ * can do with them, and the page that tells them how.
+ *
+ * The icon is a hint beside the title, never the thing that carries the
+ * meaning: the title says who the row is for in words (DESIGN_SYSTEM.md →
+ * Accessibility checklist, never convey meaning by colour or shape alone).
+ */
+export interface AudiencePath {
+  icon: IconName;
+  title: Bilingual;
+  /** One sentence. If it needs two, the row is doing too much. */
+  text: Bilingual;
+  action: HomeAction;
+}
+
 export interface HomeCopy {
   hero: HeroCopy;
   whatIsEnactus: WhatIsEnactusCopy;
+  audiencePaths: AudiencePath[];
 }
 
 /**
@@ -119,4 +137,43 @@ export const home: HomeCopy = {
     ],
     sourceIds: ['S1', 'S3'],
   },
+
+  audiencePaths: [
+    {
+      icon: 'house',
+      title: { th: 'สำหรับชุมชน', en: 'For communities' },
+      text: {
+        th: 'มีปัญหาในพื้นที่ หรือมีของดีที่อยากพัฒนาให้ขายได้ คุยกับเราได้',
+        en: 'Have a local problem, or a local product you want to sell better? Talk to us.',
+      },
+      action: {
+        label: { th: 'ติดต่อทีม', en: 'Contact the team' },
+        path: '/contact',
+      },
+    },
+    {
+      icon: 'users',
+      title: { th: 'สำหรับนักศึกษา มช.', en: 'For CMU students' },
+      text: {
+        th: 'อยากลงมือทำโครงการจริงกับชุมชน ไม่จำเป็นต้องเรียนบริหาร',
+        en: "Want to work on real projects with communities? You don't need to study business.",
+      },
+      action: {
+        label: { th: 'ดูวิธีร่วมทีม', en: 'How to join' },
+        path: '/join',
+      },
+    },
+    {
+      icon: 'handshake',
+      title: { th: 'สำหรับองค์กรและผู้สนับสนุน', en: 'For organisations and supporters' },
+      text: {
+        th: 'ร่วมสนับสนุนโครงการที่สร้างรายได้ให้ชุมชนอย่างยั่งยืน',
+        en: 'Support projects that create lasting income for communities.',
+      },
+      action: {
+        label: { th: 'คุยเรื่องความร่วมมือ', en: 'Talk about partnering' },
+        path: '/contact',
+      },
+    },
+  ],
 };
