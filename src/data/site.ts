@@ -1,0 +1,161 @@
+/**
+ * The facts about the team that are not page copy: how to reach it, who
+ * supports it, and the switches that hide a block until the team confirms it.
+ *
+ * Empty is a real value here. CLAUDE.md golden rule 1 forbids inventing a
+ * social link or a form URL, so every channel the team has not given us yet is
+ * an empty string, and every component that reads one renders nothing for it.
+ * The four empty slots are deliberate: whoever fills them can see what is
+ * missing. docs/CONTENT_GAPS.md items 4 and 5 track them.
+ *
+ * ⚠️ A warning from docs/CONTENT.md, worth repeating where the value goes: the
+ * Facebook page called "CMU Enactus" belongs to Central Methodist University
+ * in the United States. It is not this team. Do not put it in `social`.
+ */
+import type { IconName } from '../components/ui/icons';
+import type { Locale } from '../i18n/utils';
+
+/** A name that reads correctly in both languages. */
+export type Bilingual = Record<Locale, string>;
+
+/**
+ * The team's own channels. All empty until the team confirms them: none of
+ * these has been verified (docs/CONTENT.md → Contact).
+ */
+export interface SocialLinks {
+  facebook: string;
+  instagram: string;
+  /** A LINE Official Account URL, e.g. https://lin.ee/… */
+  line: string;
+  /** A plain address, without `mailto:`. */
+  email: string;
+}
+
+export interface Recruitment {
+  /** A Google Form or similar. Empty means "no open round we can link to". */
+  formUrl: string;
+  /** What to say instead when there is no form, if the team gives us a line. */
+  note: Bilingual | null;
+}
+
+/**
+ * An organisation the team works under or alongside. These are shown as text
+ * names with links, never as logos: CLAUDE.md golden rule 7 keeps other
+ * people's marks off the site until written permission exists.
+ */
+export interface Partner {
+  name: Bilingual;
+  /** The organisation's own page, when docs/CONTENT.md gives one. */
+  url: string;
+  email: string;
+  phone: string;
+}
+
+/** Blocks that stay hidden until the team confirms the content behind them. */
+export interface Flags {
+  /** The four-step "how we work with communities" (CONTENT_GAPS.md item 11). */
+  showHowWeWork: boolean;
+}
+
+export interface Site {
+  social: SocialLinks;
+  recruitment: Recruitment;
+  flags: Flags;
+  partners: Partner[];
+}
+
+export const site: Site = {
+  social: {
+    facebook: '',
+    instagram: '',
+    line: '',
+    email: '',
+  },
+
+  recruitment: {
+    formUrl: '',
+    note: null,
+  },
+
+  flags: {
+    showHowWeWork: false,
+  },
+
+  partners: [
+    {
+      name: {
+        th: 'กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่',
+        en: 'CMU Student Development Division',
+      },
+      url: 'https://sa.cmu.ac.th',
+      email: '',
+      phone: '',
+    },
+    {
+      name: {
+        th: 'มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ)',
+        en: 'Rakkaew Foundation (the national Rakkaew – Enactus programme)',
+      },
+      url: '',
+      email: 'contact@rakkaew.org',
+      phone: '082-542-9462',
+    },
+  ],
+};
+
+/**
+ * One of the team's channels, ready to render. Only the channels that have a
+ * value come back, so a component can map over the result without checking
+ * anything — today that list is empty and the footer shows no channel block.
+ *
+ * The labels are the channels' own names, which are the same in both
+ * languages; for email the label is the address, because that is the useful
+ * thing to read. There are no brand icons (see src/components/ui/icons.ts), so
+ * the three accounts share the generic `link` icon.
+ */
+export interface SocialChannel {
+  key: keyof SocialLinks;
+  label: string;
+  href: string;
+  icon: IconName;
+}
+
+export function socialChannels(from: SocialLinks = site.social): SocialChannel[] {
+  const channels: SocialChannel[] = [];
+
+  if (from.facebook)
+    channels.push({
+      key: 'facebook',
+      label: 'Facebook',
+      href: from.facebook,
+      icon: 'link',
+    });
+  if (from.instagram)
+    channels.push({
+      key: 'instagram',
+      label: 'Instagram',
+      href: from.instagram,
+      icon: 'link',
+    });
+  if (from.line)
+    channels.push({
+      key: 'line',
+      label: 'LINE',
+      href: from.line,
+      icon: 'message-circle',
+    });
+  if (from.email)
+    channels.push({
+      key: 'email',
+      label: from.email,
+      href: `mailto:${from.email}`,
+      icon: 'mail',
+    });
+
+  return channels;
+}
+
+/** True when the team has given us at least one way to be reached. */
+export function hasAnyChannel(from: SocialLinks = site.social): boolean {
+  return socialChannels(from).length > 0;
+}
