@@ -85,11 +85,29 @@ export interface FeaturedProjectCopy {
   action: HomeAction;
 }
 
+/**
+ * The four steps of working with a community.
+ *
+ * ⚠️ Not confirmed. docs/CONTENT.md marks the whole block TEAM: it is the
+ * general Enactus approach, and nobody has said yet that it is what this team
+ * actually does. `site.flags.showHowWeWork` is false, so the band does not
+ * render (docs/CONTENT_GAPS.md item 11).
+ *
+ * The Thai title is the one string on this page that CONTENT.md does not give
+ * in both languages — it names the block in English only — so it is written
+ * out here and needs confirming with the steps themselves.
+ */
+export interface HowWeWorkCopy {
+  title: Bilingual;
+  steps: { title: Bilingual; body: Bilingual }[];
+}
+
 export interface HomeCopy {
   hero: HeroCopy;
   whatIsEnactus: WhatIsEnactusCopy;
   audiencePaths: AudiencePath[];
   featuredProject: FeaturedProjectCopy;
+  howWeWork: HowWeWorkCopy;
 }
 
 /**
@@ -196,5 +214,42 @@ export const home: HomeCopy = {
        */
       path: '/projects',
     },
+  },
+
+  howWeWork: {
+    title: {
+      th: 'เราทำงานกับชุมชนอย่างไร',
+      en: 'How we work with communities',
+    },
+    steps: [
+      {
+        title: { th: 'ฟังจากชุมชน', en: 'Listen' },
+        body: {
+          th: 'ลงพื้นที่ คุยกับคนในชุมชน เข้าใจปัญหาและทรัพยากรที่มี',
+          en: 'Visit, talk with residents, understand the problem and local resources',
+        },
+      },
+      {
+        title: { th: 'ออกแบบร่วมกัน', en: 'Design together' },
+        body: {
+          th: 'คิดสินค้าหรือบริการกับชุมชน ใช้ของที่มีในพื้นที่',
+          en: 'Create a product or service with the community using local materials',
+        },
+      },
+      {
+        title: { th: 'ทดลองขายจริง', en: 'Test with real buyers' },
+        body: {
+          th: 'ทดสอบกับลูกค้าจริง ปรับจนขายได้',
+          en: 'Sell to real customers and improve until it works',
+        },
+      },
+      {
+        title: { th: 'ส่งต่อให้ชุมชน', en: 'Hand over' },
+        body: {
+          th: 'ชุมชนดูแลและหารายได้ต่อได้เอง',
+          en: 'The community runs it and keeps the income',
+        },
+      },
+    ],
   },
 };

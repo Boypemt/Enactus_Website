@@ -14,10 +14,12 @@ import AudiencePaths from '../../src/components/sections/AudiencePaths.astro';
 import AwardsStrip from '../../src/components/sections/AwardsStrip.astro';
 import FeaturedProject from '../../src/components/sections/FeaturedProject.astro';
 import Hero from '../../src/components/sections/Hero.astro';
+import HowWeWork from '../../src/components/sections/HowWeWork.astro';
 import WhatIsEnactus from '../../src/components/sections/WhatIsEnactus.astro';
 import { LEAF_MIDRIB, LEAF_OUTLINE } from '../../src/components/ui/LeafFrame.shape';
 import { home } from '../../src/data/home';
 import { routeFor } from '../../src/data/routes';
+import { site } from '../../src/data/site';
 import type { Locale } from '../../src/i18n/utils';
 import th from '../../src/i18n/th.json';
 import {
@@ -367,5 +369,41 @@ describe('the featured project', () => {
   it('renders nothing when the project is missing from this language', async () => {
     const html = await render(FeaturedProject, 'th', { project: undefined });
     expect(html.trim()).toBe('');
+  });
+});
+
+describe('how we work with communities', () => {
+  /**
+   * The flag is the point of this band: the steps are the general Enactus
+   * approach and the team has not confirmed them (CONTENT_GAPS item 11), so
+   * today the home page must not show them at all.
+   */
+  it('renders nothing while the team has not confirmed the steps', async () => {
+    expect(site.flags.showHowWeWork).toBe(false);
+    const html = await render(HowWeWork, 'th');
+    expect(html.trim()).toBe('');
+  });
+
+  it('shows the four steps, in order, once the flag is on', async () => {
+    const html = await render(HowWeWork, 'th', { show: true });
+
+    expect(html).toContain(home.howWeWork.title.th);
+    expect(countOf(html, /<li\b/g)).toBe(4);
+    expect(html).toContain('<ol');
+
+    let at = 0;
+    for (const step of home.howWeWork.steps) {
+      const found = html.indexOf(step.title.th, at);
+      expect(found, step.title.th).toBeGreaterThan(-1);
+      expect(html).toContain(step.body.th);
+      at = found;
+    }
+  });
+
+  it('follows the language of the path', async () => {
+    const html = await render(HowWeWork, 'en', { show: true });
+    expect(html).toContain(home.howWeWork.title.en);
+    expect(html).toContain(home.howWeWork.steps[0]?.body.en ?? '');
+    expect(html).not.toContain(home.howWeWork.title.th);
   });
 });
