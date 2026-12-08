@@ -132,12 +132,19 @@ test.describe('site check', () => {
 
       const title = loaded ? await page.title() : null;
       const lang = loaded ? await page.locator('html').getAttribute('lang') : null;
+      const noindex = loaded
+        ? await page.evaluate(() =>
+            (
+              document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? ''
+            ).includes('noindex'),
+          )
+        : false;
 
       if (loaded) {
         issues.push(...checkSignals(signals));
         issues.push(...(await checkHeadings(page, soft)));
         issues.push(...checkHtmlLang(route, lang, soft));
-        issues.push(...checkTitle(route, title, titlesSeen, soft));
+        issues.push(...checkTitle(route, title, titlesSeen, soft, noindex));
         issues.push(...(await checkImageAlt(page)));
         issues.push(...(await checkOverflow(page)));
         issues.push(...(await checkLeftoverText(page)));

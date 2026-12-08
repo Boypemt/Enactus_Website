@@ -187,18 +187,29 @@ export function checkHtmlLang(
   return [];
 }
 
-/** Present, not empty, and unique among the routes of the same locale. */
+/**
+ * Present, not empty, and unique among the indexed routes of the same locale.
+ *
+ * A noindex page is exempt from the uniqueness half, and is not recorded as
+ * having claimed its title. Duplicate titles are an SEO problem, and a page
+ * that is not in the index cannot have one — the 404 page is the case that
+ * showed this up: it is served both at `/404` and for every unknown path, so
+ * one document legitimately answers at two routes with one title.
+ */
 export function checkTitle(
   route: string,
   title: string | null,
   titlesSeen: Map<string, string>,
   soft: boolean,
+  noindex = false,
 ): Issue[] {
   const severity = soft ? 'warning' : 'error';
 
   if (title === null || title.trim() === '') {
     return [{ check: 'title', severity, message: 'the <title> is missing or empty' }];
   }
+
+  if (noindex) return [];
 
   const key = `${localeForRoute(route)}::${title.trim()}`;
   const other = titlesSeen.get(key);

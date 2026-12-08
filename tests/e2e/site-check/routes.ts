@@ -2,17 +2,18 @@
 export interface Seed {
   route: string;
   /**
-   * An English route does not exist until the i18n routing lands in task 05
-   * (docs/prompts/05-i18n-layout.md). Until then a missing /en/ is a warning,
-   * not an error. Flip `optionalUntilBuilt` to false once /en/ ships, so a
-   * missing English home page fails the check.
+   * A route that is allowed not to exist yet: a miss is a warning rather than
+   * an error. Every seed is now built — /en/ shipped with task 05
+   * (docs/prompts/05-i18n-layout.md) — so nothing sets it, and a missing
+   * English home page fails the check. Keep the flag for the next locale or
+   * section that is added before its pages exist.
    */
   optionalUntilBuilt: boolean;
 }
 
 export const SEEDS: Seed[] = [
   { route: '/', optionalUntilBuilt: false },
-  { route: '/en/', optionalUntilBuilt: true },
+  { route: '/en/', optionalUntilBuilt: false },
   // Nothing links to the styleguide on purpose: it is noindex and internal.
   // Seed it anyway, because it is a real page the team opens on a phone, and
   // without a link the crawler would never reach it.
