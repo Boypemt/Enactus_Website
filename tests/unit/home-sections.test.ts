@@ -1,0 +1,100 @@
+/**
+ * The home page's bands, each rendered on its own.
+ *
+ * Every section is a renderer: it is given the content it shows, or it reads
+ * it from src/data/home.ts, so a test can render one band at a Thai URL and at
+ * an English one and read the result. The two things worth checking in every
+ * band are that the language follows the path and that the links are
+ * localised — the two mistakes that a build cannot catch.
+ */
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it } from 'vitest';
+
+import Hero from '../../src/components/sections/Hero.astro';
+import { LEAF_OUTLINE } from '../../src/components/ui/LeafFrame.shape';
+import { home } from '../../src/data/home';
+import { routeFor } from '../../src/data/routes';
+import type { Locale } from '../../src/i18n/utils';
+
+const url = (locale: Locale, path = '/'): string =>
+  locale === 'th' ? `https://example.com${path}` : `https://example.com/en${path}`;
+
+type Renderable = Parameters<AstroContainer['renderToString']>[0];
+
+const render = async (
+  Component: Renderable,
+  locale: Locale,
+  props: Record<string, unknown> = {},
+): Promise<string> => {
+  const container = await AstroContainer.create();
+  return container.renderToString(Component, {
+    props,
+    request: new Request(url(locale)),
+  });
+};
+
+const countOf = (html: string, pattern: RegExp): number =>
+  (html.match(pattern) ?? []).length;
+
+const homeRoute = routeFor('/');
+if (!homeRoute) throw new Error('src/data/routes.ts has no row for /');
+
+describe('the hero', () => {
+  it('shows the kicker, the h1 and the lead in the language of the path', async () => {
+    const thai = await render(Hero, 'th');
+    expect(thai).toContain(home.hero.kicker.th);
+    expect(thai).toContain(homeRoute.h1.th);
+    expect(thai).toContain(homeRoute.lead.th);
+
+    const english = await render(Hero, 'en');
+    expect(english).toContain(home.hero.kicker.en);
+    expect(english).toContain(homeRoute.h1.en);
+    expect(english).toContain(homeRoute.lead.en);
+    expect(english).not.toContain(homeRoute.h1.th);
+  });
+
+  it('is the page h1, exactly once, and names its own band', async () => {
+    const html = await render(Hero, 'th');
+    expect(countOf(html, /<h1\b/g)).toBe(1);
+    expect(html).toContain('id="hero-title"');
+    expect(html).toContain('aria-labelledby="hero-title"');
+  });
+
+  it('links both actions, localised for the page', async () => {
+    const thai = await render(Hero, 'th');
+    expect(thai).toContain('href="/projects"');
+    expect(thai).toContain('href="/join"');
+
+    const english = await render(Hero, 'en');
+    expect(english).toContain('href="/en/projects"');
+    expect(english).toContain('href="/en/join"');
+    expect(english).not.toContain('href="/projects"');
+  });
+
+  it('uses both action labels from the approved copy', async () => {
+    const html = await render(Hero, 'th');
+    expect(html).toContain(home.hero.actions.primary.label.th);
+    expect(html).toContain(home.hero.actions.secondary.label.th);
+  });
+
+  /**
+   * The contrast rule the band exists to obey: a yellow fill on a yellow field
+   * cannot be seen, so neither action may be the `primary` variant.
+   */
+  it('never puts a yellow button on the yellow field', async () => {
+    const html = await render(Hero, 'th');
+    expect(html).toContain('on-yellow bg-yellow');
+    const buttons = html.match(/<a[^>]*class="[^"]*rounded-control[^"]*"/g) ?? [];
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expect(button).not.toContain('bg-yellow');
+    }
+  });
+
+  it('draws the empty leaf while there is no photo, and no image at all', async () => {
+    const html = await render(Hero, 'th');
+    expect(html).toContain(LEAF_OUTLINE);
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<picture');
+  });
+});

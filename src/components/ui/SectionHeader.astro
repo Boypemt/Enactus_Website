@@ -18,8 +18,11 @@ import type { HeadingSize } from './Heading.variants';
 interface Props extends HTMLAttributes<'div'> {
   title: string;
   lead?: string;
-  /** Semantic level. 2 for a top-level section, 3 inside one. */
-  level?: 2 | 3;
+  /**
+   * Semantic level. 2 for a top-level section, 3 inside one; 1 only for the
+   * one h1 on the page, which today is the home page's hero.
+   */
+  level?: 1 | 2 | 3;
   /** Visual size, if it should differ from the level. */
   size?: HeadingSize;
   align?: 'start' | 'center';
