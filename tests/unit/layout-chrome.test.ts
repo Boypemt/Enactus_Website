@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import Header from '../../src/components/layout/Header.astro';
 import LanguageSwitcher from '../../src/components/layout/LanguageSwitcher.astro';
+import MobileNav from '../../src/components/layout/MobileNav.astro';
 import SkipLink from '../../src/components/layout/SkipLink.astro';
 import { buttonSizes, buttonVariants } from '../../src/components/ui/Button.variants';
 import { HEADER_NAV_ROUTES, SITE_ROUTES } from '../../src/data/routes';
@@ -120,11 +121,12 @@ describe('LanguageSwitcher', () => {
 describe('Header', () => {
   it('shows the wordmark as text, linking to the home page of this language', async () => {
     const thai = await renderAt(Header, 'https://example.com/about');
-    expect(thai).toContain('Enactus CMU');
-    expect(thai).toContain('href="/"');
-    // Golden rule 7: no image, no inline logo, until the official files exist.
-    expect(thai).not.toContain('<img');
-    expect(thai).not.toContain('<svg');
+    const wordmark = /<a href="\/"[^>]*>([\s\S]*?)<\/a>/.exec(thai);
+
+    expect(wordmark?.[1]).toContain('Enactus CMU');
+    // Golden rule 7: no image, no drawn mark, until the official files exist.
+    expect(wordmark?.[1]).not.toContain('<img');
+    expect(wordmark?.[1]).not.toContain('<svg');
 
     const english = await renderAt(Header, 'https://example.com/en/about');
     expect(english).toContain('href="/en"');
@@ -146,11 +148,14 @@ describe('Header', () => {
 
   it('marks the page you are on, and only that one', async () => {
     const html = await renderAt(Header, 'https://example.com/projects');
-    // Outside <noscript>, which carries its own copy of the same links.
-    const visible = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
 
-    expect(visible.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(visible).toMatch(/href="\/projects"[^>]*aria-current="page"/);
+    // The nav bar, the mobile sheet and the <noscript> nav each list the
+    // pages, so what matters is that nothing but the current page is marked.
+    const marked = [...html.matchAll(/href="([^"]*)"[^>]*aria-current="page"/g)].map(
+      (match) => match[1],
+    );
+    expect(marked.length).toBeGreaterThan(0);
+    expect(new Set(marked)).toEqual(new Set(['/projects']));
   });
 
   it('marks the contact page when that is where you are', async () => {
@@ -199,5 +204,105 @@ describe('Header', () => {
     for (const route of SITE_ROUTES) {
       expect(noscript, route.path).toContain(`href="${route.path}"`);
     }
+  });
+});
+
+describe('MobileNav', () => {
+  it('ships its button hidden, and lets the script reveal it', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    // A button that cannot work without JavaScript should not be there
+    // without JavaScript. The Header's <noscript> nav covers that case.
+    expect(html).toMatch(/<button[^>]*\bhidden\b/);
+    expect(html).toContain('toggle.hidden = false');
+  });
+
+  it('wires the button to the sheet it controls', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    expect(html).toContain('aria-controls="mobile-menu"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('id="mobile-menu"');
+  });
+
+  it('is a modal dialog named by its own title', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('aria-labelledby="mobile-menu-title"');
+    expect(html).toContain('id="mobile-menu-title"');
+    // The title is not a heading: the sheet is on every page, and it would
+    // sit in the outline before the page's own h1.
+    expect(html).not.toMatch(/<h[1-6][^>]*id="mobile-menu-title"/);
+  });
+
+  it('starts closed with the hidden attribute, so it is out of the tab order', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    const sheet = /<div id="mobile-menu"[\s\S]*?>/.exec(html)?.[0] ?? '';
+    expect(sheet).toContain('hidden');
+  });
+
+  it('lists every page, with rows over the 56px the design system asks for', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    for (const route of SITE_ROUTES) {
+      expect(html, route.path).toContain(`href="${route.path}"`);
+    }
+    // The root font-size is 18px, so min-h-14 is 63px.
+    expect(html).toContain('min-h-14');
+  });
+
+  it('localises every row', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/en/join');
+    expect(html).toContain('href="/en/about"');
+    expect(html).toContain(en['nav.about']);
+    expect(html).toMatch(/href="\/en\/join"[^>]*aria-current="page"/);
+  });
+
+  it('puts the language switch and the contact button at the bottom', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    const bottom = html.lastIndexOf('mt-auto');
+
+    expect(bottom).toBeGreaterThan(-1);
+    expect(html.indexOf('role="group"')).toBeGreaterThan(bottom);
+    expect(html.indexOf(buttonVariants('primary'))).toBeGreaterThan(bottom);
+  });
+
+  it('has a close button labelled in the page language', async () => {
+    expect(await renderAt(MobileNav, 'https://example.com/')).toContain(th['nav.close']);
+    expect(await renderAt(MobileNav, 'https://example.com/en/')).toContain(
+      en['nav.close'],
+    );
+  });
+
+  it('closes on Escape and on the close button, and returns focus', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    expect(html).toContain("event.key === 'Escape'");
+    expect(html).toContain("closeButton.addEventListener('click', closeSheet)");
+    expect(html).toContain('lastFocused');
+    expect(html).toContain('back.focus()');
+  });
+
+  it('traps Tab inside the sheet in both directions', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    expect(html).toContain("event.key !== 'Tab'");
+    expect(html).toContain('event.shiftKey');
+    expect(html).toContain('last.focus()');
+    expect(html).toContain('first.focus()');
+  });
+
+  it('stops the page behind it scrolling, and unlocks it again', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    expect(html).toContain("document.body.classList.add('overflow-hidden')");
+    expect(html).toContain("document.body.classList.remove('overflow-hidden')");
+  });
+
+  it('closes itself if the window grows past the breakpoint while open', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    // Otherwise the CSS hides the sheet and leaves the body locked with
+    // nothing on screen to unlock it.
+    expect(html).toContain("matchMedia('(min-width: 48rem)')");
+  });
+
+  it('is only for phones', async () => {
+    const html = await renderAt(MobileNav, 'https://example.com/');
+    expect(html).toContain('md:hidden');
   });
 });

@@ -1,0 +1,172 @@
+---
+/**
+ * The phone menu: a button that opens a full-screen sheet. It is the only
+ * interactive thing on the site that needs JavaScript, so it is written to be
+ * honest about that.
+ *
+ * - The button ships with `hidden` and the script removes it. A button that
+ *   does nothing is worse than no button, so with JavaScript off there is no
+ *   button at all — and the Header's <noscript> nav shows the links instead.
+ * - The sheet is hidden with the `hidden` attribute rather than a class, so it
+ *   is out of the accessibility tree and out of the tab order when closed.
+ *   Tailwind's preflight marks `[hidden] { display: none !important }`, so it
+ *   beats the `flex` on the sheet.
+ * - `role="dialog"` with `aria-modal="true"` tells a screen reader to ignore
+ *   the page behind it; the focus trap in the script is what stops a keyboard
+ *   leaving it, because `aria-modal` does not affect focus.
+ *
+ * The title is a <p>, not a heading: the sheet exists on every page, and a
+ * heading that appears before the page's own h1 would be in its outline for no
+ * reason. `aria-labelledby` names the dialog from it just the same.
+ */
+import { SITE_ROUTES, ctaRoute } from '../../data/routes';
+import { canonicalPath, getLocale, localizePath, useT } from '../../i18n/utils';
+import { cx } from '../../lib/cx';
+import Button from '../ui/Button.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const here = canonicalPath(Astro.url.pathname);
+const isHere = (path: string): boolean => path === here;
+
+/**
+ * Every page, the contact page included: inside the sheet there is room for it
+ * as a row as well as the button at the bottom, and a visitor looking for a
+ * page should find it in the list where they expect it.
+ */
+const routes = SITE_ROUTES;
+const cta = ctaRoute();
+
+/** 63px rows. The design system asks for at least 56px on a phone. */
+const ROW =
+  'flex min-h-14 items-center rounded-control px-3 font-heading text-lead font-semibold text-ink no-underline';
+const ROW_HERE = 'underline decoration-2 underline-offset-4';
+---
+
+<div class="md:hidden">
+  <Button
+    id="menu-toggle"
+    variant="ghost"
+    size="md"
+    iconStart="menu"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+    hidden
+  >
+    {t('nav.menu')}
+  </Button>
+
+  <div
+    id="mobile-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="mobile-menu-title"
+    class="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper"
+    hidden
+  >
+    <div class="flex min-h-16 items-center justify-between gap-4 border-b border-line px-4">
+      <p id="mobile-menu-title" class="font-heading text-h3 font-bold">
+        {t('nav.menu')}
+      </p>
+      <Button id="menu-close" variant="ghost" size="md" iconStart="x">
+        {t('nav.close')}
+      </Button>
+    </div>
+
+    <ul class="px-4 py-2">
+      {routes.map((route) => (
+        <li>
+          <a
+            href={localizePath(route.path, locale)}
+            aria-current={isHere(route.path) ? 'page' : undefined}
+            class={cx(ROW, isHere(route.path) && ROW_HERE)}
+          >
+            {t(route.navKey)}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-auto flex flex-col gap-4 border-t border-line px-4 py-4">
+      <LanguageSwitcher />
+      <Button href={localizePath(cta.path, locale)} variant="primary" size="md" fullWidth>
+        {t(cta.navKey)}
+      </Button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const toggle = document.getElementById('menu-toggle');
+    const sheet = document.getElementById('mobile-menu');
+    const closeButton = document.getElementById('menu-close');
+    if (!toggle || !sheet) return;
+
+    // The button only does something with JavaScript, so JavaScript is what
+    // puts it on the page.
+    toggle.hidden = false;
+
+    let lastFocused = null;
+
+    const focusables = () =>
+      Array.from(sheet.querySelectorAll('a[href], button:not([disabled])'));
+
+    const openSheet = () => {
+      lastFocused = document.activeElement;
+      sheet.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      // The page behind must not scroll while the sheet is over it.
+      document.body.classList.add('overflow-hidden');
+      const first = focusables()[0];
+      if (first) first.focus();
+    };
+
+    const closeSheet = () => {
+      sheet.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('overflow-hidden');
+      const back = lastFocused && lastFocused.isConnected ? lastFocused : toggle;
+      back.focus();
+    };
+
+    toggle.addEventListener('click', () => {
+      if (sheet.hidden) openSheet();
+      else closeSheet();
+    });
+
+    if (closeButton) closeButton.addEventListener('click', closeSheet);
+
+    sheet.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSheet();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // The sheet is only for phones. If the window grows past the md
+    // breakpoint while it is open, the CSS hides it — so close it properly,
+    // or the body would stay locked with nothing visible to unlock it.
+    const wide = window.matchMedia('(min-width: 48rem)');
+    wide.addEventListener('change', (event) => {
+      if (event.matches && !sheet.hidden) closeSheet();
+    });
+  })();
+</script>

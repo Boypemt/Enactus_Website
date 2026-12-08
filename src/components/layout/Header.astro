@@ -19,6 +19,7 @@ import { cx } from '../../lib/cx';
 import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import MobileNav from './MobileNav.astro';
 
 const locale = getLocale(Astro.url);
 const t = useT(locale);
@@ -86,6 +87,8 @@ const LINK_HERE = 'underline decoration-2 underline-offset-4';
           {t(cta.navKey)}
         </Button>
       </div>
+
+      <MobileNav />
     </div>
   </Container>
 
