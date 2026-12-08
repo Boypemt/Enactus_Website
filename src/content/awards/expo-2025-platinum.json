@@ -8,8 +8,8 @@
   },
   "place": { "th": "สามย่านมิตรทาวน์ กรุงเทพฯ", "en": "Samyan Mitrtown, Bangkok" },
   "result": {
-    "th": "รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) จาก 21 สถาบัน",
-    "en": "Platinum award, Early Stage League, from 21 institutions"
+    "th": "รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม",
+    "en": "Platinum award, Early Stage League, at an event with 21 participating institutions"
   },
   "grant": { "th": "ทุน 10,000 บาท", "en": "10,000 THB grant" },
   "projectId": "whywaste",

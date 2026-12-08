@@ -164,7 +164,7 @@ Schema must allow future projects: `title, slug, year, summary, problem, approac
 Awards collection entries (`src/content/awards/*.json`):
 | id | date | event TH / EN | place | result TH / EN | grant | sources |
 |---|---|---|---|---|---|---|
-| expo-2025-platinum | 2025-06-07 (event 6–7 Jun) | Enactus Thailand National Exposition 2025 | สามย่านมิตรทาวน์ กรุงเทพฯ / Samyan Mitrtown, Bangkok | รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) จาก 21 สถาบัน / Platinum, Early Stage League (21 institutions) | ทุน 10,000 บาท / 10,000 THB grant | S5 |
+| expo-2025-platinum | 2025-06-07 (event 6–7 Jun) | Enactus Thailand National Exposition 2025 | สามย่านมิตรทาวน์ กรุงเทพฯ / Samyan Mitrtown, Bangkok | รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม / Platinum award, Early Stage League, at an event with 21 participating institutions | ทุน 10,000 บาท / 10,000 THB grant | S5 |
 | expo-2025-north | 2025-06-07 | same as above | same as above | รางวัลโครงการดีเด่น ภาคเหนือ / Outstanding Project, Northern Region | — | S5, S6 |
 | worldcup-2025 | 2025-09-27 (event 26–28 Sep) | Enactus World Cup 2025 | ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ / Queen Sirikit National Convention Center, Bangkok | ตัวแทนประเทศไทย รอบ Early Stage Pitches / Represented Thailand, Early Stage Pitches | — | S7, S6 |
 

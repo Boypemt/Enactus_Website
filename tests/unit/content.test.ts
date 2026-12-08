@@ -122,11 +122,38 @@ describe('awards', () => {
     }
   });
 
-  it('says plainly that the World Cup round result is not public', () => {
+  it('says nothing about the World Cup round result, because nobody has told us', () => {
     const worldCup = awards.find((entry) => entry.id === 'worldcup-2025');
     if (!worldCup) throw new Error('worldcup-2025 is missing');
-    expect(worldCup.data.outcomeNote?.th).toBeTruthy();
-    expect(worldCup.data.outcomeNote?.en).toBeTruthy();
+
+    // Absent, not a line explaining the absence: a public "result not
+    // disclosed" is itself an unverified claim, and reads as hiding a bad
+    // result. CONTENT_GAPS.md item 9 is where this waits.
+    expect(worldCup.data.outcomeNote).toBeUndefined();
+    expect(worldCup.data.result.th).not.toMatch(/ผล|เปิดเผย/);
+    expect(worldCup.data.result.en).not.toMatch(/result|disclos/i);
+  });
+
+  it('carries no outcome note at all while none is confirmed', () => {
+    for (const entry of awards) {
+      expect(entry.data.outcomeNote, entry.id).toBeUndefined();
+    }
+    for (const award of localiseAwards(awards, indexFor('th'), 'th')) {
+      expect('outcomeNote' in award, award.id).toBe(false);
+    }
+  });
+
+  it('describes the Platinum award as the size of the field, not a ranking', () => {
+    const platinum = awards.find((entry) => entry.id === 'expo-2025-platinum');
+    if (!platinum) throw new Error('expo-2025-platinum is missing');
+
+    // "จาก 21 สถาบัน" could be read as "chosen ahead of 21 institutions".
+    // What the source supports is that 21 institutions took part.
+    expect(platinum.data.result.th).toContain('ในงานที่มี 21 สถาบันเข้าร่วม');
+    expect(platinum.data.result.en).toContain(
+      'at an event with 21 participating institutions',
+    );
+    expect(platinum.data.result.th).not.toContain('จาก 21 สถาบัน');
   });
 
   it('returns plain localised strings with the sources resolved', () => {
