@@ -8,8 +8,8 @@
  * than an empty string — that is what lets a component skip the block instead
  * of rendering a blank field.
  */
-import { defineCollection } from 'astro:content';
-import { file } from 'astro/loaders';
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
 // `import { z } from 'astro:content'` is deprecated in Astro 7 and goes away
 // in 8. `astro/zod` is the same zod, re-exported by the package we already
 // depend on, so this adds nothing to the stack.
@@ -52,4 +52,59 @@ const sources = defineCollection({
   }),
 });
 
-export const collections = { sources };
+/**
+ * Words that claim a win. docs/CONTENT.md is explicit about the one case this
+ * exists for: the result of the Enactus World Cup 2025 round the team reached
+ * is not public, and the site must not imply that the team won it.
+ *
+ * The schema is where that belongs rather than a review checklist, because a
+ * reviewer can miss a word and a build cannot.
+ */
+const CLAIMS_A_WIN = /ชนะ|คว้าแชมป์|\bwon\b|\bwins\b|\bwinner\b|\bchampion\b/i;
+
+/**
+ * The awards and the stages the team has reached, one JSON file per award.
+ * The entry id is the filename, and each file repeats it so the two cannot
+ * drift apart unnoticed — a unit test checks they match.
+ *
+ * `date` is the single day the site sorts and dates by; `eventDates` is the
+ * span as the reader should see it, because an exposition runs over two days
+ * and the award is not a two-day thing.
+ */
+const awards = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/awards' }),
+  schema: z
+    .object({
+      id: z.string().min(1),
+      /** ISO. Coerced to a Date so sorting and formatYear() both just work. */
+      date: z.coerce.date(),
+      eventDates: bilingual.optional(),
+      event: bilingual,
+      place: bilingual,
+      result: bilingual,
+      grant: bilingual.optional(),
+      /** At least one: golden rule 8 — a claim without a source is not shown. */
+      sources: z.array(reference('sources')).min(1),
+      /** The slug of the project this award is for, where there is one. */
+      projectId: z.string().min(1).optional(),
+      /** Anything a reader would otherwise assume. Shown next to the result. */
+      outcomeNote: bilingual.optional(),
+      /**
+       * Set this only when a published source says the team won. Until then
+       * the refine below refuses any result text that claims a win.
+       */
+      verifiedOutcome: z.boolean().default(false),
+    })
+    .refine(
+      (award) =>
+        award.verifiedOutcome ||
+        !CLAIMS_A_WIN.test(`${award.result.th} ${award.result.en}`),
+      {
+        error:
+          'this result claims a win. Set verifiedOutcome: true only with a published source that says so (docs/CONTENT.md: the World Cup round result is not public).',
+        path: ['result'],
+      },
+    ),
+});
+
+export const collections = { sources, awards };

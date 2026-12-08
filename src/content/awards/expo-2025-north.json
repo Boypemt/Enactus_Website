@@ -1,0 +1,16 @@
+{
+  "id": "expo-2025-north",
+  "date": "2025-06-07",
+  "eventDates": { "th": "6–7 มิ.ย. 2568", "en": "6–7 Jun 2025" },
+  "event": {
+    "th": "Enactus Thailand National Exposition 2025",
+    "en": "Enactus Thailand National Exposition 2025"
+  },
+  "place": { "th": "สามย่านมิตรทาวน์ กรุงเทพฯ", "en": "Samyan Mitrtown, Bangkok" },
+  "result": {
+    "th": "รางวัลโครงการดีเด่น ภาคเหนือ",
+    "en": "Outstanding Project, Northern Region"
+  },
+  "projectId": "whywaste",
+  "sources": ["S5", "S6"]
+}
