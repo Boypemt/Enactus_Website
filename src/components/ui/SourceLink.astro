@@ -24,7 +24,7 @@ interface Props extends HTMLAttributes<'p'> {
 
 const { href, label, class: className, ...rest } = Astro.props;
 
-const locale = getLocale(Astro);
+const locale = getLocale(Astro.url);
 ---
 
 <p class={cx('text-small text-quiet', className)} {...rest}>

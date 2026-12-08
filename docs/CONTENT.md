@@ -21,14 +21,28 @@ Rules:
 | nav.contact | ติดต่อเรา | Contact |
 | nav.menu | เมนู | Menu |
 | nav.close | ปิดเมนู | Close menu |
+| nav.main | เมนูหลัก | Main menu |
+| nav.footer | ลิงก์ทั้งหมดในเว็บไซต์ | All site links |
+| nav.language | เลือกภาษา | Choose language |
+| lang.th | TH | TH |
+| lang.th.full | ภาษาไทย | Thai |
+| lang.en | EN | EN |
+| lang.en.full | ภาษาอังกฤษ | English |
 | a11y.skip | ข้ามไปยังเนื้อหาหลัก | Skip to main content |
 | a11y.newTab | (เปิดหน้าต่างใหม่) | (opens in a new tab) |
 | source.label | ที่มา: | Source: |
 | footer.support | ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ และร่วมโครงการรากแก้ว – Enactus ของมูลนิธิรากแก้ว | Supported by the CMU Student Development Division and part of the Rakkaew – Enactus programme run by the Rakkaew Foundation |
 | footer.disclaimer | Enactus และโลโก้ Enactus เป็นเครื่องหมายการค้าของ Enactus | Enactus and the Enactus logo are trademarks of Enactus |
+| footer.partners | องค์กรที่เกี่ยวข้อง | Related organisations |
+| footer.channels | ช่องทางติดต่อทีม | Team channels |
 | 404.title | ไม่พบหน้านี้ | Page not found |
 | 404.body | ลิงก์อาจเปลี่ยนไปแล้ว ลองกลับไปที่หน้าแรก | The link may have changed. Try the home page. |
 | 404.cta | กลับหน้าแรก | Go to home page |
+
+The rows between `nav.close` and `source.label`, plus `footer.partners` and
+`footer.channels`, are the frame's own words rather than page copy: the names of
+the landmarks a screen reader announces, the two language labels and the headings
+in the footer. They live in `src/i18n/{th,en}.json` with the rest.
 
 ---
 

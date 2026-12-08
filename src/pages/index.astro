@@ -1,32 +1,5 @@
 ---
-/**
- * Placeholder home page. The real one is built in task 07
- * (docs/prompts/07-home.md) once the layout and content model exist.
- *
- * Copy comes from docs/CONTENT.md (site.name, site.tagline) — nothing invented.
- * The Thai is written plainly on purpose: Chromium breaks it at dictionary word
- * boundaries, so no joiners are needed. See docs/DESIGN_SYSTEM.md → Typography
- * → Thai line breaks.
- */
-import '../styles/global.css';
-
-const siteName = 'Enactus CMU';
-const tagline = 'ทีมนักศึกษามหาวิทยาลัยเชียงใหม่ ที่ใช้ธุรกิจแก้ปัญหาชุมชนและสิ่งแวดล้อม';
+import StubPage from '../layouts/StubPage.astro';
 ---
 
-<html lang="th">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{siteName}</title>
-  </head>
-  <body>
-    <main class="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24">
-      <h1>{siteName}</h1>
-      <p class="mt-6 max-w-prose text-lead text-ink-muted">{tagline}</p>
-    </main>
-  </body>
-</html>
+<StubPage path="/" />

@@ -25,8 +25,10 @@ import Leaf from '@lucide/astro/icons/leaf';
 import Link from '@lucide/astro/icons/link';
 import Mail from '@lucide/astro/icons/mail';
 import MapPin from '@lucide/astro/icons/map-pin';
+import Menu from '@lucide/astro/icons/menu';
 import MessageCircle from '@lucide/astro/icons/message-circle';
 import Users from '@lucide/astro/icons/users';
+import X from '@lucide/astro/icons/x';
 
 export const icons = {
   'arrow-right': ArrowRight,
@@ -42,8 +44,10 @@ export const icons = {
   link: Link,
   mail: Mail,
   'map-pin': MapPin,
+  menu: Menu,
   'message-circle': MessageCircle,
   users: Users,
+  x: X,
 } as const;
 
 export type IconName = keyof typeof icons;

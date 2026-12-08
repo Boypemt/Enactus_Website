@@ -58,7 +58,7 @@ const {
   ...rest
 } = Astro.props;
 
-const locale = getLocale(Astro);
+const locale = getLocale(Astro.url);
 const isLink = href !== undefined;
 
 /** An external link says so with an icon; it overrides iconEnd rather than stacking. */

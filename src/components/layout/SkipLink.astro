@@ -1,0 +1,22 @@
+---
+/**
+ * The first focusable thing on every page, so a keyboard visitor can get past
+ * the header in one key press (WCAG 2.4.1). It is invisible until it has
+ * focus, and lands on the <main id="main"> that BaseLayout renders.
+ *
+ * `on-dark` is not decoration: it is the marker class from global.css that
+ * turns the focus ring yellow and the text paper. A leaf ring on a forest
+ * chip measures 1.9:1 and would not be visible at all.
+ */
+import { getLocale, useT } from '../../i18n/utils';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+---
+
+<a
+  href="#main"
+  class="on-dark sr-only font-heading font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:min-h-12 focus:items-center focus:rounded-control focus:bg-forest focus:px-5"
+>
+  {t('a11y.skip')}
+</a>

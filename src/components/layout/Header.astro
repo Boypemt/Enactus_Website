@@ -1,0 +1,140 @@
+---
+/**
+ * The site header: the wordmark, the nav, the language switch and the one call
+ * to action. It is sticky, and it only grows a shadow once the page has
+ * actually scrolled, so a page sitting at the top looks flat.
+ *
+ * That shadow is driven by an IntersectionObserver watching a 16px sentinel at
+ * the very top of the document, not by a scroll listener: a scroll listener
+ * fires on every frame of every scroll and would be the heaviest thing on a
+ * page that otherwise ships no JavaScript.
+ *
+ * ⚠️ Trademark (CLAUDE.md golden rule 7): the wordmark is text. It stays text
+ * until the team puts the official logo files in src/assets/brand/ and says we
+ * may use them (docs/CONTENT_GAPS.md item 1).
+ */
+import { HEADER_NAV_ROUTES, ctaRoute } from '../../data/routes';
+import { canonicalPath, getLocale, localizePath, useT } from '../../i18n/utils';
+import { cx } from '../../lib/cx';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import MobileNav from './MobileNav.astro';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+/** The page we are on, as a Thai-canonical path, so `/en/about` matches `/about`. */
+const here = canonicalPath(Astro.url.pathname);
+const isHere = (path: string): boolean => path === here;
+
+const cta = ctaRoute();
+
+/** Every nav target is at least 48px tall; the root font-size makes min-h-12 54px. */
+const LINK =
+  'inline-flex min-h-12 items-center rounded-control px-3 font-heading font-semibold text-ink no-underline hover:text-forest hover:underline';
+/** The current page is marked by more than colour (DESIGN_SYSTEM.md). */
+const LINK_HERE = 'underline decoration-2 underline-offset-4';
+---
+
+{/* Out of flow, so watching it costs no layout. Once it scrolls out of view
+    the header is no longer at the top of the page, which is the moment the
+    shadow should appear. */}
+<div
+  data-header-sentinel
+  aria-hidden="true"
+  class="pointer-events-none absolute top-0 left-0 h-4 w-px"
+></div>
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-line bg-paper transition-shadow duration-150"
+>
+  <Container class="flex min-h-16 items-center justify-between gap-4">
+    <a
+      href={localizePath('/', locale)}
+      lang="en"
+      class="inline-flex min-h-12 items-center rounded-control font-heading text-h3 font-bold text-ink no-underline hover:text-forest"
+    >
+      {t('site.name')}
+    </a>
+
+    <div class="flex items-center gap-2">
+      <nav aria-label={t('nav.main')} class="hidden md:block">
+        <ul class="flex items-center gap-1">
+          {HEADER_NAV_ROUTES.map((route) => (
+            <li>
+              <a
+                href={localizePath(route.path, locale)}
+                aria-current={isHere(route.path) ? 'page' : undefined}
+                class={cx(LINK, isHere(route.path) && LINK_HERE)}
+              >
+                {t(route.navKey)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="hidden items-center gap-2 md:flex">
+        <LanguageSwitcher />
+        <Button
+          href={localizePath(cta.path, locale)}
+          variant="primary"
+          size="md"
+          aria-current={isHere(cta.path) ? 'page' : undefined}
+        >
+          {t(cta.navKey)}
+        </Button>
+      </div>
+
+      <MobileNav />
+    </div>
+  </Container>
+
+  {/*
+    With JavaScript off the mobile menu cannot open, so the links are here
+    instead. <noscript> is not parsed into the DOM when scripting is on, so
+    this never duplicates the nav above — and it is left unnamed on purpose,
+    so it cannot collide with the named nav landmark either.
+  */}
+  <noscript>
+    <nav class="border-t border-line md:hidden">
+      <Container>
+        <ul class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+          {[...HEADER_NAV_ROUTES, cta].map((route) => (
+            <li>
+              <a
+                href={localizePath(route.path, locale)}
+                aria-current={isHere(route.path) ? 'page' : undefined}
+                class={cx(LINK, isHere(route.path) && LINK_HERE)}
+              >
+                {t(route.navKey)}
+              </a>
+            </li>
+          ))}
+          <li>
+            <LanguageSwitcher />
+          </li>
+        </ul>
+      </Container>
+    </nav>
+  </noscript>
+</header>
+
+<script is:inline>
+  (() => {
+    const header = document.getElementById('site-header');
+    const sentinel = document.querySelector('[data-header-sentinel]');
+    if (!header || !sentinel || typeof IntersectionObserver === 'undefined') return;
+
+    new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          header.classList.toggle('shadow-lift', !entry.isIntersecting);
+        }
+      },
+      { threshold: 0 },
+    ).observe(sentinel);
+  })();
+</script>
