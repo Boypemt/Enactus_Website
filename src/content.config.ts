@@ -15,6 +15,8 @@ import { file, glob } from 'astro/loaders';
 // depend on, so this adds nothing to the stack.
 import { z } from 'astro/zod';
 
+import { locales } from './i18n/utils';
+
 /**
  * A piece of text the site shows in both languages. Written out here once so
  * every schema says it the same way, and so adding a third language later is
@@ -107,4 +109,69 @@ const awards = defineCollection({
     ),
 });
 
-export const collections = { sources, awards };
+/**
+ * The projects, as markdown with frontmatter — one file per language,
+ * `whywaste.th.md` and `whywaste.en.md`, paired by their `slug`. One file per
+ * language rather than one file with `{ th, en }` everywhere, because a
+ * project has a body a writer will want to write in prose, and prose does not
+ * fit in a frontmatter object.
+ *
+ * Fields are plain strings here for the same reason: the file already knows
+ * which language it is. `locale` says so explicitly so a query can filter on
+ * it without parsing the filename, and a unit test checks the two halves agree
+ * on slug and awards.
+ *
+ * Absent beats empty (golden rule 1): `results` and `images` stay out of the
+ * frontmatter entirely until the team sends real numbers and photos, so a
+ * component can skip the block rather than render a blank one.
+ */
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  schema: ({ image }) =>
+    z.object({
+      /** Shared by the two language files, and the URL segment. */
+      slug: z.string().min(1),
+      locale: z.enum(locales),
+      title: z.string().min(1),
+      /** As the reader of this language counts years: 2568 in th, 2025 in en. */
+      year: z.string().regex(/^\d{4}$/, 'a year is four digits'),
+      status: z.enum(['active', 'completed', 'planned']),
+      summary: z.string().min(1),
+      problem: z.string().min(1),
+      approach: z.string().min(1),
+      community: z.object({
+        name: z.string().min(1),
+        /**
+         * ⚠️ TEAM (CONTENT_GAPS.md item 8): the sub-district is left out
+         * while sources disagree between ต.บ้านซาง and ต.ขี้เหล็ก. It is a
+         * field so the answer has somewhere to go, not a blank to render.
+         */
+        subDistrict: z.string().min(1).optional(),
+        district: z.string().min(1).optional(),
+        province: z.string().min(1),
+      }),
+      /** A number on the site cannot exist without a source (golden rule 8). */
+      results: z
+        .array(
+          z.object({
+            value: z.string().min(1),
+            label: z.string().min(1),
+            source: reference('sources'),
+          }),
+        )
+        .optional(),
+      images: z
+        .array(
+          z.object({
+            src: image(),
+            /** In this file's language, describing what is happening. */
+            alt: z.string().min(1),
+          }),
+        )
+        .optional(),
+      awards: z.array(reference('awards')).optional(),
+      sources: z.array(reference('sources')).min(1),
+    }),
+});
+
+export const collections = { sources, awards, projects };
