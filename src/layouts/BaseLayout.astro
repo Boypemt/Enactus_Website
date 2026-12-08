@@ -8,10 +8,11 @@
  * to know about the other language comes from src/i18n/utils.ts, which means a
  * page never writes an `/en/...` URL itself.
  *
- * The header and footer land in the commits after this one.
+ * The footer lands in a later commit.
  */
 import '../styles/global.css';
 
+import Header from '../components/layout/Header.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
 import {
   canonicalPath,
@@ -105,7 +106,13 @@ const shareImage = image === undefined ? undefined : absolute(image);
 
   <body>
     <SkipLink />
-    <main id="main">
+    <Header />
+    {/*
+      tabindex="-1" is what makes the skip link move focus rather than only
+      scroll, and scroll-mt keeps the sticky header from covering the top of
+      the content it lands on.
+    */}
+    <main id="main" tabindex="-1" class="scroll-mt-20">
       <slot />
     </main>
   </body>
