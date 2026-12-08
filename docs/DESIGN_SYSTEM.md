@@ -181,11 +181,16 @@ error.
 - **Shadow:** none by default. Use one token, `shadow-lift`, only for the sticky header after scroll.
 
 ## Signature element: `LeafFrame`
-A photo clipped into a **leaf silhouette**: an asymmetric almond shape with a visible midrib line drawn as an SVG stroke in `forest` at 2px.
-- It is used **once per page**, in the hero, next to the headline.
-- It sits on the yellow field.
-- On page load (and only when reduced motion is off), the midrib line draws itself once in about 900ms. That is the site's only automatic motion.
-- Without a photo, it renders as a plain `forest` leaf shape with the midrib, so it still looks intentional.
+A photo clipped into a **leaf**: a blade, a midrib along its centre line, and a petiole below it.
+- It is used **once per page**, in the hero, next to the headline, on the yellow field.
+- **The blade.** Each margin is two cubic curves meeting at the shoulder — the widest point, where the tangent runs parallel to the leaf's axis. Every join is tangent-continuous **except the apex**, which is the one deliberate corner: measured, the two margins meet there at 33.1°. The margins are not mirror images (33 units wide peaking at 42% of the way up on the lower right, 29 units at 36% on the upper left), which is what keeps it organic.
+  ⚠️ Measured: a margin that runs from a shoulder out to a drawn-out tip **must** carry one inflection — the slope steepens away from the shoulder, then flattens into the point. Real leaves do this too, so the thing to control is its depth, not its existence. This outline dips 2.2 units inside its own convex hull, about a tenth of the blade's half-width. The draft before it dipped far deeper and read as a comma rather than a leaf.
+- **The petiole** is a `forest` stroke drawn **outside** the clip, so it reaches 15 units past the base of the blade. It is the part that makes the mark read as a leaf; without it the silhouette reads as an almond. It leaves the blade along the midrib's own tangent, so stem and midrib are collinear at the join and read as one line.
+- **The midrib** is a gentle curve up the blade's centre line, from the stem join to 8% short of the apex, with round caps. It bows a little toward the broader margin, which is where the centre line of an asymmetric blade actually sits.
+- **Midrib colour depends on what is behind it.** On the empty leaf it is `yellow`, because `forest` on `forest` is invisible. Over a photo it is `paper` at 70% opacity, so it reads as a highlight along the centre line. ⚠️ An opaque `forest` midrib over a photo reads as a scratch across the image — that was the first version, and the screenshots showed it plainly.
+- On page load (and only when reduced motion is off), the stem draws itself in 150ms and the midrib follows it for 750ms, so the line grows from the tip of the stem to the apex. That is the site's only automatic motion. With reduced motion on, both are simply finished.
+- Without a photo, it renders as a plain `forest` blade with the yellow midrib and the stem, so an empty hero still looks intentional.
+- The outline, the midrib and the stem are literal path strings in `LeafFrame.shape.ts`. `tests/unit/leafframe.test.ts` reads those strings back and checks the facts above — one corner only, the apex angle, the asymmetry, the stem's reach and the collinear join — so a careless edit to a control point fails the suite.
 
 ## Hero wireframe (desktop / mobile)
 ```
@@ -230,7 +235,7 @@ Every component is typed with a `Props` interface, and every variant is listed h
 | `Badge` | `tone: 'yellow' \| 'leaf' \| 'neutral'` | For award level and year |
 | `Icon` | `name`, `size?`, `label?` | Decorative by default (`aria-hidden`). `label` makes it meaningful |
 | `SmartImage` | wraps `astro:assets` `<Picture>`; `alt` **required**, `ratio?`, `priority?` | AVIF/WebP, lazy unless `priority`. With no `src` it renders nothing |
-| `LeafFrame` | `image?`, `alt?` (required together with `image`), `size?: 'sm' \| 'md' \| 'lg'` (280 / 360 / 480px) | Signature hero element (see above). The silhouette is an `objectBoundingBox` clipPath, so the photo stays a real `<img>` that `astro:assets` serves as AVIF and WebP. The midrib is 0.6 user units on a 100-wide viewBox: 1.7px on the small leaf, 2.9px on the large one. `non-scaling-stroke` would pin it to 2px but makes the browser read `stroke-dasharray` in screen pixels, which turns the draw-on into a dotted line. On the empty leaf the midrib is yellow, because forest on forest is invisible |
+| `LeafFrame` | `image?`, `alt?` (required together with `image`), `size?: 'sm' \| 'md' \| 'lg'` (280 / 360 / 480px) | Signature hero element (see above). The silhouette is an `objectBoundingBox` clipPath, so the photo stays a real `<img>` that `astro:assets` serves as AVIF and WebP. The midrib and the stem sit in an overlay SVG above the clipped box, which is how the stem reaches past the blade. Their widths are in grid units so they scale with the leaf: the midrib at 0.9 is 3.2px on the 360px leaf, and the stem at 1.3 is thicker because a petiole that matches the midrib exactly looks like a slip of the pen. `non-scaling-stroke` would pin them to exact pixels but makes the browser read `stroke-dasharray` in screen pixels, which turns the draw-on into a dotted line |
 | `SourceLink` | `href`, `label` (e.g. "ข่าว มช. 26 ก.ย. 2568") | Small muted "ที่มา:" plus the link, opening in a new tab |
 | `Stat` | `value`, `label`, `source` (**required**) | A number cannot exist without a source; the type enforces it |
 | `Timeline` / `TimelineItem` | `date`, `title`, `body?`, `source?` | An ordered list (`<ol>`). Numbering is allowed here because the content is a real sequence |
@@ -247,7 +252,7 @@ Layout components (`src/components/layout/`): `Header` (sticky, `shadow-lift` af
 - Partner organisations appear as **text names** until written logo permission exists.
 
 ## Motion
-- The only automatic motion is the LeafFrame midrib drawing once on load.
+- The only automatic motion is the LeafFrame stem and midrib drawing once on load, as one line, in 900ms.
 - Every interactive change gets a 150ms colour/underline transition. The mobile menu slides in over 200ms.
 - `prefers-reduced-motion: reduce` turns all of these off.
 
