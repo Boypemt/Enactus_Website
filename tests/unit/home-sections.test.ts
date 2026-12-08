@@ -10,11 +10,20 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import AwardsStrip from '../../src/components/sections/AwardsStrip.astro';
 import Hero from '../../src/components/sections/Hero.astro';
 import { LEAF_OUTLINE } from '../../src/components/ui/LeafFrame.shape';
 import { home } from '../../src/data/home';
 import { routeFor } from '../../src/data/routes';
 import type { Locale } from '../../src/i18n/utils';
+import th from '../../src/i18n/th.json';
+import {
+  localiseAwards,
+  sourceIndex,
+  sourceLabel,
+  type Award,
+} from '../../src/lib/content';
+import { awardEntries, sourceEntries } from './content-fixtures';
 
 const url = (locale: Locale, path = '/'): string =>
   locale === 'th' ? `https://example.com${path}` : `https://example.com/en${path}`;
@@ -96,5 +105,66 @@ describe('the hero', () => {
     expect(html).toContain(LEAF_OUTLINE);
     expect(html).not.toContain('<img');
     expect(html).not.toContain('<picture');
+  });
+});
+
+describe('the awards strip', () => {
+  const awards = (locale: Locale): Award[] =>
+    localiseAwards(awardEntries(), sourceIndex(sourceEntries(), locale), locale);
+
+  it('shows every award it is given, newest first', async () => {
+    const list = awards('th');
+    const html = await render(AwardsStrip, 'th', { awards: list });
+
+    expect(list).toHaveLength(3);
+    for (const award of list) {
+      expect(html).toContain(award.result);
+      expect(html).toContain(award.event);
+    }
+    const [newest, , oldest] = list;
+    expect(newest).toBeDefined();
+    expect(oldest).toBeDefined();
+    expect(html.indexOf(newest?.result ?? '')).toBeLessThan(
+      html.indexOf(oldest?.result ?? ''),
+    );
+  });
+
+  it('dates each award in the reader’s own era', async () => {
+    const thai = await render(AwardsStrip, 'th', { awards: awards('th') });
+    expect(thai).toContain('2568');
+    expect(thai).not.toContain('>2025<');
+
+    const english = await render(AwardsStrip, 'en', { awards: awards('en') });
+    expect(english).toContain('2025');
+    expect(english).not.toContain('2568');
+  });
+
+  /** Golden rule 8: every award on the site links to the page that says so. */
+  it('links every source of every award', async () => {
+    const list = awards('th');
+    const html = await render(AwardsStrip, 'th', { awards: list });
+
+    for (const award of list) {
+      expect(award.sources.length).toBeGreaterThan(0);
+      for (const source of award.sources) {
+        expect(html).toContain(`href="${source.url}"`);
+        expect(html).toContain(sourceLabel(source));
+      }
+    }
+    expect(html).toContain(th['source.label']);
+  });
+
+  it('is rows separated by a rule, not a grid of cards', async () => {
+    const html = await render(AwardsStrip, 'th', { awards: awards('th') });
+    expect(html).toContain('border-line');
+    expect(html).not.toContain('shadow');
+    expect(html).not.toContain('rounded-media');
+    // The first row opens the band, so it carries no rule above it.
+    expect(countOf(html, /border-t(?![-\w])/g)).toBe(2);
+  });
+
+  it('renders nothing at all when there are no awards', async () => {
+    const html = await render(AwardsStrip, 'th', { awards: [] });
+    expect(html.trim()).toBe('');
   });
 });

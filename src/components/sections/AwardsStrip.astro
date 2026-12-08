@@ -1,0 +1,68 @@
+---
+/**
+ * The three awards, directly under the hero: a year, what the team won, where
+ * it won it, and a link to the news page that says so.
+ *
+ * They are **rows, not cards** (DESIGN_SYSTEM.md → What we deliberately
+ * avoid): no border around each one, no shadow, no hover lift. What separates
+ * them is a single `line` rule — horizontal between the rows on a phone, and
+ * vertical between the three columns from `md` up.
+ *
+ * The band's heading is for screen readers only. The rows say what they are,
+ * and the wireframe has no title above them, but a band of three claims still
+ * needs a name in the heading outline, so it reuses the nav label for the
+ * achievements page rather than inventing a line of copy.
+ *
+ * Every row carries its own source links. That is golden rule 8: a claim that
+ * the team won something is checkable here, not three pages away.
+ */
+import { getLocale, useT } from '../../i18n/utils';
+import { sourceLabel, type Award } from '../../lib/content';
+import Badge from '../ui/Badge.astro';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SourceLink from '../ui/SourceLink.astro';
+
+interface Props {
+  /** Already localised and newest first, as `getAwards()` returns them. */
+  awards: Award[];
+}
+
+const { awards } = Astro.props;
+
+const HEADING_ID = 'awards-strip-title';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const last = awards.length - 1;
+---
+
+{awards.length > 0 && (
+  <Section tone="paper" spacing="md" labelledBy={HEADING_ID}>
+    <Container>
+      <h2 id={HEADING_ID} class="sr-only">
+        {t('nav.achievements')}
+      </h2>
+
+      <ul class="m-0 grid list-none gap-0 p-0 md:grid-cols-3">
+        {awards.map((award, index) => (
+          <li
+            class:list={[
+              'flex flex-col items-start gap-2 py-6 first:pt-0 last:pb-0 md:py-0',
+              index > 0 && 'border-t border-line md:border-t-0 md:border-l md:pl-6',
+              index < last && 'md:pr-6',
+            ]}
+          >
+            <Badge tone="neutral">{award.year}</Badge>
+            <p class="font-heading font-semibold">{award.result}</p>
+            <p class="text-small text-quiet">{award.event}</p>
+            {award.sources.map((source) => (
+              <SourceLink href={source.url} label={sourceLabel(source)} />
+            ))}
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </Section>
+)}

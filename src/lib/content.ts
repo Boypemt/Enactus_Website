@@ -69,6 +69,22 @@ export function localiseSource(entry: SourceEntry, locale: Locale): Source {
   };
 }
 
+/**
+ * What a "ที่มา:" link says: who published the page, and when, where the
+ * source has a date. CONTENT.md's own example is "ข่าว มช. 26 ก.ย. 2568", and
+ * `date` is already formatted for the reader's language and era, so the two
+ * fields join with a space and read correctly in both.
+ *
+ * It is a function rather than a field on `Source` because it is a label for
+ * one place — `SourceLink` — and a source that is cited in running text wants
+ * its title instead.
+ */
+export function sourceLabel(source: Source): string {
+  return source.date === undefined
+    ? source.publisher
+    : `${source.publisher} ${source.date}`;
+}
+
 /** Sources by id, so a reference can be resolved without re-reading them. */
 export function sourceIndex(entries: SourceEntry[], locale: Locale): Map<string, Source> {
   return new Map(entries.map((entry) => [entry.id, localiseSource(entry, locale)]));
