@@ -1,0 +1,115 @@
+---
+/**
+ * The footer, on the forest band. It is also the site's no-JavaScript nav:
+ * every page is listed here, so the links are reachable even when the mobile
+ * menu cannot open.
+ *
+ * Nothing in it is invented. The channel block only appears once the team has
+ * given us a channel (today `socialChannels()` is empty, so it renders
+ * nothing), and a partner is a name — a link only where docs/CONTENT.md gives
+ * a URL. No logos: golden rule 7.
+ *
+ * The partners' own email and phone are deliberately not here. They belong on
+ * the contact page: Rakkaew's number is the national programme's, and putting
+ * it in the footer of every page would send people who want the CMU team to
+ * the Foundation's switchboard instead.
+ */
+import { SITE_ROUTES } from '../../data/routes';
+import { site, socialChannels } from '../../data/site';
+import { formatYear, getLocale, localizePath, useT } from '../../i18n/utils';
+import Container from '../ui/Container.astro';
+import Icon from '../ui/Icon.astro';
+import Section from '../ui/Section.astro';
+import TextLink from '../ui/TextLink.astro';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const channels = socialChannels();
+
+/**
+ * The build year. A static site is rebuilt whenever anything changes, so this
+ * is the year the deployment went out — and in Thai it is the Buddhist era
+ * year, like every other year on the site.
+ */
+const year = formatYear(new Date(), locale);
+
+const SUB_HEADING = 'font-heading text-body font-semibold';
+---
+
+<footer>
+  <Section tone="forest" spacing="md">
+    <Container class="grid gap-10 md:grid-cols-3">
+      <div>
+        {/* Text, until the official logo files arrive (CONTENT_GAPS.md item 1). */}
+        <p class="font-heading text-h3 font-bold" lang="en">
+          {t('site.name')}
+        </p>
+        <p class="mt-2 max-w-prose">{t('site.tagline')}</p>
+      </div>
+
+      <nav aria-label={t('nav.footer')}>
+        <ul class="flex flex-col gap-1">
+          {SITE_ROUTES.map((route) => (
+            <li>
+              <a
+                href={localizePath(route.path, locale)}
+                class="inline-flex min-h-12 items-center font-heading font-semibold underline-offset-4 hover:underline"
+              >
+                {t(route.navKey)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="flex flex-col gap-6">
+        {channels.length > 0 && (
+          <div>
+            <h2 class={SUB_HEADING}>{t('footer.channels')}</h2>
+            <ul class="mt-2 flex flex-col gap-1">
+              {channels.map((channel) => (
+                <li>
+                  <a
+                    href={channel.href}
+                    class="inline-flex min-h-12 items-center gap-2 underline-offset-4 hover:underline"
+                  >
+                    <Icon name={channel.icon} />
+                    {channel.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div>
+          <h2 class={SUB_HEADING}>{t('footer.partners')}</h2>
+          <ul class="mt-2 flex flex-col gap-3">
+            {site.partners.map((partner) => (
+              <li>
+                {partner.url ? (
+                  <TextLink href={partner.url} external>
+                    {partner.name[locale]}
+                  </TextLink>
+                ) : (
+                  <span>{partner.name[locale]}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Container>
+
+    <Container class="mt-10">
+      <div class="flex flex-col gap-2 border-t border-line/30 pt-6 text-small">
+        <p class="max-w-prose">{t('footer.support')}</p>
+        <p class="max-w-prose">{t('footer.disclaimer')}</p>
+        <p>
+          © {year} <span lang="en">{t('site.name')}</span>
+        </p>
+      </div>
+    </Container>
+  </Section>
+</footer>

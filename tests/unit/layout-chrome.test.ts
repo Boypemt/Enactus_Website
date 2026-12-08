@@ -1,12 +1,16 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import Footer from '../../src/components/layout/Footer.astro';
 import Header from '../../src/components/layout/Header.astro';
 import LanguageSwitcher from '../../src/components/layout/LanguageSwitcher.astro';
 import MobileNav from '../../src/components/layout/MobileNav.astro';
 import SkipLink from '../../src/components/layout/SkipLink.astro';
 import { buttonSizes, buttonVariants } from '../../src/components/ui/Button.variants';
+import { sectionTones } from '../../src/components/ui/Section.variants';
 import { HEADER_NAV_ROUTES, SITE_ROUTES } from '../../src/data/routes';
+import { site } from '../../src/data/site';
+import { formatYear } from '../../src/i18n/utils';
 import th from '../../src/i18n/th.json';
 import en from '../../src/i18n/en.json';
 
@@ -304,5 +308,92 @@ describe('MobileNav', () => {
   it('is only for phones', async () => {
     const html = await renderAt(MobileNav, 'https://example.com/');
     expect(html).toContain('md:hidden');
+  });
+});
+
+describe('Footer', () => {
+  it('sits on the forest band, as the design system specifies', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    expect(html).toContain(sectionTones('forest'));
+    // on-dark comes with that tone and is what makes the text paper and the
+    // focus ring yellow.
+    expect(html).toContain('on-dark');
+  });
+
+  it('shows the wordmark as text and the tagline, in the page language', async () => {
+    const thai = await renderAt(Footer, 'https://example.com/');
+    expect(thai).toContain('Enactus CMU');
+    expect(thai).toContain(th['site.tagline']);
+
+    const english = await renderAt(Footer, 'https://example.com/en/');
+    expect(english).toContain(en['site.tagline']);
+  });
+
+  it('lists every page, which is what keeps the nav reachable with no JS', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    for (const route of SITE_ROUTES) {
+      expect(html, route.path).toContain(`href="${route.path}"`);
+    }
+    expect(html).toContain(`aria-label="${th['nav.footer']}"`);
+  });
+
+  it('localises every link', async () => {
+    const html = await renderAt(Footer, 'https://example.com/en/about');
+    expect(html).toContain('href="/en/projects"');
+    expect(html).toContain('href="/en"');
+    expect(html).not.toContain('href="/projects"');
+  });
+
+  it('renders no channel block at all while the team has given us none', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    // Golden rule 1: no filler, no "coming soon" — the block is simply absent.
+    expect(html).not.toContain(th['footer.channels']);
+    expect(html).not.toContain('facebook');
+  });
+
+  it('leaves the partners’ own email and phone to the contact page', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    // Rakkaew's number is the national programme's. In the footer of every
+    // page it would send people looking for the CMU team to the Foundation.
+    expect(html).not.toContain('mailto:');
+    expect(html).not.toContain('tel:');
+  });
+
+  it('shows each partner as a name, linked only where CONTENT.md gives a URL', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    const [cmu, rakkaew] = site.partners;
+
+    expect(html).toContain(th['footer.partners']);
+    expect(html).toContain(cmu.name.th);
+    expect(html).toContain(`href="${cmu.url}"`);
+
+    expect(html).toContain(rakkaew.name.th);
+    // No URL for this one, so its name is text, not a dead link.
+    expect(html).not.toMatch(/<a[^>]*>\s*มูลนิธิรากแก้ว/);
+  });
+
+  it('carries no partner logo, only their names', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+    expect(html).not.toContain('<img');
+  });
+
+  it('shows the support line and the trademark disclaimer', async () => {
+    const thai = await renderAt(Footer, 'https://example.com/');
+    expect(thai).toContain(th['footer.support']);
+    expect(thai).toContain(th['footer.disclaimer']);
+
+    const english = await renderAt(Footer, 'https://example.com/en/');
+    expect(english).toContain(en['footer.support']);
+    expect(english).toContain(en['footer.disclaimer']);
+  });
+
+  it('dates the copyright in the era the reader uses', async () => {
+    const thisYear = new Date();
+
+    const thai = await renderAt(Footer, 'https://example.com/');
+    expect(thai).toContain(`© ${formatYear(thisYear, 'th')}`);
+
+    const english = await renderAt(Footer, 'https://example.com/en/');
+    expect(english).toContain(`© ${formatYear(thisYear, 'en')}`);
   });
 });

@@ -8,10 +8,10 @@
  * to know about the other language comes from src/i18n/utils.ts, which means a
  * page never writes an `/en/...` URL itself.
  *
- * The footer lands in a later commit.
  */
 import '../styles/global.css';
 
+import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
 import {
@@ -115,5 +115,6 @@ const shareImage = image === undefined ? undefined : absolute(image);
     <main id="main" tabindex="-1" class="scroll-mt-20">
       <slot />
     </main>
+    <Footer />
   </body>
 </html>
