@@ -1,0 +1,74 @@
+---
+/**
+ * "TH / EN". The language you are reading is text, not a link — there is
+ * nowhere for it to go — and the other one links to the same page in the other
+ * language, never to the home page.
+ *
+ * It is a `group` rather than a `nav` on purpose: the switcher appears twice in
+ * the markup (once in the header, once inside the mobile sheet), and two nav
+ * landmarks with the same name are a real finding. A group is not a landmark,
+ * so it can repeat.
+ *
+ * Each item reads "EN ภาษาอังกฤษ" to a screen reader: the visible label first,
+ * then the language's full name. The visible text has to be part of the
+ * accessible name (WCAG 2.5.3), so the full name is added to it rather than
+ * replacing it with aria-label.
+ */
+import {
+  getLocale,
+  languageLabelKey,
+  languageNameKey,
+  locales,
+  switchLocalePath,
+  useT,
+} from '../../i18n/utils';
+import { cx } from '../../lib/cx';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className, ...rest } = Astro.props;
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+/** 54px tall and wide: over the 48px tap target the design system asks for. */
+const ITEM =
+  'inline-flex min-h-12 min-w-12 items-center justify-center font-heading font-semibold';
+---
+
+<div
+  role="group"
+  aria-label={t('nav.language')}
+  class={cx('flex items-center gap-1', className)}
+  {...rest}
+>
+  {locales.map((code, index) => (
+    <>
+      {index > 0 && (
+        <span aria-hidden="true" class="text-quiet select-none">
+          /
+        </span>
+      )}
+      {code === locale ? (
+        <span
+          aria-current="true"
+          class={cx(ITEM, 'underline decoration-2 underline-offset-4')}
+        >
+          <span lang="en">{t(languageLabelKey[code])}</span>
+          <span class="sr-only"> {t(languageNameKey[code])}</span>
+        </span>
+      ) : (
+        <a
+          href={switchLocalePath(Astro.url, code)}
+          hreflang={code}
+          class={cx(ITEM, 'rounded-control no-underline hover:underline')}
+        >
+          <span lang="en">{t(languageLabelKey[code])}</span>
+          <span class="sr-only"> {t(languageNameKey[code])}</span>
+        </a>
+      )}
+    </>
+  ))}
+</div>
