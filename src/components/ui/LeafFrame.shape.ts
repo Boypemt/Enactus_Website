@@ -63,14 +63,14 @@ export const LEAF_MIDRIB = `M${LEAF_BASE} C47.58 67.14 56.76 44.16 66.8 12.6`;
 export const LEAF_STEM = `M21.36 115.37 C22.56 107.58 25.45 108.5 ${LEAF_BASE}`;
 
 /**
- * Stroke widths in grid units, so they scale with the leaf. The stem is
- * thicker than the midrib because a petiole that matches it exactly looks
- * like a slip of the pen rather than a stem. `non-scaling-stroke` would pin
- * them to exact pixels, but it also makes the browser read
- * `stroke-dasharray` in screen pixels, which turns the draw-on animation into
- * a dotted line.
+ * Stroke widths in grid units, so they scale with the leaf. The midrib at 0.9
+ * is 3.2px on the 360px leaf and 4.3px on the 480px one; the stem is thicker
+ * because a petiole that matches the midrib exactly looks like a slip of the
+ * pen rather than a stem. `non-scaling-stroke` would pin them to exact pixels,
+ * but it also makes the browser read `stroke-dasharray` in screen pixels,
+ * which turns the draw-on animation into a dotted line.
  */
-export const LEAF_MIDRIB_WIDTH = 0.6;
+export const LEAF_MIDRIB_WIDTH = 0.9;
 export const LEAF_STEM_WIDTH = 1.3;
 
 /**

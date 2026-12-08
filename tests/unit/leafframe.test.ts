@@ -200,6 +200,14 @@ describe('LeafFrame', () => {
     expect(html).not.toContain('bg-forest');
   });
 
+  it('lightens the midrib over a photo, so it is a highlight and not a scratch', async () => {
+    const html = await render({ image: leaf, alt: 'x' });
+
+    // no yellow-on-forest treatment; the stylesheet's default is paper at 70%
+    expect(html).not.toContain('midrib-on-fill');
+    expect(html).toMatch(/class="midrib draw"/);
+  });
+
   it('loads the hero photo eagerly rather than lazily', async () => {
     expect(await render({ image: leaf, alt: 'x' })).toContain('loading="eager"');
   });
