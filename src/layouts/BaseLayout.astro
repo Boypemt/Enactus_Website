@@ -1,0 +1,110 @@
+---
+/**
+ * The one layout every page uses. It owns the document: the language, the head,
+ * and the three landmarks around the content.
+ *
+ * The language is read from the path, not passed in, so a page under
+ * `src/pages/en/` cannot forget to say it is English. Everything the head needs
+ * to know about the other language comes from src/i18n/utils.ts, which means a
+ * page never writes an `/en/...` URL itself.
+ *
+ * The chrome (skip link, header, footer) lands in the commits after this one.
+ */
+import '../styles/global.css';
+
+import {
+  canonicalPath,
+  defaultLocale,
+  getLocale,
+  localizePath,
+  locales,
+  useT,
+} from '../i18n/utils';
+import { THEME_COLOR } from '../lib/theme';
+
+interface Props {
+  /** Shown before the site name in <title>. Not the h1: that is the page's. */
+  title: string;
+  /** One sentence for search results and link previews. */
+  description: string;
+  /** A share image, absolute or site-relative. Omitted until task 12. */
+  image?: string | undefined;
+  /** Keeps the page out of search results, e.g. the internal styleguide. */
+  noindex?: boolean;
+}
+
+const { title, description, image, noindex = false } = Astro.props;
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+const siteName = t('site.name');
+
+/**
+ * The home page is just "Enactus CMU": appending the site name to its own name
+ * would read as "Enactus CMU — Enactus CMU". Every other page is
+ * "<page> — Enactus CMU", which is also what keeps titles unique per language.
+ */
+const documentTitle = title === siteName ? siteName : `${title} — ${siteName}`;
+
+/**
+ * Absolute URLs, because a canonical or an hreflang that is relative is
+ * ignored. `Astro.site` is the domain in astro.config.mjs.
+ */
+const origin = Astro.site ?? new URL('/', Astro.url);
+const path = canonicalPath(Astro.url.pathname);
+const absolute = (localized: string): string => new URL(localized, origin).href;
+
+const canonical = absolute(localizePath(path, locale));
+
+/**
+ * One alternate per language plus x-default pointing at Thai. x-default is
+ * what a search engine serves a reader whose language we do not publish, and
+ * Thai is the right answer for a Chiang Mai team.
+ */
+const alternates = [
+  ...locales.map((code) => ({
+    hreflang: code,
+    href: absolute(localizePath(path, code)),
+  })),
+  { hreflang: 'x-default', href: absolute(localizePath(path, defaultLocale)) },
+];
+
+const shareImage = image === undefined ? undefined : absolute(image);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content={THEME_COLOR} />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'th' ? 'th_TH' : 'en_US'} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+
+    <slot name="head" />
+  </head>
+
+  <body>
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>
