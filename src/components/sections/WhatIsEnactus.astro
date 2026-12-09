@@ -27,7 +27,7 @@
  */
 import { home } from '../../data/home';
 import { getLocale } from '../../i18n/utils';
-import { sourceLabel, type Source } from '../../lib/content';
+import { sourceCitations, type Source } from '../../lib/content';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
@@ -67,12 +67,6 @@ const termLang = locale === 'th' ? 'en' : undefined;
       ))}
     </dl>
 
-    <SourceList
-      class="mt-10"
-      sources={sources.map((source) => ({
-        href: source.url,
-        label: sourceLabel(source),
-      }))}
-    />
+    <SourceList class="mt-10" sources={sourceCitations(sources)} />
   </Container>
 </Section>

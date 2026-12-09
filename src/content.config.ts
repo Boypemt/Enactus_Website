@@ -84,6 +84,13 @@ const awards = defineCollection({
       event: bilingual,
       place: bilingual,
       result: bilingual,
+      /**
+       * The result in a few words, for a badge. `result` is a sentence,
+       * because the achievements page needs the whole claim; a badge beside a
+       * project title has room for a label and nothing more. Optional: a badge
+       * falls back to the full result, so an award without one still shows.
+       */
+      shortLabel: bilingual.optional(),
       grant: bilingual.optional(),
       /** At least one: golden rule 8 — a claim without a source is not shown. */
       sources: z.array(reference('sources')).min(1),
@@ -105,6 +112,22 @@ const awards = defineCollection({
         error:
           'this result claims a win. Set verifiedOutcome: true only with a published source that says so (docs/CONTENT.md: the World Cup round result is not public).',
         path: ['result'],
+      },
+    )
+    /**
+     * The short label is the same claim with fewer words, so it is held to
+     * the same rule. Shortening is exactly where "represented Thailand"
+     * would quietly become "won".
+     */
+    .refine(
+      (award) =>
+        award.verifiedOutcome ||
+        award.shortLabel === undefined ||
+        !CLAIMS_A_WIN.test(`${award.shortLabel.th} ${award.shortLabel.en}`),
+      {
+        error:
+          'this short label claims a win. Set verifiedOutcome: true only with a published source that says so (docs/CONTENT.md: the World Cup round result is not public).',
+        path: ['shortLabel'],
       },
     ),
 });

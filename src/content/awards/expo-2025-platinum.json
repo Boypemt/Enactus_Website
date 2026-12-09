@@ -1,17 +1,30 @@
 {
   "id": "expo-2025-platinum",
   "date": "2025-06-07",
-  "eventDates": { "th": "6–7 มิ.ย. 2568", "en": "6–7 Jun 2025" },
+  "eventDates": {
+    "th": "6–7 มิ.ย. 2568",
+    "en": "6–7 Jun 2025"
+  },
   "event": {
     "th": "Enactus Thailand National Exposition 2025",
     "en": "Enactus Thailand National Exposition 2025"
   },
-  "place": { "th": "สามย่านมิตรทาวน์ กรุงเทพฯ", "en": "Samyan Mitrtown, Bangkok" },
+  "place": {
+    "th": "สามย่านมิตรทาวน์ กรุงเทพฯ",
+    "en": "Samyan Mitrtown, Bangkok"
+  },
   "result": {
     "th": "รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม",
     "en": "Platinum award, Early Stage League, at an event with 21 participating institutions"
   },
-  "grant": { "th": "ทุน 10,000 บาท", "en": "10,000 THB grant" },
+  "shortLabel": {
+    "th": "Platinum (Early Stage League)",
+    "en": "Platinum (Early Stage League)"
+  },
+  "grant": {
+    "th": "ทุน 10,000 บาท",
+    "en": "10,000 THB grant"
+  },
   "projectId": "whywaste",
   "sources": ["S5"]
 }

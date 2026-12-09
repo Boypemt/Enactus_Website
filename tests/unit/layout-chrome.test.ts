@@ -400,6 +400,17 @@ describe('Footer', () => {
     expect(english).toContain(en['footer.disclaimer']);
   });
 
+  /**
+   * Only from 640px up: at phone width the support line is four tight lines
+   * and balancing those puts the ราก|แก้ว break straight back.
+   */
+  it('balances the support line on anything wider than a phone', async () => {
+    const html = await renderAt(Footer, 'https://example.com/');
+
+    expect(html).toContain('sm:text-balance');
+    expect(html).not.toContain('"max-w-prose text-balance"');
+  });
+
   it('dates the copyright in the era the reader uses', async () => {
     const thisYear = new Date();
 

@@ -69,6 +69,20 @@ describe('SectionHeader', () => {
     expect(await header({ title: 'ผลงาน' })).not.toContain('text-lead');
   });
 
+  /**
+   * `balance` evens the line lengths of short text; `pretty`, which the base
+   * layer gives every paragraph, is for paragraph-length text. Asking for one
+   * is a decision about the copy, so it is a prop, not the default.
+   */
+  it('balances the lead only when asked to', async () => {
+    const lead = 'ทีมนักศึกษาหลายคณะที่ทำโครงการร่วมกับชุมชน';
+
+    expect(await header({ title: 'ผลงาน', lead })).not.toContain('text-balance');
+    expect(await header({ title: 'ผลงาน', lead, balanceLead: true })).toContain(
+      'text-balance',
+    );
+  });
+
   it('does not mute the lead, which would fail on a forest tone', async () => {
     const html = await header({ title: 'ผลงาน', lead: 'รางวัล' });
 

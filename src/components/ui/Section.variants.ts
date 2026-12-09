@@ -37,5 +37,17 @@ export const sectionSpacing = variants({
   lg: 'py-16 md:py-24',
 });
 
+/**
+ * How a band arranges its heading and its content.
+ *
+ * `stacked` is the default everywhere: the heading sits above the content and
+ * the band is one column. `side-heading` is for a text-heavy band — from the
+ * `lg` breakpoint up the heading moves into a left column a third of the
+ * measure wide and the content takes the remaining two thirds, so the reader
+ * sees what the block is and its first line at the same time. Below `lg`
+ * there is no grid at all and it is the stacked layout, untouched.
+ */
+export type SectionLayout = 'stacked' | 'side-heading';
+
 export type SectionTone = (typeof sectionTones.keys)[number];
 export type SectionSpacing = (typeof sectionSpacing.keys)[number];

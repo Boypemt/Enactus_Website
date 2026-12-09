@@ -86,6 +86,43 @@ export function sourceLabel(source: Source): string {
     : `${source.publisher} ${source.date}`;
 }
 
+/** One entry of a "ที่มา:" line: what the link says, and where it goes. */
+export interface Citation {
+  href: string;
+  label: string;
+}
+
+/**
+ * The citations for one list of sources, ready for `SourceList`.
+ *
+ * `sourceLabel` names the publisher, which is what a reader wants nine times
+ * out of ten. It stops working when one claim cites the same publisher twice:
+ * the About page's worldwide block cites [S1] and [S2], both Enactus, and
+ * that rendered as "ที่มา: Enactus, Enactus" — two links with the same name
+ * going to different pages, which is a guess for anyone reading the page and
+ * a coin toss for anyone hearing the links read out.
+ *
+ * So where a label is not unique within its own list, that source shows its
+ * title instead, which is the thing that tells the two apart. The comparison
+ * is per list, not site-wide: two blocks citing Enactus separately are each
+ * unambiguous where they stand.
+ */
+export function sourceCitations(sources: Source[]): Citation[] {
+  const seen = new Map<string, number>();
+  for (const source of sources) {
+    const label = sourceLabel(source);
+    seen.set(label, (seen.get(label) ?? 0) + 1);
+  }
+
+  return sources.map((source) => {
+    const label = sourceLabel(source);
+    return {
+      href: source.url,
+      label: (seen.get(label) ?? 0) > 1 ? source.title : label,
+    };
+  });
+}
+
 /** Sources by id, so a reference can be resolved without re-reading them. */
 export function sourceIndex(entries: SourceEntry[], locale: Locale): Map<string, Source> {
   return new Map(entries.map((entry) => [entry.id, localiseSource(entry, locale)]));
@@ -114,6 +151,7 @@ export interface AwardEntry {
     event: Bilingual;
     place: Bilingual;
     result: Bilingual;
+    shortLabel?: Bilingual | undefined;
     grant?: Bilingual | undefined;
     sources: Ref[];
     projectId?: string | undefined;
@@ -132,7 +170,10 @@ export interface Award {
   eventDates?: string;
   event: string;
   place: string;
+  /** The whole claim, as the achievements page states it. */
   result: string;
+  /** The claim in a few words, for a badge. Absent on an award without one. */
+  shortLabel?: string;
   grant?: string;
   /** Anything a reader would otherwise assume, e.g. a result not made public. */
   outcomeNote?: string;
@@ -154,6 +195,7 @@ export function localiseAward(
     place: pick(d.place, locale),
     result: pick(d.result, locale),
     ...(d.eventDates === undefined ? {} : { eventDates: pick(d.eventDates, locale) }),
+    ...(d.shortLabel === undefined ? {} : { shortLabel: pick(d.shortLabel, locale) }),
     ...(d.grant === undefined ? {} : { grant: pick(d.grant, locale) }),
     ...(d.outcomeNote === undefined ? {} : { outcomeNote: pick(d.outcomeNote, locale) }),
     ...(d.projectId === undefined ? {} : { projectId: d.projectId }),

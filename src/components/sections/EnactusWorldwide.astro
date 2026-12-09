@@ -1,0 +1,59 @@
+---
+/**
+ * What the network this team belongs to actually is, and the four values it
+ * names.
+ *
+ * The values are a plain `<ul>` in two columns from `sm` up and one column on
+ * a phone. Not a row of cards, and not all-caps (DESIGN_SYSTEM.md → What we
+ * deliberately avoid): they are four words, and four words do not need four
+ * boxes.
+ *
+ * On the Thai page each value is the Thai label with the English word beside
+ * it, quiet and marked `lang="en"` so a screen reader switches voice for it
+ * rather than reading "Collaboration" with Thai phonetics. On the English page
+ * the label already is that word, so the term is not repeated.
+ */
+import { about } from '../../data/about';
+import { getLocale } from '../../i18n/utils';
+import { sourceCitations, type Source } from '../../lib/content';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SourceList from '../ui/SourceList.astro';
+
+interface Props {
+  /** The sources named in `about.worldwide.sourceIds`, already localised. */
+  sources: Source[];
+}
+
+const { sources } = Astro.props;
+
+const HEADING_ID = 'enactus-worldwide-title';
+
+const locale = getLocale(Astro.url);
+const { title, body, values } = about.worldwide;
+
+/** The English term is only worth showing where it is not the label itself. */
+const showsTerm = locale === 'th';
+---
+
+<Section tone="mist" spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+  <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
+
+  <p class="mt-5 max-w-prose">{body[locale]}</p>
+
+  <ul class="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+    {values.map((value) => (
+      <li class="font-heading font-semibold">
+        {value.label[locale]}
+        {showsTerm && (
+          <span class="text-quiet font-body font-normal" lang="en">
+            {' '}
+            ({value.term})
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <SourceList class="mt-8" sources={sourceCitations(sources)} />
+</Section>

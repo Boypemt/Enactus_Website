@@ -6,15 +6,22 @@
  * half its width to the left. Keeping both on the item rather than on the list
  * means the rail is exactly as tall as the content, at any number of items.
  *
- * The marker is `bg-current` under `.text-quiet`, so it takes whatever colour
- * quiet text takes in this band. A fixed `leaf` dot would be 1.9:1 on forest
- * and effectively invisible.
+ * The marker is leaf: a timeline is the page's one sequence and the dots are
+ * what the eye follows down it, so they are the brand's green rather than the
+ * grey of quiet text. Leaf clears the 3:1 a non-text indicator needs on every
+ * light band — paper, mist, yellow-soft and yellow — but measures 1.9:1 on
+ * forest, so on a dark band it becomes yellow, which is 7.65:1 there. The
+ * date beside it stays quiet; only the marker is coloured.
+ *
+ * `sources` is a list, because a timeline entry's are: one event reported by
+ * two pages is one event, and SourceList puts the label once and the pages
+ * after it. Taking a single source would have quietly dropped the rest.
  */
 import type { HTMLAttributes } from 'astro/types';
 
 import { cx } from '../../lib/cx';
 import Heading from './Heading.astro';
-import SourceLink from './SourceLink.astro';
+import SourceList from './SourceList.astro';
 import type { StatSource } from './Stat.astro';
 
 interface Props extends HTMLAttributes<'li'> {
@@ -22,16 +29,17 @@ interface Props extends HTMLAttributes<'li'> {
   date: string;
   title: string;
   body?: string;
-  source?: StatSource;
+  /** Every page that reports this event. Empty renders no citation line. */
+  sources?: StatSource[];
   class?: string;
 }
 
-const { date, title, body, source, class: className, ...rest } = Astro.props;
+const { date, title, body, sources = [], class: className, ...rest } = Astro.props;
 ---
 
 <li class={cx('relative border-l border-line pb-8 pl-6 last:pb-0', className)} {...rest}>
   <span
-    class="text-quiet absolute top-2 left-0 size-3 -translate-x-1/2 rounded-full bg-current"
+    class="absolute top-2 left-0 size-3 -translate-x-1/2 rounded-full bg-leaf [.on-dark_&]:bg-yellow"
     aria-hidden="true"
   ></span>
 
@@ -40,5 +48,5 @@ const { date, title, body, source, class: className, ...rest } = Astro.props;
     {title}
   </Heading>
   {body && <p class="mt-2 max-w-prose">{body}</p>}
-  {source && <SourceLink href={source.href} label={source.label} class="mt-2" />}
+  <SourceList sources={sources} class="mt-2" />
 </li>

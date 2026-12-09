@@ -360,14 +360,35 @@ describe('the featured project', () => {
     );
   });
 
-  it('badges every award the project has won', async () => {
+  /**
+   * A badge beside a project title has room for a label, not a sentence, so
+   * it shows the award's short label. The full result still has to be
+   * reachable — the achievements page states it in full.
+   */
+  it('badges every award with its short label, not the whole result', async () => {
     const project = featured('th');
     const html = await render(FeaturedProject, 'th', { project });
 
     expect(project.awards).toHaveLength(3);
     for (const award of project.awards) {
-      expect(html).toContain(award.result);
+      expect(award.shortLabel, award.id).toBeDefined();
+      expect(html).toContain(award.shortLabel);
+      expect(html).not.toContain(award.result);
     }
+  });
+
+  it('falls back to the full result for an award with no short label', async () => {
+    const project = featured('th');
+    const [first, ...rest] = project.awards;
+    if (!first) throw new Error('the featured project has no awards');
+    const withoutLabel = { ...first };
+    delete withoutLabel.shortLabel;
+
+    const html = await render(FeaturedProject, 'th', {
+      project: { ...project, awards: [withoutLabel, ...rest] },
+    });
+
+    expect(html).toContain(first.result);
   });
 
   /**

@@ -11,6 +11,9 @@
  *
  * The kicker keeps a clear gap under it. At `mt-1` it sat against the h1 and
  * the two read as one wrapped line rather than a label and a headline.
+ *
+ * `balanceLead` is for a lead short enough to be read as a shape rather than
+ * as a paragraph — two or three lines under a page title. See the prop.
  */
 import type { HTMLAttributes } from 'astro/types';
 
@@ -35,6 +38,20 @@ interface Props extends HTMLAttributes<'div'> {
    * What we deliberately avoid).
    */
   kicker?: string;
+  /**
+   * Even out the lead's line lengths instead of letting the last line take
+   * whatever is left.
+   *
+   * It is off by default because `balance` is for short text: the base layer
+   * gives every paragraph `pretty`, which is the right choice for anything of
+   * paragraph length. Turn it on for a lead of two or three lines, where an
+   * even shape reads better — and, in Thai, where it moves a break off a
+   * compound word. Chromium's Thai dictionary will break เครือข่าย after
+   * เครือ because both halves are words; balancing the lines takes the break
+   * somewhere else. It cannot remove a break opportunity, so a different
+   * width may still find one: check the copy at 360, 768 and 1280.
+   */
+  balanceLead?: boolean;
   id?: string;
   class?: string;
 }
@@ -46,6 +63,7 @@ const {
   size,
   align = 'start',
   kicker,
+  balanceLead = false,
   id,
   class: className,
   ...rest
@@ -61,5 +79,15 @@ const centred = align === 'center';
   <Heading level={level} size={size} id={id}>
     {title}
   </Heading>
-  {lead && <p class={cx('mt-3 max-w-prose text-lead', centred && 'mx-auto')}>{lead}</p>}
+  {lead && (
+    <p
+      class={cx(
+        'mt-3 max-w-prose text-lead',
+        balanceLead && 'text-balance',
+        centred && 'mx-auto',
+      )}
+    >
+      {lead}
+    </p>
+  )}
 </div>

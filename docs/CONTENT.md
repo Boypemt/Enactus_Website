@@ -100,27 +100,34 @@ in the footer. They live in `src/i18n/{th,en}.json` with the rest.
 ---
 
 ## About `/about`
+The four Thai block headings below were approved by the team in the review of
+PR #9; before that the page rendered them with a ⚠️, because this file named
+the blocks in English only.
+
 | | TH | EN |
 |---|---|---|
 | h1 | เกี่ยวกับ Enactus CMU | About Enactus CMU |
 | lead | ทีมนักศึกษาหลายคณะของมหาวิทยาลัยเชียงใหม่ ที่ทำโครงการร่วมกับชุมชนภายใต้เครือข่าย Enactus | A multidisciplinary Chiang Mai University student team running community projects as part of the Enactus network |
 
 **Our team**
+- Heading TH / EN: ทีมของเรา / Our team
 - TH: ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ สมาชิกมาจากหลายคณะ เช่น คณะบริหารธุรกิจ และมีอาจารย์ที่ปรึกษาจากคณะวิทยาศาสตร์ กองพัฒนานักศึกษา และคณะสถาปัตยกรรมศาสตร์ [S5]
 - EN: The team is supported by the CMU Student Development Division. Members come from several faculties, including Business Administration, with advisors from the Faculty of Science, the Student Development Division and the Faculty of Architecture. [S5]
 - Founding year: ⚠️ TEAM. Do not show it until it is provided.
 - Team members and advisors list: ⚠️ TEAM. Only show people who agree to be listed (name, faculty and role; photo optional).
 
 **Enactus worldwide** [S1] [S2]
+- Heading TH / EN: Enactus ทั่วโลก / Enactus worldwide
 - TH: ก่อตั้งปี 2518 (ค.ศ. 1975) เป็นองค์กรไม่แสวงหากำไรในสหรัฐอเมริกา ขยายสู่ต่างประเทศในปี 2538 (ค.ศ. 1995) มีสำนักงานประเทศ 33 แห่ง และนักศึกษา Enactus ทั่วโลกสร้างโครงการและธุรกิจมาแล้วกว่า 75,000 โครงการ
 - EN: Founded in 1975 as a US non-profit, Enactus expanded internationally in 1995. It has 33 independent country offices, and Enactus students worldwide have launched more than 75,000 projects and businesses.
 - Values: ความซื่อตรง (Integrity) · ความมุ่งมั่น (Passion) · นวัตกรรม (Innovation) · การร่วมมือ (Collaboration). Render this as a simple list, not an all-caps row.
 
 **Enactus in Thailand** [S3]
+- Heading TH / EN: Enactus ในประเทศไทย / Enactus in Thailand
 - TH: ในประเทศไทย มูลนิธิรากแก้วดำเนินงาน "โครงการรากแก้ว – Enactus" ให้มหาวิทยาลัยทั่วประเทศนำความรู้ของนักศึกษาและอาจารย์ไปพัฒนาชุมชน ทั้งด้านเศรษฐกิจ สังคม และสิ่งแวดล้อม ตามเป้าหมายการพัฒนาที่ยั่งยืน (SDGs) กิจกรรมหลักมี 3 อย่าง คือ เวิร์กช็อปพัฒนาทีม (EmpowerU), การประกวดระดับประเทศ (National Exposition) และการแข่งขันระดับโลก (World Cup)
 - EN: In Thailand, the Rakkaew Foundation runs the "Rakkaew – Enactus" programme, helping universities apply student and faculty knowledge to community development (economic, social and environmental) in line with the SDGs. Its three main activities are team workshops (EmpowerU), the National Exposition and the global World Cup.
 
-**Our journey** (Timeline; same data as the Achievements page). Show 2568 / 2025 events only:
+**Our journey** (Timeline; same data as the Achievements page). Heading TH / EN: เส้นทางของเรา / Our journey. Show 2568 / 2025 events only:
 1. มี.ค. 2568 / Mar 2025: มูลนิธิรากแก้วและ Enactus Global เข้าพบผู้บริหาร มช. เพื่อเตรียมทีมเข้าประกวดระดับประเทศ / Rakkaew Foundation and Enactus Global met CMU leadership to prepare a team for the national competition [S4]
 2. มิ.ย. 2568 / Jun 2025: 3 awards at the National Exposition 2025 (see Achievements) [S5]
 3. ก.ย. 2568 / Sep 2025: represented Thailand at the Enactus World Cup 2025, Bangkok [S7]
@@ -162,11 +169,15 @@ Schema must allow future projects: `title, slug, year, summary, problem, approac
 | lead | รางวัลและเวทีที่ทีมได้รับเลือก ทุกรายการมีลิงก์ข่าวต้นทาง | Awards and stages the team has reached. Each one links to its original source. |
 
 Awards collection entries (`src/content/awards/*.json`):
-| id | date | event TH / EN | place | result TH / EN | grant | sources |
-|---|---|---|---|---|---|---|
-| expo-2025-platinum | 2025-06-07 (event 6–7 Jun) | Enactus Thailand National Exposition 2025 | สามย่านมิตรทาวน์ กรุงเทพฯ / Samyan Mitrtown, Bangkok | รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม / Platinum award, Early Stage League, at an event with 21 participating institutions | ทุน 10,000 บาท / 10,000 THB grant | S5 |
-| expo-2025-north | 2025-06-07 | same as above | same as above | รางวัลโครงการดีเด่น ภาคเหนือ / Outstanding Project, Northern Region | — | S5, S6 |
-| worldcup-2025 | 2025-09-27 (event 26–28 Sep) | Enactus World Cup 2025 | ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ / Queen Sirikit National Convention Center, Bangkok | ตัวแทนประเทศไทย รอบ Early Stage Pitches / Represented Thailand, Early Stage Pitches | — | S7, S6 |
+| id | date | event TH / EN | place | result TH / EN | short label TH / EN | grant | sources |
+|---|---|---|---|---|---|---|---|
+| expo-2025-platinum | 2025-06-07 (event 6–7 Jun) | Enactus Thailand National Exposition 2025 | สามย่านมิตรทาวน์ กรุงเทพฯ / Samyan Mitrtown, Bangkok | รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม / Platinum award, Early Stage League, at an event with 21 participating institutions | Platinum (Early Stage League) / Platinum (Early Stage League) | ทุน 10,000 บาท / 10,000 THB grant | S5 |
+| expo-2025-north | 2025-06-07 | same as above | same as above | รางวัลโครงการดีเด่น ภาคเหนือ / Outstanding Project, Northern Region | โครงการดีเด่น ภาคเหนือ / Outstanding Project, North | — | S5, S6 |
+| worldcup-2025 | 2025-09-27 (event 26–28 Sep) | Enactus World Cup 2025 | ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ / Queen Sirikit National Convention Center, Bangkok | ตัวแทนประเทศไทย รอบ Early Stage Pitches / Represented Thailand, Early Stage Pitches | ตัวแทนไทย Enactus World Cup 2025 / Thailand's team, Enactus World Cup 2025 | — | S7, S6 |
+
+The short label is what a badge shows where there is no room for the whole sentence (the
+featured project on the home page). It is the same claim in fewer words, and it is held to
+the same rule: it may not imply a win unless a published source says so.
 
 Below the list (small text, not an award): "10 ก.ย. 2568 อธิการบดีและผู้บริหาร มช. แสดงความยินดีกับทีม / On 10 Sep 2025, the CMU President and executives congratulated the team" [S6].
 

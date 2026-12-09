@@ -6,10 +6,12 @@ import {
   localiseProject,
   localiseSource,
   localiseTimeline,
+  sourceCitations,
   sourceIndex,
   sourceLabel,
   type Award,
   type AwardEntry,
+  type Citation,
   type Source,
   type SourceEntry,
 } from '../../src/lib/content';
@@ -117,9 +119,33 @@ describe('awards', () => {
     for (const entry of awards) {
       expect(entry.data.verifiedOutcome, entry.id).toBe(false);
       for (const locale of locales) {
-        expect(entry.data.result[locale], `${entry.id} ${locale}`).not.toMatch(
-          /ชนะ|คว้าแชมป์|won|winner|champion/i,
-        );
+        // The short label is the same claim with fewer words, and shortening
+        // is exactly where "represented Thailand" would become "won".
+        for (const field of ['result', 'shortLabel'] as const) {
+          const text = entry.data[field]?.[locale];
+          if (text === undefined) continue;
+          expect(text, `${entry.id} ${field} ${locale}`).not.toMatch(
+            /ชนะ|คว้าแชมป์|won|winner|champion/i,
+          );
+        }
+      }
+    }
+  });
+
+  /**
+   * Every award shown as a badge needs one, or the badge falls back to a
+   * sentence. They are optional in the schema so a new award is not blocked
+   * on writing one, so this is a check on the data rather than on the type.
+   */
+  it('gives every award a short label in both languages', () => {
+    for (const entry of awards) {
+      for (const locale of locales) {
+        const label = entry.data.shortLabel?.[locale];
+        expect(label, `${entry.id} ${locale}`).toBeTruthy();
+        expect(
+          (label ?? '').length,
+          `${entry.id} ${locale} is as long as the full result`,
+        ).toBeLessThan(entry.data.result[locale].length + 1);
       }
     }
   });
@@ -371,6 +397,61 @@ describe('a source label', () => {
     expect(sourceLabel(source)).toBe(source.publisher);
     // No trailing space, and nothing standing in for the missing date.
     expect(sourceLabel(source)).toBe(sourceLabel(source).trim());
+  });
+});
+
+describe('the citations for one claim', () => {
+  const cite = (ids: string[], locale: Locale = 'th'): Citation[] =>
+    sourceCitations(ids.map((id) => localiseSource(sourceById(id), locale)));
+
+  it('links each source, in the order given', () => {
+    const citations = cite(['S5', 'S7']);
+
+    expect(citations.map((citation) => citation.href)).toEqual([
+      sourceById('S5').data.url,
+      sourceById('S7').data.url,
+    ]);
+  });
+
+  it('says the publisher when that is enough to tell them apart', () => {
+    const [first, second] = cite(['S5', 'S7']);
+
+    expect(first.label).toBe(sourceLabel(localiseSource(sourceById('S5'), 'th')));
+    expect(second.label).toBe(sourceLabel(localiseSource(sourceById('S7'), 'th')));
+  });
+
+  /**
+   * S1 and S2 are both published by Enactus, so the publisher alone would be
+   * the same word twice over, each going somewhere else.
+   */
+  it('falls back to the title when one publisher is cited twice', () => {
+    const citations = cite(['S1', 'S2']);
+    const labels = citations.map((citation) => citation.label);
+
+    expect(new Set(labels).size).toBe(2);
+    expect(labels).toEqual([
+      localiseSource(sourceById('S1'), 'th').title,
+      localiseSource(sourceById('S2'), 'th').title,
+    ]);
+  });
+
+  it('keeps the publisher for the sources that are already unique', () => {
+    const labels = cite(['S1', 'S2', 'S5']).map((citation) => citation.label);
+
+    expect(labels[2]).toBe(sourceLabel(localiseSource(sourceById('S5'), 'th')));
+  });
+
+  it('disambiguates in whichever language the page is in', () => {
+    const labels = cite(['S1', 'S2'], 'en').map((citation) => citation.label);
+
+    expect(labels).toEqual([
+      localiseSource(sourceById('S1'), 'en').title,
+      localiseSource(sourceById('S2'), 'en').title,
+    ]);
+  });
+
+  it('has nothing to show for no sources', () => {
+    expect(sourceCitations([])).toEqual([]);
   });
 });
 

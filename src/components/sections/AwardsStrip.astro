@@ -19,7 +19,7 @@
  * an award cited by two news pages is still one award.
  */
 import { getLocale, useT } from '../../i18n/utils';
-import { sourceLabel, type Award } from '../../lib/content';
+import { sourceCitations, type Award } from '../../lib/content';
 import Badge from '../ui/Badge.astro';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
@@ -59,12 +59,7 @@ const last = awards.length - 1;
             <Badge tone="neutral">{award.year}</Badge>
             <p class="font-heading font-semibold">{award.result}</p>
             <p class="text-small text-quiet">{award.event}</p>
-            <SourceList
-              sources={award.sources.map((source) => ({
-                href: source.url,
-                label: sourceLabel(source),
-              }))}
-            />
+            <SourceList sources={sourceCitations(award.sources)} />
           </li>
         ))}
       </ul>

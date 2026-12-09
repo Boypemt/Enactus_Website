@@ -104,7 +104,15 @@ const SUB_HEADING = 'font-heading text-body font-semibold';
 
     <Container class="mt-10">
       <div class="flex flex-col gap-2 border-t border-line/30 pt-6 text-small">
-        <p class="max-w-prose">{t('footer.support')}</p>
+        {/* Chromium's Thai dictionary will break รากแก้ว after ราก, because both
+            halves are words, and from 640px up that is where the line ended.
+            Balancing the lines moves the break to a word boundary.
+
+            Only from 640px up: on a narrow phone this line is four tight
+            lines, and balancing *those* puts the same break back. Measured at
+            320–1440 with site-check; the two modes are each clean on their
+            own side of 640. */}
+        <p class="max-w-prose sm:text-balance">{t('footer.support')}</p>
         <p class="max-w-prose">{t('footer.disclaimer')}</p>
         <p>
           © {year} <span lang="en">{t('site.name')}</span>

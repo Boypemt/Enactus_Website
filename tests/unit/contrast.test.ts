@@ -115,6 +115,21 @@ describe('the pairs the design system relies on', () => {
     expect(contrastRatio(yellowSoft, forest)).toBeCloseTo(11.13, 2);
   });
 
+  /**
+   * The dots a reader's eye follows down a timeline. They carry meaning, so
+   * they are held to the 3:1 of a non-text indicator, not to a text ratio.
+   */
+  it('passes the timeline marker on every band it can sit on', () => {
+    for (const band of [paper, mist, yellowSoft, yellow]) {
+      expect(contrastRatio(leaf, band)).toBeGreaterThan(AA_NON_TEXT);
+    }
+
+    // Which is why it is not leaf on forest: that is the one band where the
+    // marker turns yellow.
+    expect(contrastRatio(leaf, forest)).toBeLessThan(AA_NON_TEXT);
+    expect(contrastRatio(yellow, forest)).toBeGreaterThan(AA_NON_TEXT);
+  });
+
   it('warns that --color-line is decorative only', () => {
     // 1.34:1. Fine for a plain divider, but it must never be the only thing
     // carrying meaning, and it is not usable as a control border.
