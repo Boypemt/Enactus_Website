@@ -51,6 +51,19 @@ export interface Partner {
   phone: string;
 }
 
+/**
+ * What the team is, as opposed to how to reach it.
+ *
+ * `foundedYear` is null, and that is the whole point: docs/CONTENT.md says
+ * plainly "Founding year: ⚠️ TEAM. Do not show it until it is provided."
+ * The about page renders the line only when this has a value, so there is
+ * nowhere for a guessed year to appear (docs/CONTENT_GAPS.md item 6).
+ */
+export interface About {
+  /** The Common Era year the team started, e.g. '2019'. Shown as 2562 in Thai. */
+  foundedYear: string | null;
+}
+
 /** Blocks that stay hidden until the team confirms the content behind them. */
 export interface Flags {
   /** The four-step "how we work with communities" (CONTENT_GAPS.md item 11). */
@@ -60,6 +73,7 @@ export interface Flags {
 export interface Site {
   social: SocialLinks;
   recruitment: Recruitment;
+  about: About;
   flags: Flags;
   partners: Partner[];
 }
@@ -75,6 +89,10 @@ export const site: Site = {
   recruitment: {
     formUrl: '',
     note: null,
+  },
+
+  about: {
+    foundedYear: null,
   },
 
   flags: {

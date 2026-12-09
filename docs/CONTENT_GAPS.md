@@ -19,3 +19,4 @@ The site works without these items. When one arrives, add it as data (see `docs/
 | 13 | Domain name (e.g. enactuscmu.com or a cmu.ac.th subdomain) | Vercel + `site` in `astro.config` | No (the vercel.app domain works) |
 | 14 | Approval from team lead / advisor to publish the site publicly | — | **Yes** |
 | 15 | Is CMU WhyWaste still running? The `status` of the project is set to `active` because the team competed with it in Sep 2025; CONTENT.md does not say. | `src/content/projects/whywaste.{th,en}.md` → `status` | No |
+| 16 | Confirm the four Thai headings on the About page. CONTENT.md names the blocks in English only ("Our team", "Enactus worldwide", "Enactus in Thailand", "Our journey"), so `src/data/about.ts` renders them as ทีมของเรา, Enactus ทั่วโลก, Enactus ในประเทศไทย and เส้นทางของเรา | `src/data/about.ts` | No (they name a block and make no claim) |

@@ -1,0 +1,62 @@
+---
+/**
+ * Who the team is and who stands behind it.
+ *
+ * Two things are deliberately absent.
+ *
+ * **The founding year** is a line only when `site.about.foundedYear` has a
+ * value, and it has none. docs/CONTENT.md says plainly not to show it until
+ * the team provides it, so there is no "founded in —" and no placeholder:
+ * the paragraph simply is not there (docs/CONTENT_GAPS.md item 6).
+ *
+ * **The member and advisor list** arrives with the team content collection in
+ * phase 2, and only for people who agree to be listed. There is no collection
+ * and no schema for it yet, so this block renders nothing for it rather than
+ * carrying speculative markup (docs/CONTENT_GAPS.md item 10).
+ */
+import { about } from '../../data/about';
+import { site } from '../../data/site';
+import { formatYear, getLocale, useT } from '../../i18n/utils';
+import { sourceLabel, type Source } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SourceList from '../ui/SourceList.astro';
+
+interface Props {
+  /** The sources named in `about.ourTeam.sourceIds`, already localised. */
+  sources: Source[];
+  /** Defaults to the site data, so the page does not have to know about it. */
+  foundedYear?: string | null;
+}
+
+const { sources, foundedYear = site.about.foundedYear } = Astro.props;
+
+const HEADING_ID = 'our-team-title';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+const { title, body } = about.ourTeam;
+---
+
+<Section tone="paper" spacing="lg" labelledBy={HEADING_ID}>
+  <Container>
+    <SectionHeader id={HEADING_ID} title={title[locale]} />
+
+    <p class="mt-5 max-w-prose">{body[locale]}</p>
+
+    {foundedYear && (
+      <p class="mt-3">
+        {t('about.founded')} {formatYear(foundedYear, locale)}
+      </p>
+    )}
+
+    <SourceList
+      class="mt-5"
+      sources={sources.map((source) => ({
+        href: source.url,
+        label: sourceLabel(source),
+      }))}
+    />
+  </Container>
+</Section>
