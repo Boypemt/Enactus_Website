@@ -1,0 +1,32 @@
+---
+/**
+ * One headed block on a project page: the heading in a column of its own from
+ * `lg` up, the content beside it.
+ *
+ * Every text block on the page is this shape — problem, approach, community,
+ * results, recognition, photos — so it is written once here rather than six
+ * times with the same four lines (CLAUDE.md golden rule 3). It adds nothing
+ * to `Section`'s side-heading layout except the heading and the id that names
+ * the band as a landmark.
+ *
+ * The tone comes from the page: which blocks render depends on the project,
+ * so only the page can keep the bands alternating.
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Section from '../ui/Section.astro';
+import type { SectionTone } from '../ui/Section.variants';
+
+interface Props {
+  title: string;
+  /** Names the band for a screen reader, so it is a region with a name. */
+  id: string;
+  tone?: SectionTone;
+}
+
+const { title, id, tone = 'paper' } = Astro.props;
+---
+
+<Section tone={tone} spacing="lg" layout="side-heading" labelledBy={id}>
+  <SectionHeader slot="heading" id={id} title={title} />
+  <slot />
+</Section>

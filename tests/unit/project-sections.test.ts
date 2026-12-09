@@ -6,14 +6,18 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
 import ProjectCard from '../../src/components/sections/ProjectCard.astro';
+import ProjectCommunity from '../../src/components/sections/ProjectCommunity.astro';
 import ProjectFacts from '../../src/components/sections/ProjectFacts.astro';
+import ProjectStory from '../../src/components/sections/ProjectStory.astro';
 import ProjectList from '../../src/components/sections/ProjectList.astro';
 import MediaBox from '../../src/components/ui/MediaBox.astro';
 import type { Locale } from '../../src/i18n/utils';
 import en from '../../src/i18n/en.json';
 import th from '../../src/i18n/th.json';
+import { projectBlocks } from '../../src/data/projects';
 import type { Project } from '../../src/lib/content';
 import { projectFor } from './content-fixtures';
+import ProjectBody from './fixtures/ProjectBody.astro';
 import leaf from './fixtures/leaf.png';
 
 const container = await AstroContainer.create();
@@ -256,5 +260,88 @@ describe('ProjectFacts', () => {
     expect(await render(ProjectFacts, 'th', { project, tone: 'mist' })).toContain(
       'bg-mist',
     );
+  });
+});
+
+describe('the story blocks', () => {
+  it('heads the two blocks and shows the frontmatter text', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectStory, 'th', { project });
+
+    expect(html).toContain(projectBlocks.problem.th);
+    expect(html).toContain(projectBlocks.approach.th);
+    expect(html).toContain(project.problem);
+    expect(html).toContain(project.approach);
+  });
+
+  it('heads them in English under /en/', async () => {
+    const html = await render(ProjectStory, 'en', { project: whywaste('en') });
+
+    expect(html).toContain(projectBlocks.problem.en);
+    expect(html).not.toContain(projectBlocks.problem.th);
+  });
+
+  /**
+   * The body is the long version of the same thing, so the page shows one or
+   * the other and never both.
+   */
+  it('shows the markdown body instead of the approach sentence', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectStory, 'th', { project, Body: ProjectBody });
+
+    expect(html).toContain('เรื่องยาวของโครงการ');
+    expect(html).not.toContain(project.approach);
+    // The problem block is untouched: a body replaces the approach text only.
+    expect(html).toContain(project.problem);
+  });
+
+  it('puts the heading beside the text from lg up', async () => {
+    const html = await render(ProjectStory, 'th', { project: whywaste('th') });
+
+    expect(html).toContain('lg:grid-cols-3');
+  });
+
+  it('takes a tone for each of its two bands', async () => {
+    const html = await render(ProjectStory, 'th', {
+      project: whywaste('th'),
+      problemTone: 'paper',
+      approachTone: 'mist',
+    });
+
+    expect(html).toContain('bg-paper');
+    expect(html).toContain('bg-mist');
+  });
+});
+
+describe('the community block', () => {
+  it('names the community and reads its place smallest part first', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectCommunity, 'th', { project });
+
+    expect(html).toContain(projectBlocks.community.th);
+    expect(html).toContain(project.community.name);
+    expect(html).toContain(`${project.community.district} ${project.community.province}`);
+  });
+
+  /** CONTENT_GAPS item 8: the sub-district is not confirmed, so it is absent. */
+  it('leaves out a part the file does not have, with no stray separator', async () => {
+    const project = whywaste('th');
+    expect(project.community.subDistrict).toBeUndefined();
+
+    const html = await render(ProjectCommunity, 'th', { project });
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('  ');
+  });
+
+  it('shows a sub-district once the team confirms one', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectCommunity, 'th', {
+      project: {
+        ...project,
+        community: { ...project.community, subDistrict: 'ต.บ้านซาง' },
+      },
+    });
+
+    expect(html).toContain('ต.บ้านซาง');
   });
 });

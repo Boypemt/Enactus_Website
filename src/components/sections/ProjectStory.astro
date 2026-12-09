@@ -1,0 +1,82 @@
+---
+/**
+ * The story in two blocks: the problem the community has, and what the team
+ * does about it.
+ *
+ * The approach block shows the project file's markdown body when it has one,
+ * and the `approach` sentence from the frontmatter when it does not — the
+ * body is the long version of the same thing, so showing both would say it
+ * twice. The frontmatter sentence is never optional: the cards, the list and
+ * the home page all show it, and it is what a reader sees before they open
+ * the page.
+ *
+ * Jargon is explained where it appears, in the copy itself: "เศรษฐกิจ
+ * หมุนเวียน (Circular Economy) คือการนำของที่เหลือทิ้งกลับมาใช้ให้เกิดมูลค่า"
+ * is written that way in docs/CONTENT.md, and that is the right place for it
+ * — a component cannot explain a word it is not allowed to know.
+ */
+import type { MarkdownInstance } from 'astro';
+
+import { projectBlocks } from '../../data/projects';
+import { getLocale } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import type { SectionTone } from '../ui/Section.variants';
+import ProjectBlock from './ProjectBlock.astro';
+
+interface Props {
+  project: Project;
+  /**
+   * The `Content` component `render(entry)` gives back, when the project
+   * file has a body to render. The type is Astro's own, so it stays right if
+   * the shape of a rendered entry ever changes.
+   */
+  Body?: MarkdownInstance<never>['Content'] | undefined;
+  /** One per band; the page keeps the page's bands alternating. */
+  problemTone?: SectionTone;
+  approachTone?: SectionTone;
+}
+
+const { project, Body, problemTone = 'paper', approachTone = 'mist' } = Astro.props;
+
+const locale = getLocale(Astro.url);
+---
+
+<ProjectBlock
+  id="project-problem"
+  title={projectBlocks.problem[locale]}
+  tone={problemTone}
+>
+  <p class="max-w-prose">{project.problem}</p>
+</ProjectBlock>
+
+<ProjectBlock
+  id="project-approach"
+  title={projectBlocks.approach[locale]}
+  tone={approachTone}
+>
+  {Body ? (
+    <div class="prose-body max-w-prose">
+      <Body />
+    </div>
+  ) : (
+    <p class="max-w-prose">{project.approach}</p>
+  )}
+</ProjectBlock>
+
+<style>
+  /* A markdown body writes plain elements, and the base layer resets list
+     markers away. These are the few rules such a body needs to read as
+     prose: a gap between blocks, and the markers back. The lengths are
+     Tailwind's own `--spacing` step (4 and 6 of it), not hand-picked
+     numbers, so they sit on the same rhythm as every utility on the page.
+     Scoped, so nothing else can pick them up by accident. */
+  .prose-body :global(* + *) {
+    margin-top: calc(var(--spacing) * 4);
+  }
+
+  .prose-body :global(ul),
+  .prose-body :global(ol) {
+    margin-left: calc(var(--spacing) * 6);
+    list-style: revert;
+  }
+</style>

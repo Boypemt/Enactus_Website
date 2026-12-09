@@ -1,0 +1,44 @@
+---
+/**
+ * Who the project is with, and where.
+ *
+ * The place is built from the parts the file actually has. A district or a
+ * sub-district that nobody has confirmed is absent from the data rather than
+ * empty, and an absent part simply does not appear — no stray comma, no
+ * blank line (CLAUDE.md golden rule 1). For CMU WhyWaste the sub-district is
+ * the open question: sources disagree between ต.บ้านซาง and ต.ขี้เหล็ก
+ * (docs/CONTENT_GAPS.md item 8).
+ *
+ * The parts are listed from the smallest to the largest, which is the order
+ * a Thai address is written in.
+ */
+import { projectBlocks } from '../../data/projects';
+import { getLocale } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import Icon from '../ui/Icon.astro';
+import type { SectionTone } from '../ui/Section.variants';
+import ProjectBlock from './ProjectBlock.astro';
+
+interface Props {
+  project: Project;
+  tone?: SectionTone;
+}
+
+const { project, tone = 'paper' } = Astro.props;
+
+const locale = getLocale(Astro.url);
+const { community } = project;
+
+const place = [community.subDistrict, community.district, community.province].filter(
+  (part): part is string => part !== undefined,
+);
+---
+
+<ProjectBlock id="project-community" title={projectBlocks.community[locale]} tone={tone}>
+  <p class="font-heading text-h3 font-semibold">{community.name}</p>
+
+  <p class="mt-3 flex items-center gap-2">
+    <Icon name="map-pin" class="text-leaf" />
+    {place.join(' ')}
+  </p>
+</ProjectBlock>
