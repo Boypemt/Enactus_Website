@@ -1,0 +1,49 @@
+---
+/**
+ * The awards and the stages this project reached, as rows.
+ *
+ * Rows rather than cards, and the same `AwardRow` the home page's strip uses,
+ * so an award is stated the same way wherever a reader meets it. Each one
+ * carries its own sources: golden rule 8 asks that a claim be checkable on
+ * the page it is made on.
+ *
+ * Renders nothing when the project has no awards — most will not.
+ */
+import { projectBlocks } from '../../data/projects';
+import { getLocale } from '../../i18n/utils';
+import type { Award } from '../../lib/content';
+import type { SectionTone } from '../ui/Section.variants';
+import AwardRow from './AwardRow.astro';
+import ProjectBlock from './ProjectBlock.astro';
+
+interface Props {
+  /** The project's awards, already localised. Empty renders nothing. */
+  awards: Award[];
+  tone?: SectionTone;
+}
+
+const { awards, tone = 'paper' } = Astro.props;
+
+const locale = getLocale(Astro.url);
+---
+
+{awards.length > 0 && (
+  <ProjectBlock
+    id="project-recognition"
+    title={projectBlocks.recognition[locale]}
+    tone={tone}
+  >
+    <ul class="m-0 flex list-none flex-col gap-0 p-0">
+      {awards.map((award, index) => (
+        <li
+          class:list={[
+            'flex flex-col items-start gap-2 py-6 first:pt-0 last:pb-0',
+            index > 0 && 'border-t border-line',
+          ]}
+        >
+          <AwardRow award={award} showPlace />
+        </li>
+      ))}
+    </ul>
+  </ProjectBlock>
+)}

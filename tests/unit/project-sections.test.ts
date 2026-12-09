@@ -9,6 +9,7 @@ import ProjectCard from '../../src/components/sections/ProjectCard.astro';
 import ProjectCommunity from '../../src/components/sections/ProjectCommunity.astro';
 import ProjectFacts from '../../src/components/sections/ProjectFacts.astro';
 import ProjectGallery from '../../src/components/sections/ProjectGallery.astro';
+import ProjectRecognition from '../../src/components/sections/ProjectRecognition.astro';
 import ProjectResults from '../../src/components/sections/ProjectResults.astro';
 import ProjectStory from '../../src/components/sections/ProjectStory.astro';
 import ProjectList from '../../src/components/sections/ProjectList.astro';
@@ -412,5 +413,49 @@ describe('the optional blocks', () => {
     const gallery = await render(ProjectGallery, 'th', { images: project.images });
 
     expect(`${results}${gallery}`.trim()).toBe('');
+  });
+});
+
+describe('the recognition block', () => {
+  it('shows every award the project links to, with its sources', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectRecognition, 'th', { awards: project.awards });
+
+    expect(project.awards).toHaveLength(3);
+    for (const award of project.awards) {
+      expect(html).toContain(award.result);
+      expect(html).toContain(award.event);
+      expect(html).toContain(award.year);
+      for (const award_source of award.sources) {
+        expect(html).toContain(`href="${award_source.url}"`);
+      }
+    }
+  });
+
+  /**
+   * The full result, not the badge's short label: this is the page where the
+   * whole claim belongs, and one of the three is a stage reached rather than
+   * a prize won.
+   */
+  it('states each award in full, not as a badge label', async () => {
+    const [first] = whywaste('th').awards;
+    const html = await render(ProjectRecognition, 'th', {
+      awards: [first],
+    });
+
+    expect(html).toContain(first.result);
+  });
+
+  it('renders nothing when the project has no awards', async () => {
+    expect((await render(ProjectRecognition, 'th', { awards: [] })).trim()).toBe('');
+  });
+
+  it('is in the language of the path', async () => {
+    const html = await render(ProjectRecognition, 'en', {
+      awards: whywaste('en').awards,
+    });
+
+    expect(html).toContain(projectBlocks.recognition.en);
+    expect(html).not.toContain(projectBlocks.recognition.th);
   });
 });
