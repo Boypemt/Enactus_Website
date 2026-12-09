@@ -1,0 +1,99 @@
+---
+/**
+ * One project, told in four lines: what it is called, what it does, which
+ * community it is with, and what it has won. Photo first, because a photo of
+ * leaf plates says more than any sentence here.
+ *
+ * **Without a photo** — which is where the site is today (docs/CONTENT_GAPS.md
+ * item 3) — the media box is a forest panel with the empty leaf centred in it.
+ *
+ * It used to draw the midrib curve on its own, on the reasoning that the leaf
+ * is the hero's signature and belongs to one band per page. On review that
+ * read as a broken image: a single yellow line across a dark rectangle says
+ * "this failed to load", not "this is a placeholder". A whole leaf, stem and
+ * all, is legibly deliberate, which is what the panel is for. It is the same
+ * LeafFrame, on `surface="dark"` so the blade does not vanish into the
+ * forest panel behind it.
+ *
+ * The awards are badges and nothing more. They were followed by the news
+ * pages behind them, which put the same three citations on the home page
+ * twice: the awards strip, a few hundred pixels up the same page, already
+ * carries them. Golden rule 8 asks that a claim be checkable on the page, and
+ * it is — once.
+ *
+ * Renders nothing at all when the project is missing from this language.
+ */
+import { home } from '../../data/home';
+import { getLocale, localizePath } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import Heading from '../ui/Heading.astro';
+import Icon from '../ui/Icon.astro';
+import LeafFrame from '../ui/LeafFrame.astro';
+import Section from '../ui/Section.astro';
+import SmartImage from '../ui/SmartImage.astro';
+
+interface Props {
+  /** The featured project in this language, or undefined when there is none. */
+  project?: Project | undefined;
+}
+
+const { project } = Astro.props;
+
+const HEADING_ID = 'featured-project-title';
+
+const locale = getLocale(Astro.url);
+const { action } = home.featuredProject;
+
+const photo = project?.images?.[0];
+---
+
+{project && (
+  <Section tone="mist" spacing="lg" labelledBy={HEADING_ID}>
+    <Container>
+      <div class="flex flex-col gap-8 md:flex-row md:items-center md:gap-12">
+        <div class="aspect-video w-full overflow-hidden rounded-media md:w-1/2">
+          {photo ? (
+            <SmartImage src={photo.src} alt={photo.alt} ratio="fill" />
+          ) : (
+            <div class="h-full w-full bg-forest p-6">
+              <LeafFrame size="fit" surface="dark" />
+            </div>
+          )}
+        </div>
+
+        <div class="min-w-0 md:flex-1">
+          <Heading level={2} id={HEADING_ID}>
+            {project.title}
+          </Heading>
+          <p class="mt-3 max-w-prose text-lead">{project.summary}</p>
+
+          <p class="mt-4 flex items-center gap-2">
+            <Icon name="map-pin" class="text-leaf" />
+            {project.community.name}
+          </p>
+
+          {project.awards.length > 0 && (
+            <ul class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
+              {project.awards.map((award) => (
+                <li>
+                  <Badge tone="neutral">{award.result}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <Button
+            href={localizePath(action.path, locale)}
+            variant="secondary"
+            class="mt-7"
+          >
+            {action.label[locale]}
+          </Button>
+        </div>
+      </div>
+    </Container>
+  </Section>
+)}

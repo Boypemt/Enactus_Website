@@ -1,0 +1,50 @@
+---
+/**
+ * The four steps of working with a community, as a real sequence: listen,
+ * design together, test with real buyers, hand over.
+ *
+ * **It is off.** docs/CONTENT.md marks this block ⚠️ TEAM — the steps are the
+ * general Enactus approach, and nobody has confirmed that they describe what
+ * this team does — so `site.flags.showHowWeWork` is false and the band
+ * renders nothing at all. That is golden rule 1: an unconfirmed block is
+ * absent, not greyed out and not labelled "coming soon". Flip the flag in
+ * src/data/site.ts once the team has said yes.
+ *
+ * The numbers belong to the content, not to the decoration: this is the one
+ * place on the home page where a numbered list is honest, which is why `Steps`
+ * exists and why nothing else uses it.
+ */
+import { home } from '../../data/home';
+import { site } from '../../data/site';
+import { getLocale } from '../../i18n/utils';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Steps from '../ui/Steps.astro';
+
+interface Props {
+  /** Defaults to the flag, so the page does not have to know about it. */
+  show?: boolean;
+}
+
+const { show = site.flags.showHowWeWork } = Astro.props;
+
+const HEADING_ID = 'how-we-work-title';
+
+const locale = getLocale(Astro.url);
+const { title, steps } = home.howWeWork;
+
+const items = steps.map((step) => ({
+  title: step.title[locale],
+  body: step.body[locale],
+}));
+---
+
+{show && (
+  <Section tone="paper" spacing="lg" labelledBy={HEADING_ID}>
+    <Container>
+      <SectionHeader id={HEADING_ID} title={title[locale]} />
+      <Steps items={items} class="mt-10" />
+    </Container>
+  </Section>
+)}

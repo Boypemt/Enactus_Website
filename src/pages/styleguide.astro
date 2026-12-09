@@ -42,7 +42,14 @@ import Steps from '../components/ui/Steps.astro';
 import TextLink from '../components/ui/TextLink.astro';
 import Timeline from '../components/ui/Timeline.astro';
 import TimelineItem from '../components/ui/TimelineItem.astro';
-import { parseTokens, tokensInGroup, typeScale } from '../lib/tokens';
+import { home } from '../data/home';
+import {
+  parseRule,
+  parseTokens,
+  tokensInGroup,
+  typeScale,
+  type TypeToken,
+} from '../lib/tokens';
 
 const css = fs.readFileSync(path.join(process.cwd(), 'src/styles/global.css'), 'utf8');
 const tokens = parseTokens(css);
@@ -52,6 +59,25 @@ const radii = tokensInGroup(tokens, 'radius');
 const shadows = tokensInGroup(tokens, 'shadow');
 const scale = typeScale(tokens);
 
+/**
+ * What `:lang(en)` changes, read from the stylesheet rather than restated. The
+ * scale above is the Thai one; English is tighter, because it has no tone
+ * marks stacked above the line to clip.
+ */
+const english = new Map(
+  parseRule(css, ':lang(en)').map((token) => [token.name, token.value]),
+);
+
+/** The English overrides for one step, as short notes, or none. */
+const englishNotes = (step: TypeToken): string[] => {
+  const size = english.get(step.name);
+  const lineHeight = english.get(`${step.name}--line-height`);
+  return [
+    ...(size === undefined ? [] : [size]),
+    ...(lineHeight === undefined ? [] : [`line-height ${lineHeight}`]),
+  ];
+};
+
 const valueOf = (shortName: string): string =>
   colours.find((token) => token.shortName === shortName)?.value ?? '';
 
@@ -60,6 +86,13 @@ const paper = valueOf('paper');
 
 /** Thai sample with tone marks above and below the line, and a long vowel. */
 const SAMPLE = 'ใช้ธุรกิจสร้างรายได้ให้ชุมชน ป่าไม้ ผู้ใหญ่บ้าน';
+
+/**
+ * The English sample, so every step of the scale can be seen in both
+ * languages: the per-language overrides mean they are no longer the same type.
+ * It is the hero kicker from docs/CONTENT.md, not a sentence written here.
+ */
+const SAMPLE_EN = home.hero.kicker.en;
 
 /** The pairs the design system actually uses, measured rather than quoted. */
 const PAIRS: { text: string; background: string; note?: string }[] = [
@@ -272,6 +305,13 @@ const DEMO_TIMELINE = [
           ข้อความตัวอย่างมีวรรณยุกต์และสระบนล่าง ดูว่าถูกตัดหรือไม่ โดยเฉพาะที่ <code>text-h1</code>{' '}
           บนจอกว้าง <span lang="en">360px</span>
         </p>
+        <p class="mt-2 max-w-prose text-ink-muted">
+          ค่าที่แสดงคือค่าภาษาไทย ภาษาอังกฤษใช้ระยะบรรทัดที่แคบกว่า เพราะไม่มีวรรณยุกต์และสระซ้อนบนล่าง{' '}
+          <span lang="en">
+            (<code>:lang(en)</code> in <code>global.css</code>)
+          </span>{' '}
+          ตัวอย่างด้านล่างแสดงทั้งสองภาษาในทุกขั้นของสเกล
+        </p>
 
         <dl class="mt-6">
           {scale.map((step) => (
@@ -279,18 +319,32 @@ const DEMO_TIMELINE = [
               <dt class="text-small text-ink-muted" lang="en">
                 <code>{step.name}</code> · {step.value} · line-height{' '}
                 {step.lineHeight ?? '—'}
+                {englishNotes(step).length > 0 && (
+                  <>
+                    {' · '}
+                    <code>:lang(en)</code> {englishNotes(step).join(' · ')}
+                  </>
+                )}
               </dt>
-              <dd
-                class:list={[
-                  'mt-2 ml-0',
-                  HEADING_SIZES.has(step.name)
-                    ? 'font-heading font-bold'
-                    : 'max-w-prose font-body font-normal',
-                ]}
-                style={`font-size: var(${step.name}); line-height: var(${step.name}--line-height)`}
-              >
-                {SAMPLE}
-              </dd>
+              {(
+                [
+                  ['th', SAMPLE],
+                  ['en', SAMPLE_EN],
+                ] as const
+              ).map(([lang, sample]) => (
+                <dd
+                  lang={lang}
+                  class:list={[
+                    'mt-2 ml-0',
+                    HEADING_SIZES.has(step.name)
+                      ? 'font-heading font-bold'
+                      : 'max-w-prose font-body font-normal',
+                  ]}
+                  style={`font-size: var(${step.name}); line-height: var(${step.name}--line-height)`}
+                >
+                  {sample}
+                </dd>
+              ))}
             </div>
           ))}
           <div class="border-t border-line py-6">
@@ -763,20 +817,26 @@ const DEMO_TIMELINE = [
           <code lang="en">CtaBand</code>
         </h3>
         <p class="mt-2 max-w-prose text-ink-muted">
-          แถบปิดท้ายหน้า ใช้หน้าละหนึ่งครั้ง อยู่บนพื้น <code lang="en">forest</code> เสมอ
+          แถบปิดท้ายหน้า ใช้หน้าละหนึ่งครั้ง มีสองโทน โทนที่เลือกเป็นตัวกำหนดชนิดของปุ่มเอง
+          เพื่อไม่ให้เกิดคู่สีที่อ่านไม่ออก ใช้ <code lang="en">yellow-soft</code>{' '}
+          เมื่อแถบอยู่ติดกับส่วนท้ายเว็บ เพราะส่วนท้ายเป็นพื้น <code lang="en">forest</code> เหมือนกัน
+          แล้วจะกลืนเป็นก้อนเดียวกัน
         </p>
       </section>
 
-      <CtaBand
-        class="mt-4"
-        id="styleguide-cta"
-        title="อยากทำงานกับเรา?"
-        body="ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้โดยตรง"
-        actions={[
-          { label: 'ติดต่อเรา', href: DEMO_HREF },
-          { label: 'ร่วมทีม', href: DEMO_HREF },
-        ]}
-      />
+      {(['forest', 'yellow-soft'] as const).map((tone) => (
+        <CtaBand
+          class="mt-4"
+          id={`styleguide-cta-${tone}`}
+          tone={tone}
+          title="อยากทำงานกับเรา?"
+          body="ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้โดยตรง"
+          actions={[
+            { label: 'ติดต่อเรา', href: DEMO_HREF },
+            { label: 'ร่วมทีม', href: DEMO_HREF },
+          ]}
+        />
+      ))}
     </main>
   </body>
 </html>

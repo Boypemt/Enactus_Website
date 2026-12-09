@@ -1,19 +1,13 @@
 ---
 /**
- * "ที่มา: <link>". Every award and every factual claim on the site carries one
- * (CLAUDE.md golden rule 8), so this is the component that makes a claim
- * checkable rather than something a visitor has to take on trust.
+ * "ที่มา: <link>" for a claim that rests on exactly one page.
  *
- * A source is always somewhere else, so the link is always external.
- *
- * The label comes from the string table, not from here, and the colour comes
- * from .text-quiet, which knows what each Section tone can take.
+ * It is `SourceList` with a single source, so the two cannot drift apart:
+ * the label, the colour and the external link live there, once.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-import { getLocale, t } from '../../i18n/utils';
-import { cx } from '../../lib/cx';
-import TextLink from './TextLink.astro';
+import SourceList from './SourceList.astro';
 
 interface Props extends HTMLAttributes<'p'> {
   href: string;
@@ -23,13 +17,6 @@ interface Props extends HTMLAttributes<'p'> {
 }
 
 const { href, label, class: className, ...rest } = Astro.props;
-
-const locale = getLocale(Astro.url);
 ---
 
-<p class={cx('text-small text-quiet', className)} {...rest}>
-  {t(locale, 'source.label')}{' '}
-  <TextLink href={href} external>
-    {label}
-  </TextLink>
-</p>
+<SourceList sources={[{ href, label }]} class={className} {...rest} />

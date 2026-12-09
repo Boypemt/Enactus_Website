@@ -3,6 +3,7 @@ import type { ComponentProps } from 'astro/types';
 import { describe, expect, it } from 'vitest';
 
 import SourceLink from '../../src/components/ui/SourceLink.astro';
+import SourceList from '../../src/components/ui/SourceList.astro';
 import Stat from '../../src/components/ui/Stat.astro';
 
 const container = await AstroContainer.create();
@@ -37,6 +38,48 @@ describe('SourceLink', () => {
 
     expect(html).toContain('text-quiet');
     expect(html).not.toContain('text-ink-muted');
+  });
+});
+
+/**
+ * One claim with three sources is one citation line, not three. Stacking a
+ * labelled line per source repeated "ที่มา:" down the block and read as three
+ * separate claims.
+ */
+describe('SourceList', () => {
+  const CMU_SEP = 'https://www.cmu.ac.th/th/article/sep';
+  const two = [
+    { href: CMU_NEWS, label: 'ข่าว มช. 26 ก.ย. 2568' },
+    { href: CMU_SEP, label: 'ข่าว มช. 10 ก.ย. 2568' },
+  ];
+
+  it('says "ที่มา:" once, however many sources there are', async () => {
+    const html = await container.renderToString(SourceList, { props: { sources: two } });
+
+    expect(html.match(/ที่มา:/g)).toHaveLength(1);
+    for (const source of two) {
+      expect(html).toContain(`href="${source.href}"`);
+      expect(html).toContain(source.label);
+    }
+  });
+
+  it('puts them on one line, separated by a comma', async () => {
+    const html = await container.renderToString(SourceList, { props: { sources: two } });
+
+    expect(html.match(/<p[\s>]/g)).toHaveLength(1);
+    expect(html).toContain(', ');
+  });
+
+  it('renders nothing at all when there are no sources', async () => {
+    const html = await container.renderToString(SourceList, { props: { sources: [] } });
+
+    expect(html.trim()).toBe('');
+  });
+
+  it('opens every source in a new tab', async () => {
+    const html = await container.renderToString(SourceList, { props: { sources: two } });
+
+    expect(html.match(/target="_blank"/g)).toHaveLength(2);
   });
 });
 

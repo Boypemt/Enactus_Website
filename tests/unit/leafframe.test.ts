@@ -272,6 +272,35 @@ describe('LeafFrame', () => {
     expect(await render()).toContain('aria-hidden="true"');
   });
 
+  /**
+   * On a dark band the default pairing inverts: forest would vanish into the
+   * band, so the blade and the stem go pale and the midrib takes the dark
+   * colour. Both directions measure 11.13:1.
+   */
+  it('inverts the empty leaf on a dark surface, stem included', async () => {
+    const html = await render({ surface: 'dark' });
+
+    expect(html).toContain('blade-on-dark');
+    expect(html).toContain('stem-on-dark');
+    expect(html).toContain('midrib-on-fill-dark');
+  });
+
+  it('leaves the light surface alone, which is the default', async () => {
+    for (const html of [await render(), await render({ surface: 'light' })]) {
+      expect(html).not.toContain('-on-dark');
+      expect(html).toContain('class="blade"');
+    }
+  });
+
+  /** A photo brings its own colours; only the stem is still on the band. */
+  it('pales only the stem on a dark surface when there is a photo', async () => {
+    const html = await render({ image: leaf, alt: 'x', surface: 'dark' });
+
+    expect(html).toContain('stem-on-dark');
+    expect(html).not.toContain('blade-on-dark');
+    expect(html).not.toContain('midrib-on-fill-dark');
+  });
+
   it('renders the photo with its alt text, and no fill behind it', async () => {
     const html = await render({ image: leaf, alt: 'จานใบไม้ที่ชุมชนบ้านซางผลิต' });
 

@@ -126,7 +126,19 @@ const awards = defineCollection({
  * component can skip the block rather than render a blank one.
  */
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  /**
+   * `generateId` is not decoration. The glob loader uses `data.slug` as the
+   * entry id when the frontmatter has one, so without this both language
+   * files claim the id `whywaste`, one of them silently wins, and the other
+   * language loses the project — which is exactly what happened to the
+   * English home page before this line existed. The id pairs the slug with
+   * the locale, which is the thing that is actually unique.
+   */
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/projects',
+    generateId: ({ data }) => `${String(data.slug)}.${String(data.locale)}`,
+  }),
   schema: ({ image }) =>
     z.object({
       /** Shared by the two language files, and the URL segment. */

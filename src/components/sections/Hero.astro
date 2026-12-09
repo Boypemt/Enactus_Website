@@ -1,0 +1,101 @@
+---
+/**
+ * The yellow band at the top of the home page: who the team is, what it does,
+ * the two things a visitor can do next, and the leaf.
+ *
+ * This is the one place on the site where the design is loud
+ * (DESIGN_SYSTEM.md → the yellow field is the hero's alone), so nothing below
+ * it repeats the treatment.
+ *
+ * Two details worth knowing before changing the classes:
+ *
+ * - **Neither button is `primary`.** A yellow fill on a yellow field is
+ *   invisible: the design system's contrast table makes `forest` the colour of
+ *   an action on a yellow band, so the first action is `secondary` and the
+ *   second is `ghost` (ink text, 9.64:1).
+ * - **On a phone the leaf comes after the buttons**, which is what the hero
+ *   wireframe asks for and what keeps both buttons above the fold on a
+ *   360×740 screen. That is the natural order of the column, so no `order`
+ *   utility is involved: the row only appears from `md` up.
+ */
+import type { ImageMetadata } from 'astro';
+
+import { home } from '../../data/home';
+import { routeFor } from '../../data/routes';
+import { getLocale, localizePath } from '../../i18n/utils';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import LeafFrame from '../ui/LeafFrame.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+const HEADING_ID = 'hero-title';
+
+/**
+ * The hero photo, if the team has sent one. A glob rather than an import: it
+ * picks up `src/assets/images/hero.jpg` (or .png, .webp, .avif) the moment it
+ * lands, and a missing file means no photo instead of a build that fails.
+ */
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/images/hero.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+const photo = Object.values(files)[0]?.default;
+
+const locale = getLocale(Astro.url);
+
+/** The hero's h1 and lead are the `/` row: the page's title and its heading agree. */
+const route = routeFor('/');
+if (!route) {
+  throw new Error('src/data/routes.ts has no row for /');
+}
+
+const { kicker, actions, imageAlt } = home.hero;
+const alt = imageAlt[locale];
+
+/** A photo with no alt text in this language is not shown (golden rule 6). */
+const image = alt === '' ? undefined : photo;
+---
+
+<Section tone="yellow" spacing="md" labelledBy={HEADING_ID}>
+  <Container>
+    <div class="flex flex-col gap-10 md:flex-row md:items-center md:gap-12">
+      <div class="min-w-0 md:flex-1">
+        <SectionHeader
+          level={1}
+          id={HEADING_ID}
+          kicker={kicker[locale]}
+          title={route.h1[locale]}
+          lead={route.lead[locale]}
+        />
+
+        <div class="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-start">
+          <Button
+            href={localizePath(actions.primary.path, locale)}
+            variant="secondary"
+            size="lg"
+          >
+            {actions.primary.label[locale]}
+          </Button>
+          <Button
+            href={localizePath(actions.secondary.path, locale)}
+            variant="ghost"
+            size="lg"
+          >
+            {actions.secondary.label[locale]}
+          </Button>
+        </div>
+      </div>
+
+      <!-- The leaf is wider than a phone, so the wrapper caps it: a px width
+           plus max-w-full never collapses, but it does need capping. -->
+      <div class="mx-auto w-full max-w-leaf-sm shrink-0 md:mx-0 md:w-auto md:max-w-leaf-lg">
+        {image ? (
+          <LeafFrame image={image} alt={alt} size="lg" />
+        ) : (
+          <LeafFrame size="lg" />
+        )}
+      </div>
+    </div>
+  </Container>
+</Section>

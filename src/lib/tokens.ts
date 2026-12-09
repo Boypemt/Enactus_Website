@@ -23,16 +23,11 @@ function stripComments(css: string): string {
 }
 
 /**
- * The body of the first `@theme` block, found by matching braces rather than
- * with a regex, because declarations contain braces-free but nested parens.
+ * What sits between the braces that open at `open`, found by matching braces
+ * rather than with a regex, because a block can nest and a declaration can
+ * carry parens.
  */
-export function extractThemeBlock(css: string): string {
-  const start = css.search(/@theme\b[^{]*\{/);
-  if (start === -1) {
-    throw new Error('No @theme block found in the stylesheet');
-  }
-
-  const open = css.indexOf('{', start);
+function blockBody(css: string, open: number, what: string): string {
   let depth = 0;
   for (let i = open; i < css.length; i += 1) {
     if (css[i] === '{') depth += 1;
@@ -41,16 +36,46 @@ export function extractThemeBlock(css: string): string {
       if (depth === 0) return css.slice(open + 1, i);
     }
   }
-  throw new Error('The @theme block is not closed');
+  throw new Error(`The ${what} block is not closed`);
+}
+
+/** The body of the first `@theme` block. */
+export function extractThemeBlock(css: string): string {
+  const start = css.search(/@theme\b[^{]*\{/);
+  if (start === -1) {
+    throw new Error('No @theme block found in the stylesheet');
+  }
+
+  return blockBody(css, css.indexOf('{', start), '@theme');
 }
 
 /**
- * Every custom property declared in the `@theme` block, in source order.
- * Splits on top-level semicolons, so a value containing `;` inside parens
- * (a shadow, a gradient) stays in one piece.
+ * The body of the first rule written with this selector, e.g. `:lang(en)`.
+ *
+ * Comments go first, so the prose above a rule may name the selector — the
+ * per-language block in global.css explains itself at length — without the
+ * search landing in it.
  */
-export function parseTokens(css: string): Token[] {
-  const body = stripComments(extractThemeBlock(css));
+export function extractRuleBlock(css: string, selector: string): string {
+  const clean = stripComments(css);
+  const at = clean.indexOf(selector);
+  if (at === -1) {
+    throw new Error(`No ${selector} rule found in the stylesheet`);
+  }
+
+  const open = clean.indexOf('{', at);
+  if (open === -1) {
+    throw new Error(`The ${selector} rule has no body`);
+  }
+  return blockBody(clean, open, selector);
+}
+
+/**
+ * Every custom property declared in one block body, in source order. Splits on
+ * top-level semicolons, so a value containing `;` inside parens (a shadow, a
+ * gradient) stays in one piece.
+ */
+function parseDeclarations(body: string): Token[] {
   const tokens: Token[] = [];
 
   let depth = 0;
@@ -86,6 +111,19 @@ export function parseTokens(css: string): Token[] {
   flush();
 
   return tokens;
+}
+
+/** Every custom property declared in the `@theme` block, in source order. */
+export function parseTokens(css: string): Token[] {
+  return parseDeclarations(stripComments(extractThemeBlock(css)));
+}
+
+/**
+ * Every custom property one rule overrides, e.g. the English type scale in
+ * `:lang(en)`. The styleguide shows those values rather than restating them.
+ */
+export function parseRule(css: string, selector: string): Token[] {
+  return parseDeclarations(extractRuleBlock(css, selector));
 }
 
 /** The tokens of one group, e.g. `color` for every `--color-*`. */

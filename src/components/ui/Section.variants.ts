@@ -20,6 +20,13 @@ import { variants } from '../../lib/cx';
 export const sectionTones = variants({
   paper: 'bg-paper text-ink',
   mist: 'bg-mist text-ink',
+  /**
+   * A pale band that is still warm. It takes no marker class because nothing
+   * on it needs one: measured against yellow-soft, ink is 14.02:1, ink-muted
+   * is 6.09:1 and a leaf link is 5.59:1, so the page defaults all pass. It is
+   * a light band like paper and mist, not a second yellow field.
+   */
+  'yellow-soft': 'bg-yellow-soft text-ink',
   yellow: 'on-yellow bg-yellow',
   forest: 'on-dark bg-forest',
 });

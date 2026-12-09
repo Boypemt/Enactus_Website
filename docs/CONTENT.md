@@ -52,8 +52,8 @@ in the footer. They live in `src/i18n/{th,en}.json` with the rest.
 | | TH | EN |
 |---|---|---|
 | kicker | ทีม Enactus มหาวิทยาลัยเชียงใหม่ | Enactus team at Chiang Mai University |
-| h1 | ใช้ธุรกิจสร้างรายได้ให้ชุมชน ควบคู่กับการดูแลสิ่งแวดล้อม | Using business to build community income and care for the environment |
-| lead | เราเป็นนักศึกษาจากหลายคณะ ทำงานร่วมกับชุมชนในภาคเหนือ เปลี่ยนปัญหาในพื้นที่ให้เป็นสินค้าและรายได้ที่ชุมชนดูแลต่อเองได้ | We are students from many faculties working with communities in Northern Thailand, turning local problems into products and income that communities can run themselves. |
+| h1 | ใช้ธุรกิจสร้างรายได้ให้ชุมชน ควบคู่กับการดูแลสิ่งแวดล้อม | Building community income, caring for the environment |
+| lead | เราเป็นนักศึกษาจากหลายคณะ ทำงานร่วมกับชุมชนในภาคเหนือ เปลี่ยนปัญหาในพื้นที่ให้เป็นสินค้าและรายได้ที่ชุมชนดูแลต่อเองได้ | We work with communities in Northern Thailand to turn local problems into products and income they run themselves. |
 | cta.primary | ดูโครงการของเรา | See our projects |
 | cta.secondary | ร่วมทีมกับเรา | Join the team |
 | image alt | (from the photo provided, e.g.) จานใบไม้ที่ชุมชนบ้านซางผลิต | (e.g.) Leaf plates made by the Ban Sang community |

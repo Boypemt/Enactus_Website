@@ -4,7 +4,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  extractRuleBlock,
   extractThemeBlock,
+  parseRule,
   parseTokens,
   tokensInGroup,
   typeScale,
@@ -120,6 +122,71 @@ describe('the real stylesheet', () => {
   it('keeps every heading line height at 1.2 or more, so Thai tone marks are not clipped', () => {
     for (const step of typeScale(tokens)) {
       expect(Number(step.lineHeight), step.name).toBeGreaterThanOrEqual(1.2);
+    }
+  });
+});
+
+describe('extractRuleBlock', () => {
+  it('returns the body of the rule with that selector', () => {
+    const body = extractRuleBlock(
+      `a {}
+:lang(en) {
+  --text-body: 1rem;
+}
+b {}`,
+      ':lang(en)',
+    );
+    expect(body.trim()).toBe('--text-body: 1rem;');
+  });
+
+  /** The prose above the rule in global.css names the selector it explains. */
+  it('ignores the selector inside a comment', () => {
+    const css = `/* :lang(en) is explained at length here */
+:lang(en) { --text-body: 1rem; }`;
+    expect(extractRuleBlock(css, ':lang(en)').trim()).toBe('--text-body: 1rem;');
+  });
+
+  it('throws when no rule uses that selector', () => {
+    expect(() => extractRuleBlock('a { color: red }', ':lang(en)')).toThrow(
+      'No :lang(en) rule found',
+    );
+  });
+});
+
+/**
+ * Thai and English do not want the same leading. The @theme block holds the
+ * Thai values, which is the site's default language, and this rule tightens
+ * them for English. The English h1 line height is deliberately under the 1.2
+ * floor the Thai scale keeps: English has nothing stacked above the line to
+ * clip (see the comment on the rule in global.css).
+ */
+describe('the English type overrides', () => {
+  const overrides = new Map(
+    parseRule(GLOBAL_CSS, ':lang(en)').map((token) => [token.name, token.value]),
+  );
+  const thai = new Map(parseTokens(GLOBAL_CSS).map((token) => [token.name, token.value]));
+
+  it('tighten the body and every heading line height', () => {
+    for (const name of [
+      '--text-body--line-height',
+      '--text-h1--line-height',
+      '--text-h2--line-height',
+      '--text-h3--line-height',
+    ]) {
+      const english = Number(overrides.get(name));
+      expect(english, name).toBeGreaterThan(0);
+      expect(english, name).toBeLessThan(Number(thai.get(name)));
+    }
+  });
+
+  it('start the h1 clamp lower than Thai does, and end it in the same place', () => {
+    expect(overrides.get('--text-h1')).toBe('clamp(2rem, 5.5vw, 3.75rem)');
+    expect(thai.get('--text-h1')).toBe('clamp(2.25rem, 5.5vw, 3.75rem)');
+  });
+
+  it('override nothing that already has the same value in both languages', () => {
+    for (const [name, value] of overrides) {
+      expect(value, name).not.toBe(thai.get(name));
     }
   });
 });

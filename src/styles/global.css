@@ -82,7 +82,9 @@
 
   /* Mobile first, and every line-height is generous: Thai tone marks and
      vowels stack above and below the line, and a tight line-height clips them.
-     --text-h1 never goes below 1.2. */
+     --text-h1 never goes below 1.2. These are the *Thai* values, which is the
+     site's default language; `:lang(en)` in the base layer below tightens them
+     for English, which has nothing stacked to clip. */
   --text-body: 1.125rem; /* 18px, the minimum body size in CLAUDE.md */
   --text-body--line-height: 1.75;
   --text-small: 1rem;
@@ -160,6 +162,41 @@
   h6 {
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
+  }
+
+  /* Paragraphs, which is leads and body text both. `pretty` only asks the
+     browser to choose better among the break points it already has — it
+     cannot invent one — so Thai still breaks where its dictionary says, and
+     the gain is that a paragraph no longer ends on a single stranded word.
+     Headings get `balance` above, which evens their lines instead. */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* English typography. The tokens above are tuned for Thai, where tone marks
+     and vowels stack above and below the line and tight leading clips them.
+     English stacks nothing, so the same leading reads loose and spends
+     vertical space a 360px phone does not have. Only the values that differ
+     are written here: --text-lead--line-height is already 1.6 and
+     --text-small--line-height already 1.6, so neither is repeated.
+
+     The h1's lower bound comes down with the leading. A clamp sits on its
+     lower bound at 360px, and the approved English headline is longer than
+     the Thai one, so 2.25rem put it on six lines where the mobile wireframe
+     in docs/DESIGN_SYSTEM.md draws three or four. The upper bound is
+     untouched: on a wide screen the English h1 is exactly as big as before.
+
+     `:lang(en)` and not `html:lang(en)`, so an English block inside a Thai
+     page gets English typography too — the `<dt>`s in "What is Enactus" are
+     the live case. Every override here is *smaller* than the Thai value, so
+     an inline `<span lang="en">` in a Thai line can never grow its line box,
+     and the Thai pages are unchanged. */
+  :lang(en) {
+    --text-body--line-height: 1.6;
+    --text-h3--line-height: 1.15;
+    --text-h2--line-height: 1.15;
+    --text-h1: clamp(2rem, 5.5vw, 3.75rem);
+    --text-h1--line-height: 1.15;
   }
 
   /* Link colour lives here, per tone, rather than in TextLink, because leaf

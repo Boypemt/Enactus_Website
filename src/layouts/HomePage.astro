@@ -1,0 +1,54 @@
+---
+/**
+ * The home page, in whichever language the path says.
+ *
+ * It lives here rather than in src/pages/index.astro because there are two
+ * home pages — `/` and `/en/` — and one of them would otherwise be a copy of
+ * the other, which is how the two languages drift apart. The page files hold
+ * nothing, the way they do for StubPage, and this file decides the order of
+ * the bands once.
+ *
+ * It is also the only file on the page that talks to the content collections:
+ * the three sections that show collection data are handed it as plain
+ * localised objects, so each one is a renderer with nothing to await and a
+ * test can pass it whatever it wants to see. The rest read their own copy
+ * straight from src/data/home.ts, which is already a plain module.
+ */
+import AudiencePaths from '../components/sections/AudiencePaths.astro';
+import AwardsStrip from '../components/sections/AwardsStrip.astro';
+import FeaturedProject from '../components/sections/FeaturedProject.astro';
+import Hero from '../components/sections/Hero.astro';
+import HomeCta from '../components/sections/HomeCta.astro';
+import HowWeWork from '../components/sections/HowWeWork.astro';
+import WhatIsEnactus from '../components/sections/WhatIsEnactus.astro';
+import { home } from '../data/home';
+import { routeFor } from '../data/routes';
+import { getLocale, useT } from '../i18n/utils';
+import { getAwards, getProject, getSources } from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+/** The strip is three columns wide; the rest live on the achievements page. */
+const AWARDS_ON_HOME = 3;
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const route = routeFor('/');
+if (!route) {
+  throw new Error('src/data/routes.ts has no row for /');
+}
+
+const awards = (await getAwards(locale)).slice(0, AWARDS_ON_HOME);
+const sources = await getSources(home.whatIsEnactus.sourceIds, locale);
+const project = await getProject(home.featuredProject.slug, locale);
+---
+
+<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+  <Hero />
+  <AwardsStrip awards={awards} />
+  <WhatIsEnactus sources={sources} />
+  <AudiencePaths />
+  <FeaturedProject project={project} />
+  <HowWeWork />
+  <HomeCta />
+</BaseLayout>

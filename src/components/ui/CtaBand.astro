@@ -1,16 +1,23 @@
 ---
 /**
- * The one "what now?" band, on forest, just above the footer. Once per page.
+ * The one "what now?" band, just above the footer. Once per page.
  *
- * An action may only be `primary` or `onDark`. The other two Button variants
- * use ink text, which is 1.4:1 on forest — unreadable. Narrowing the type
- * here means the combination cannot be written, rather than being caught in
- * review. The first action defaults to primary and the rest to onDark, which
- * is the hierarchy the design asks for.
+ * **The tone chooses the buttons, and the caller cannot.** Which variants are
+ * legible is a fact about the band, not a decision for the page: on forest,
+ * the two ink-text variants measure 1.4:1 and are unreadable, and on
+ * yellow-soft a yellow `primary` fill all but disappears into the band. So an
+ * action carries no variant at all. The first is the main action and the rest
+ * follow it, in whichever pair the tone allows — the illegible combination
+ * cannot be written rather than being caught in review.
+ *
+ * `yellow-soft` exists because the footer is forest too: a forest band
+ * directly above it merged into one dark block with no edge. Pale against the
+ * footer is 11.13:1, which reads as a change of surface.
  */
 import type { HTMLAttributes } from 'astro/types';
 
 import Button from './Button.astro';
+import type { ButtonVariant } from './Button.variants';
 import Container from './Container.astro';
 import Section from './Section.astro';
 import SectionHeader from './SectionHeader.astro';
@@ -18,27 +25,50 @@ import SectionHeader from './SectionHeader.astro';
 export interface CtaAction {
   label: string;
   href: string;
-  /** Only the two variants that are legible on forest. */
-  variant?: 'primary' | 'onDark';
   external?: boolean;
 }
+
+/** The bands a call to action may sit on. */
+export type CtaTone = 'forest' | 'yellow-soft';
+
+/**
+ * The main action, then every action after it, per tone. Measured with
+ * src/lib/contrast.ts: paper on forest is 12.39:1 and the forest fill is
+ * 11.13:1 against the pale band, so `secondary` carries the same weight there
+ * that `primary` carries on forest.
+ */
+const TONE_BUTTONS: Record<CtaTone, { main: ButtonVariant; rest: ButtonVariant }> = {
+  forest: { main: 'primary', rest: 'onDark' },
+  'yellow-soft': { main: 'secondary', rest: 'ghost' },
+};
 
 interface Props extends HTMLAttributes<'section'> {
   title: string;
   body?: string;
   actions: CtaAction[];
+  /** Which band it sits on. Default `forest`. */
+  tone?: CtaTone;
   /** id of the heading, so the band is a named landmark. */
   id?: string;
   class?: string;
 }
 
-const { title, body, actions, id, class: className, ...rest } = Astro.props;
+const {
+  title,
+  body,
+  actions,
+  tone = 'forest',
+  id,
+  class: className,
+  ...rest
+} = Astro.props;
 
 const headingId = `${id ?? 'cta'}-title`;
+const buttons = TONE_BUTTONS[tone];
 ---
 
 <Section
-  tone="forest"
+  tone={tone}
   spacing="md"
   labelledBy={headingId}
   id={id}
@@ -54,7 +84,7 @@ const headingId = `${id ?? 'cta'}-title`;
           <Button
             href={action.href}
             external={action.external ?? false}
-            variant={action.variant ?? (index === 0 ? 'primary' : 'onDark')}
+            variant={index === 0 ? buttons.main : buttons.rest}
             size="lg"
           >
             {action.label}

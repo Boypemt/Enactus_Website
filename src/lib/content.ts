@@ -16,6 +16,7 @@
  * component is meant to skip the block — never to render an empty one
  * (CLAUDE.md golden rule 1).
  */
+import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 
 import { formatDate, formatMonthYear, formatYear, type Locale } from '../i18n/utils';
@@ -67,6 +68,22 @@ export function localiseSource(entry: SourceEntry, locale: Locale): Source {
     publisher: pick(publisher, locale),
     ...(date === undefined ? {} : { date: formatDate(date, locale) }),
   };
+}
+
+/**
+ * What a "ที่มา:" link says: who published the page, and when, where the
+ * source has a date. CONTENT.md's own example is "ข่าว มช. 26 ก.ย. 2568", and
+ * `date` is already formatted for the reader's language and era, so the two
+ * fields join with a space and read correctly in both.
+ *
+ * It is a function rather than a field on `Source` because it is a label for
+ * one place — `SourceLink` — and a source that is cited in running text wants
+ * its title instead.
+ */
+export function sourceLabel(source: Source): string {
+  return source.date === undefined
+    ? source.publisher
+    : `${source.publisher} ${source.date}`;
 }
 
 /** Sources by id, so a reference can be resolved without re-reading them. */
@@ -157,13 +174,13 @@ export function localiseAwards(
 
 /* --------------------------------------------------------------- projects */
 
-/** What `image()` produces. Kept structural so a test needs no real image. */
-export interface ImageSrc {
-  src: string;
-  width: number;
-  height: number;
-  format: string;
-}
+/**
+ * What `image()` produces: the same metadata an `import` of the file gives, so
+ * a project photo can go straight to `SmartImage` and be served as AVIF and
+ * WebP at several widths. The import is type-only, so nothing here needs a
+ * real image at test time.
+ */
+export type ImageSrc = ImageMetadata;
 
 export interface ProjectEntry {
   id: string;

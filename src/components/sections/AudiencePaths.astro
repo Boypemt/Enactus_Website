@@ -1,0 +1,55 @@
+---
+/**
+ * Three ways in: one for the communities the team works with, one for CMU
+ * students, one for organisations that might support a project. Each row says
+ * who it is for, what the team can do, and where to go next.
+ *
+ * They are **plain blocks**, not three identical cards with a border and a
+ * shadow (DESIGN_SYSTEM.md → What we deliberately avoid). What separates them
+ * is space.
+ *
+ * Each title is an `h2`: the band has no heading of its own — the wireframe
+ * does not give it one and CONTENT.md has no approved line for it — so the
+ * three rows sit directly under the page's h1, which keeps the heading
+ * outline flat rather than skipping a level.
+ *
+ * The buttons are `secondary`, the filled forest one. A ghost button here
+ * would be three pieces of ink text with no edge, and this site is built for
+ * someone tapping with a thumb (CLAUDE.md golden rule 5).
+ */
+import { home } from '../../data/home';
+import { getLocale, localizePath } from '../../i18n/utils';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import Heading from '../ui/Heading.astro';
+import Icon from '../ui/Icon.astro';
+import Section from '../ui/Section.astro';
+
+const locale = getLocale(Astro.url);
+const paths = home.audiencePaths;
+---
+
+{paths.length > 0 && (
+  <Section tone="paper" spacing="lg">
+    <Container>
+      <ul class="m-0 grid list-none gap-12 p-0 md:grid-cols-3 md:gap-10">
+        {paths.map((path) => (
+          <li class="flex flex-col items-start gap-3">
+            <Icon name={path.icon} size={28} class="text-leaf" />
+            <Heading level={2} size="h3">
+              {path.title[locale]}
+            </Heading>
+            <p class="max-w-prose">{path.text[locale]}</p>
+            <Button
+              href={localizePath(path.action.path, locale)}
+              variant="secondary"
+              class="mt-2"
+            >
+              {path.action.label[locale]}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </Section>
+)}

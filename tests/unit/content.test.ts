@@ -7,9 +7,11 @@ import {
   localiseSource,
   localiseTimeline,
   sourceIndex,
+  sourceLabel,
   type Award,
   type AwardEntry,
   type Source,
+  type SourceEntry,
 } from '../../src/lib/content';
 import { locales, type Locale } from '../../src/i18n/utils';
 import {
@@ -340,6 +342,63 @@ describe('timeline', () => {
   it('leaves a body out when there is none to show', () => {
     for (const item of localiseTimeline(timeline, indexFor('th'), 'th')) {
       expect('body' in item, item.id).toBe(false);
+    }
+  });
+});
+
+/** One source by id, so a test can name the one it means. */
+function sourceById(id: string): SourceEntry {
+  const entry = sourceEntries().find((candidate) => candidate.id === id);
+  if (!entry) throw new Error(`sources.json has no ${id}`);
+  return entry;
+}
+
+describe('a source label', () => {
+  it('is the publisher and the date, in the reader’s own era', () => {
+    const dated = sourceById('S7');
+
+    const thai = localiseSource(dated, 'th');
+    const english = localiseSource(dated, 'en');
+
+    expect(sourceLabel(thai)).toBe(`${thai.publisher} ${thai.date}`);
+    expect(sourceLabel(thai)).toContain('2568');
+    expect(sourceLabel(english)).toContain('2025');
+  });
+
+  it('is the publisher alone when the page carries no date', () => {
+    const source = localiseSource(sourceById('S1'), 'th');
+    expect(source.date).toBeUndefined();
+    expect(sourceLabel(source)).toBe(source.publisher);
+    // No trailing space, and nothing standing in for the missing date.
+    expect(sourceLabel(source)).toBe(sourceLabel(source).trim());
+  });
+});
+
+describe('the project entry ids', () => {
+  /**
+   * The glob loader builds an id from `slug` when the frontmatter has one, so
+   * the pair that has to be unique is slug *and* locale: two files claiming
+   * the same id means one language silently loses the project. The loader is
+   * told to use both (src/content.config.ts → `generateId`); this is the
+   * premise that makes it work.
+   */
+  it('pair a slug with a locale uniquely', () => {
+    const ids = projectEntries().map(
+      (entry) => `${entry.data.slug}.${entry.data.locale}`,
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('cover every language, for every project', () => {
+    const entries = projectEntries();
+    const slugs = new Set(entries.map((entry) => entry.data.slug));
+
+    for (const slug of slugs) {
+      const written = entries
+        .filter((entry) => entry.data.slug === slug)
+        .map((entry) => entry.data.locale)
+        .sort();
+      expect(written, slug).toEqual([...locales].sort());
     }
   });
 });
