@@ -1,0 +1,23 @@
+---
+/**
+ * The home page's closing band: one question and the two pages that answer it.
+ *
+ * It is `CtaBand` with this page's copy, and nothing else. The band itself —
+ * the forest tone, the centred measure, the first action filled and the rest
+ * outlined — belongs to the primitive, so every page's call to action looks
+ * the same and only the words differ.
+ */
+import { home } from '../../data/home';
+import { getLocale, localizePath } from '../../i18n/utils';
+import CtaBand from '../ui/CtaBand.astro';
+
+const locale = getLocale(Astro.url);
+const { title, body, actions } = home.cta;
+
+const items = actions.map((action) => ({
+  label: action.label[locale],
+  href: localizePath(action.path, locale),
+}));
+---
+
+<CtaBand id="home-cta" title={title[locale]} body={body[locale]} actions={items} />

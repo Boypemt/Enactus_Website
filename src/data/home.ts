@@ -102,12 +102,24 @@ export interface HowWeWorkCopy {
   steps: { title: Bilingual; body: Bilingual }[];
 }
 
+/**
+ * The one "what now?" band, above the footer. The first action is the filled
+ * yellow button and the rest are outlined: that is CtaBand's own default, and
+ * it is the hierarchy CONTENT.md asks for, so no variant is stored here.
+ */
+export interface CtaCopy {
+  title: Bilingual;
+  body: Bilingual;
+  actions: HomeAction[];
+}
+
 export interface HomeCopy {
   hero: HeroCopy;
   whatIsEnactus: WhatIsEnactusCopy;
   audiencePaths: AudiencePath[];
   featuredProject: FeaturedProjectCopy;
   howWeWork: HowWeWorkCopy;
+  cta: CtaCopy;
 }
 
 /**
@@ -249,6 +261,24 @@ export const home: HomeCopy = {
           th: 'ชุมชนดูแลและหารายได้ต่อได้เอง',
           en: 'The community runs it and keeps the income',
         },
+      },
+    ],
+  },
+
+  cta: {
+    title: { th: 'อยากทำงานกับเรา?', en: 'Want to work with us?' },
+    body: {
+      th: 'ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้โดยตรง',
+      en: 'Communities, students and organisations can contact the team directly.',
+    },
+    actions: [
+      {
+        label: { th: 'ติดต่อเรา', en: 'Contact us' },
+        path: '/contact',
+      },
+      {
+        label: { th: 'ร่วมทีม', en: 'Join the team' },
+        path: '/join',
       },
     ],
   },
