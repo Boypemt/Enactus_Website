@@ -218,7 +218,7 @@ describe('what Enactus is', () => {
     expect(countOf(html, /<dt\b/g)).toBe(3);
     expect(countOf(html, /<dd\b/g)).toBe(3);
     for (const row of home.whatIsEnactus.meaning) {
-      expect(html).toContain(`<b>${row.emphasis}</b>`);
+      expect(html).toContain(`>${row.emphasis}</b>`);
       expect(html).toContain(row.word.slice(row.emphasis.length));
       expect(html).toContain(row.gloss.th);
     }
@@ -230,6 +230,24 @@ describe('what Enactus is', () => {
 
     const english = await render(WhatIsEnactus, 'en', { sources: sourcesFor('en') });
     expect(english).not.toContain('lang="en"');
+  });
+
+  /**
+   * The point of the block is which letters make the name, so they are marked
+   * twice: 700 against the term's 600, and leaf. The term itself used to be
+   * 700, which left the `<b>` with nowhere to go — the heading face has 600
+   * and 700 only — and the emphasis did not show at all.
+   */
+  it('marks the letters the name is built from', async () => {
+    const html = await render(WhatIsEnactus, 'th', { sources: [] });
+
+    for (const row of home.whatIsEnactus.meaning) {
+      expect(html).toContain(`font-bold">${row.emphasis}</b>`);
+    }
+    expect(html).toContain('text-leaf');
+    // The term carries the lighter of the two weights, or there is no step.
+    expect(html).toContain('font-semibold');
+    expect(html).not.toMatch(/<dt class="[^"]*font-bold/);
   });
 
   it('is not shouted: no all-caps term and no numbering', async () => {

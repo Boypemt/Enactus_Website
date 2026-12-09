@@ -75,6 +75,17 @@ describe('SectionHeader', () => {
     expect(html).not.toContain('text-ink-muted');
   });
 
+  /**
+   * At mt-1 the kicker sat against the h1 and the two read as one wrapped
+   * line rather than a label above a headline.
+   */
+  it('keeps a clear gap between the kicker and the heading', async () => {
+    const html = await header({ title: 'ผลงาน', kicker: '2568' });
+
+    expect(html).toMatch(/<p class="[^"]*mb-3[^"]*">2568<\/p>/);
+    expect(html).not.toContain('mt-1');
+  });
+
   it('renders the kicker only when given one', async () => {
     expect(await header({ title: 'ผลงาน', kicker: '2568' })).toContain('2568');
     expect(await header({ title: 'ผลงาน' })).not.toContain('text-small');

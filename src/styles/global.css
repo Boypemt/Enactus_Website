@@ -164,6 +164,15 @@
     line-height: var(--text-lead--line-height);
   }
 
+  /* Paragraphs, which is leads and body text both. `pretty` only asks the
+     browser to choose better among the break points it already has — it
+     cannot invent one — so Thai still breaks where its dictionary says, and
+     the gain is that a paragraph no longer ends on a single stranded word.
+     Headings get `balance` above, which evens their lines instead. */
+  p {
+    text-wrap: pretty;
+  }
+
   /* English typography. The tokens above are tuned for Thai, where tone marks
      and vowels stack above and below the line and tight leading clips them.
      English stacks nothing, so the same leading reads loose and spends

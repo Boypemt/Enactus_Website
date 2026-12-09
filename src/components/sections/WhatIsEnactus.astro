@@ -8,6 +8,15 @@
  * free. No circled numbers and no all-caps: they are not a sequence and they
  * are not decoration (DESIGN_SYSTEM.md → What we deliberately avoid).
  *
+ * The letters the name is built from are the whole point of the block, so they
+ * are marked twice over: 700 against the term's 600, and leaf. The term used
+ * to be 700 itself, which left the `<b>` with nowhere to go — the heading face
+ * carries 600 and 700 only, so `bolder` asked for a 900 the browser had to
+ * fake — and 600 against 700 on its own turned out to be too fine a
+ * difference to notice at this size. The colour is the second signal, not the
+ * only one, so it is not meaning carried by colour alone; leaf measures
+ * 5.62:1 on this band's mist, and the band is always mist.
+ *
  * Each term is an English word sitting in Thai text, so on the Thai page it
  * carries `lang="en"` and a screen reader switches voice for it rather than
  * reading "Entrepreneurial" with Thai phonetics (DESIGN_SYSTEM.md →
@@ -49,8 +58,8 @@ const termLang = locale === 'th' ? 'en' : undefined;
     <dl class="mt-10 grid gap-6 sm:grid-cols-3">
       {meaning.map((row) => (
         <div>
-          <dt class="font-heading text-h3 font-bold" lang={termLang}>
-            <b>{row.emphasis}</b>
+          <dt class="font-heading text-h3 font-semibold" lang={termLang}>
+            <b class="text-leaf font-bold">{row.emphasis}</b>
             {row.word.slice(row.emphasis.length)}
           </dt>
           <dd class="mt-1 max-w-prose">{row.gloss[locale]}</dd>
