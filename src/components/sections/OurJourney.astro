@@ -14,7 +14,7 @@
  */
 import { about } from '../../data/about';
 import { getLocale } from '../../i18n/utils';
-import { sourceLabel, type TimelineItem as TimelineEvent } from '../../lib/content';
+import { sourceCitations, type TimelineItem as TimelineEvent } from '../../lib/content';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
@@ -45,10 +45,7 @@ const { title } = about.journey;
             date={event.when}
             title={event.title}
             body={event.body}
-            sources={event.sources.map((source) => ({
-              href: source.url,
-              label: sourceLabel(source),
-            }))}
+            sources={sourceCitations(event.sources)}
           />
         ))}
       </Timeline>

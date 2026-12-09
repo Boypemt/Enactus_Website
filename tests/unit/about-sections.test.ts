@@ -19,6 +19,7 @@ import type { Locale } from '../../src/i18n/utils';
 import th from '../../src/i18n/th.json';
 import {
   localiseTimeline,
+  sourceCitations,
   sourceIndex,
   sourceLabel,
   type Source,
@@ -172,11 +173,34 @@ describe('Enactus worldwide', () => {
     const html = await render(EnactusWorldwide, 'th', { sources: list });
 
     expect(list).toHaveLength(2);
-    for (const source of list) {
-      expect(html).toContain(`href="${source.url}"`);
-      expect(html).toContain(sourceLabel(source));
+    for (const citation of sourceCitations(list)) {
+      expect(html).toContain(`href="${citation.href}"`);
+      expect(html).toContain(citation.label);
     }
     expect(html.match(new RegExp(th['source.label'], 'g'))).toHaveLength(1);
+  });
+
+  /**
+   * Both pages here are published by Enactus, so the publisher alone would
+   * put two links reading "Enactus" side by side, each going somewhere else.
+   */
+  it('tells its two Enactus sources apart', async () => {
+    const list = sources('th');
+    const html = await render(EnactusWorldwide, 'th', { sources: list });
+
+    // The link text, with the icon and its "opens a new window" note taken off.
+    const links = [...html.matchAll(/<a [\s\S]*?<\/a>/g)].map((match) =>
+      match[0]
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
+    const cited = sourceCitations(list).map((citation) => citation.label);
+
+    expect(new Set(cited).size).toBe(2);
+    for (const label of cited) {
+      expect(links.filter((text) => text.includes(label))).toHaveLength(1);
+    }
   });
 });
 

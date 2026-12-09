@@ -13,7 +13,7 @@
  */
 import { about } from '../../data/about';
 import { getLocale } from '../../i18n/utils';
-import { sourceLabel, type Source } from '../../lib/content';
+import { sourceCitations, type Source } from '../../lib/content';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
@@ -45,12 +45,6 @@ const { title, body, activitiesLead, activities } = about.thailand;
       ))}
     </ul>
 
-    <SourceList
-      class="mt-5"
-      sources={sources.map((source) => ({
-        href: source.url,
-        label: sourceLabel(source),
-      }))}
-    />
+    <SourceList class="mt-5" sources={sourceCitations(sources)} />
   </Container>
 </Section>
