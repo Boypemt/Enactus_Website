@@ -15,6 +15,11 @@
  * LeafFrame, on `surface="dark"` so the blade does not vanish into the
  * forest panel behind it.
  *
+ * The awards are badges carrying each award's `shortLabel`, falling back to
+ * the full `result` for an award that has none. A badge beside a project
+ * title has room for a label; `result` is a whole sentence, which wrapped to
+ * two lines and read as a card rather than a badge.
+ *
  * The awards are badges and nothing more. They were followed by the news
  * pages behind them, which put the same three citations on the home page
  * twice: the awards strip, a few hundred pixels up the same page, already
@@ -79,7 +84,7 @@ const photo = project?.images?.[0];
             <ul class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
               {project.awards.map((award) => (
                 <li>
-                  <Badge tone="neutral">{award.result}</Badge>
+                  <Badge tone="neutral">{award.shortLabel ?? award.result}</Badge>
                 </li>
               ))}
             </ul>

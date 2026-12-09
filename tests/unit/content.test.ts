@@ -117,9 +117,33 @@ describe('awards', () => {
     for (const entry of awards) {
       expect(entry.data.verifiedOutcome, entry.id).toBe(false);
       for (const locale of locales) {
-        expect(entry.data.result[locale], `${entry.id} ${locale}`).not.toMatch(
-          /ชนะ|คว้าแชมป์|won|winner|champion/i,
-        );
+        // The short label is the same claim with fewer words, and shortening
+        // is exactly where "represented Thailand" would become "won".
+        for (const field of ['result', 'shortLabel'] as const) {
+          const text = entry.data[field]?.[locale];
+          if (text === undefined) continue;
+          expect(text, `${entry.id} ${field} ${locale}`).not.toMatch(
+            /ชนะ|คว้าแชมป์|won|winner|champion/i,
+          );
+        }
+      }
+    }
+  });
+
+  /**
+   * Every award shown as a badge needs one, or the badge falls back to a
+   * sentence. They are optional in the schema so a new award is not blocked
+   * on writing one, so this is a check on the data rather than on the type.
+   */
+  it('gives every award a short label in both languages', () => {
+    for (const entry of awards) {
+      for (const locale of locales) {
+        const label = entry.data.shortLabel?.[locale];
+        expect(label, `${entry.id} ${locale}`).toBeTruthy();
+        expect(
+          (label ?? '').length,
+          `${entry.id} ${locale} is as long as the full result`,
+        ).toBeLessThan(entry.data.result[locale].length + 1);
       }
     }
   });

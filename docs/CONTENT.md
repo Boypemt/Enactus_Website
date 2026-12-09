@@ -162,11 +162,15 @@ Schema must allow future projects: `title, slug, year, summary, problem, approac
 | lead | รางวัลและเวทีที่ทีมได้รับเลือก ทุกรายการมีลิงก์ข่าวต้นทาง | Awards and stages the team has reached. Each one links to its original source. |
 
 Awards collection entries (`src/content/awards/*.json`):
-| id | date | event TH / EN | place | result TH / EN | grant | sources |
-|---|---|---|---|---|---|---|
-| expo-2025-platinum | 2025-06-07 (event 6–7 Jun) | Enactus Thailand National Exposition 2025 | สามย่านมิตรทาวน์ กรุงเทพฯ / Samyan Mitrtown, Bangkok | รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม / Platinum award, Early Stage League, at an event with 21 participating institutions | ทุน 10,000 บาท / 10,000 THB grant | S5 |
-| expo-2025-north | 2025-06-07 | same as above | same as above | รางวัลโครงการดีเด่น ภาคเหนือ / Outstanding Project, Northern Region | — | S5, S6 |
-| worldcup-2025 | 2025-09-27 (event 26–28 Sep) | Enactus World Cup 2025 | ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ / Queen Sirikit National Convention Center, Bangkok | ตัวแทนประเทศไทย รอบ Early Stage Pitches / Represented Thailand, Early Stage Pitches | — | S7, S6 |
+| id | date | event TH / EN | place | result TH / EN | short label TH / EN | grant | sources |
+|---|---|---|---|---|---|---|---|
+| expo-2025-platinum | 2025-06-07 (event 6–7 Jun) | Enactus Thailand National Exposition 2025 | สามย่านมิตรทาวน์ กรุงเทพฯ / Samyan Mitrtown, Bangkok | รางวัล Platinum ประเภทโครงการใหม่ (Early Stage League) ในงานที่มี 21 สถาบันเข้าร่วม / Platinum award, Early Stage League, at an event with 21 participating institutions | Platinum (Early Stage League) / Platinum (Early Stage League) | ทุน 10,000 บาท / 10,000 THB grant | S5 |
+| expo-2025-north | 2025-06-07 | same as above | same as above | รางวัลโครงการดีเด่น ภาคเหนือ / Outstanding Project, Northern Region | โครงการดีเด่น ภาคเหนือ / Outstanding Project, North | — | S5, S6 |
+| worldcup-2025 | 2025-09-27 (event 26–28 Sep) | Enactus World Cup 2025 | ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ / Queen Sirikit National Convention Center, Bangkok | ตัวแทนประเทศไทย รอบ Early Stage Pitches / Represented Thailand, Early Stage Pitches | ตัวแทนไทย Enactus World Cup 2025 / Thailand's team, Enactus World Cup 2025 | — | S7, S6 |
+
+The short label is what a badge shows where there is no room for the whole sentence (the
+featured project on the home page). It is the same claim in fewer words, and it is held to
+the same rule: it may not imply a win unless a published source says so.
 
 Below the list (small text, not an award): "10 ก.ย. 2568 อธิการบดีและผู้บริหาร มช. แสดงความยินดีกับทีม / On 10 Sep 2025, the CMU President and executives congratulated the team" [S6].
 

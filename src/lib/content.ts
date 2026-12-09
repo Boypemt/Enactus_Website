@@ -114,6 +114,7 @@ export interface AwardEntry {
     event: Bilingual;
     place: Bilingual;
     result: Bilingual;
+    shortLabel?: Bilingual | undefined;
     grant?: Bilingual | undefined;
     sources: Ref[];
     projectId?: string | undefined;
@@ -132,7 +133,10 @@ export interface Award {
   eventDates?: string;
   event: string;
   place: string;
+  /** The whole claim, as the achievements page states it. */
   result: string;
+  /** The claim in a few words, for a badge. Absent on an award without one. */
+  shortLabel?: string;
   grant?: string;
   /** Anything a reader would otherwise assume, e.g. a result not made public. */
   outcomeNote?: string;
@@ -154,6 +158,7 @@ export function localiseAward(
     place: pick(d.place, locale),
     result: pick(d.result, locale),
     ...(d.eventDates === undefined ? {} : { eventDates: pick(d.eventDates, locale) }),
+    ...(d.shortLabel === undefined ? {} : { shortLabel: pick(d.shortLabel, locale) }),
     ...(d.grant === undefined ? {} : { grant: pick(d.grant, locale) }),
     ...(d.outcomeNote === undefined ? {} : { outcomeNote: pick(d.outcomeNote, locale) }),
     ...(d.projectId === undefined ? {} : { projectId: d.projectId }),
