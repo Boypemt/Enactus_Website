@@ -9,12 +9,16 @@
  * The marker is `bg-current` under `.text-quiet`, so it takes whatever colour
  * quiet text takes in this band. A fixed `leaf` dot would be 1.9:1 on forest
  * and effectively invisible.
+ *
+ * `sources` is a list, because a timeline entry's are: one event reported by
+ * two pages is one event, and SourceList puts the label once and the pages
+ * after it. Taking a single source would have quietly dropped the rest.
  */
 import type { HTMLAttributes } from 'astro/types';
 
 import { cx } from '../../lib/cx';
 import Heading from './Heading.astro';
-import SourceLink from './SourceLink.astro';
+import SourceList from './SourceList.astro';
 import type { StatSource } from './Stat.astro';
 
 interface Props extends HTMLAttributes<'li'> {
@@ -22,11 +26,12 @@ interface Props extends HTMLAttributes<'li'> {
   date: string;
   title: string;
   body?: string;
-  source?: StatSource;
+  /** Every page that reports this event. Empty renders no citation line. */
+  sources?: StatSource[];
   class?: string;
 }
 
-const { date, title, body, source, class: className, ...rest } = Astro.props;
+const { date, title, body, sources = [], class: className, ...rest } = Astro.props;
 ---
 
 <li class={cx('relative border-l border-line pb-8 pl-6 last:pb-0', className)} {...rest}>
@@ -40,5 +45,5 @@ const { date, title, body, source, class: className, ...rest } = Astro.props;
     {title}
   </Heading>
   {body && <p class="mt-2 max-w-prose">{body}</p>}
-  {source && <SourceLink href={source.href} label={source.label} class="mt-2" />}
+  <SourceList sources={sources} class="mt-2" />
 </li>

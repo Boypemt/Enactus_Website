@@ -23,10 +23,12 @@ describe('TimelineItem', () => {
     date: 'ก.ย. 2568',
     title: 'ตัวแทนประเทศไทย ในรอบ Early Stage Pitches',
     body: 'งาน Enactus World Cup 2025 ที่ศูนย์การประชุมแห่งชาติสิริกิติ์',
-    source: {
-      href: 'https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff',
-      label: 'ข่าว มช. 26 ก.ย. 2568',
-    },
+    sources: [
+      {
+        href: 'https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff',
+        label: 'ข่าว มช. 26 ก.ย. 2568',
+      },
+    ],
   };
 
   it('renders the date, the title, the body and the source', async () => {
@@ -36,6 +38,18 @@ describe('TimelineItem', () => {
     expect(html).toContain(props.title);
     expect(html).toContain(props.body);
     expect(html).toContain('ที่มา:');
+  });
+
+  /** One event reported by two pages is still one event, and one line. */
+  it('puts every source on a single labelled line', async () => {
+    const second = { href: 'https://www.cmubs.cmu.ac.th/blog/x/', label: 'ข่าว CMUBS' };
+    const html = await container.renderToString(TimelineItem, {
+      props: { ...props, sources: [...props.sources, second] },
+    });
+
+    expect(html.split('ที่มา:').length - 1).toBe(1);
+    expect(html).toContain(props.sources[0]?.href);
+    expect(html).toContain(second.href);
   });
 
   it('renders nothing for a body or a source it was not given', async () => {

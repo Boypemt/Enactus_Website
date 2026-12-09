@@ -51,10 +51,18 @@ export interface ThailandBlock extends AboutBlock {
   activities: Bilingual[];
 }
 
+/**
+ * The journey block is a heading and nothing else: the events themselves are
+ * the timeline collection, shared with the achievements page, so there is no
+ * body to store here and no second copy of the dates to drift.
+ */
+export type JourneyBlock = Pick<AboutBlock, 'title'>;
+
 export interface AboutCopy {
   ourTeam: AboutBlock;
   worldwide: WorldwideBlock;
   thailand: ThailandBlock;
+  journey: JourneyBlock;
 }
 
 export const about: AboutCopy = {
@@ -101,5 +109,10 @@ export const about: AboutCopy = {
       { th: 'การแข่งขันระดับโลก (World Cup)', en: 'the global World Cup' },
     ],
     sourceIds: ['S3'],
+  },
+
+  journey: {
+    /** ⚠️ Thai heading written here; CONTENT.md says "Our journey". */
+    title: { th: 'เส้นทางของเรา', en: 'Our journey' },
   },
 };

@@ -173,13 +173,13 @@ const DEMO_TIMELINE = [
     date: 'มิ.ย. 2568',
     title: 'รางวัล Platinum ประเภทโครงการใหม่',
     body: 'งาน Enactus Thailand National Exposition 2025',
-    source: CMUBS_NEWS,
+    sources: [CMUBS_NEWS],
   },
   {
     date: 'ก.ย. 2568',
     title: 'ตัวแทนประเทศไทย ในรอบ Early Stage Pitches',
     body: 'งาน Enactus World Cup 2025 ศูนย์การประชุมแห่งชาติสิริกิติ์ กรุงเทพฯ',
-    source: CMU_NEWS_SEP,
+    sources: [CMU_NEWS_SEP, CMUBS_NEWS],
   },
 ];
 ---
@@ -791,7 +791,7 @@ const DEMO_TIMELINE = [
               date={item.date}
               title={item.title}
               body={item.body}
-              source={item.source}
+              sources={item.sources}
             />
           ))}
         </Timeline>

@@ -1,0 +1,57 @@
+---
+/**
+ * What the team has done, oldest first, from the timeline collection.
+ *
+ * The same entries feed the achievements page, so the dates are written once
+ * and localised twice — the Thai page reads มี.ค. 2568 and the English one
+ * Mar 2025 from the same stored `2025-03`.
+ *
+ * Every entry carries its own sources, so the whole block is checkable line
+ * by line rather than from a note at the bottom (CLAUDE.md golden rule 8).
+ *
+ * Renders nothing at all when the collection is empty: a journey with no
+ * events is a heading over a blank rail.
+ */
+import { about } from '../../data/about';
+import { getLocale } from '../../i18n/utils';
+import { sourceLabel, type TimelineItem as TimelineEvent } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Timeline from '../ui/Timeline.astro';
+import TimelineItem from '../ui/TimelineItem.astro';
+
+interface Props {
+  /** Already localised and oldest first, as `getTimeline()` returns them. */
+  events: TimelineEvent[];
+}
+
+const { events } = Astro.props;
+
+const HEADING_ID = 'our-journey-title';
+
+const locale = getLocale(Astro.url);
+const { title } = about.journey;
+---
+
+{events.length > 0 && (
+  <Section tone="mist" spacing="lg" labelledBy={HEADING_ID}>
+    <Container>
+      <SectionHeader id={HEADING_ID} title={title[locale]} />
+
+      <Timeline class="mt-8">
+        {events.map((event) => (
+          <TimelineItem
+            date={event.when}
+            title={event.title}
+            body={event.body}
+            sources={event.sources.map((source) => ({
+              href: source.url,
+              label: sourceLabel(source),
+            }))}
+          />
+        ))}
+      </Timeline>
+    </Container>
+  </Section>
+)}

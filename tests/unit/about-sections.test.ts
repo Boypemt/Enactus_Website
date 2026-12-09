@@ -11,13 +11,20 @@ import { describe, expect, it } from 'vitest';
 
 import EnactusThailand from '../../src/components/sections/EnactusThailand.astro';
 import EnactusWorldwide from '../../src/components/sections/EnactusWorldwide.astro';
+import OurJourney from '../../src/components/sections/OurJourney.astro';
 import OurTeam from '../../src/components/sections/OurTeam.astro';
 import { about } from '../../src/data/about';
 import { site } from '../../src/data/site';
 import type { Locale } from '../../src/i18n/utils';
 import th from '../../src/i18n/th.json';
-import { sourceIndex, sourceLabel, type Source } from '../../src/lib/content';
-import { sourceEntries } from './content-fixtures';
+import {
+  localiseTimeline,
+  sourceIndex,
+  sourceLabel,
+  type Source,
+  type TimelineItem,
+} from '../../src/lib/content';
+import { sourceEntries, timelineEntries } from './content-fixtures';
 
 const url = (locale: Locale): string =>
   locale === 'th' ? 'https://example.com/about' : 'https://example.com/en/about';
@@ -222,5 +229,70 @@ describe('Enactus in Thailand', () => {
       expect(html).toContain(`href="${source.url}"`);
       expect(html).toContain(sourceLabel(source));
     }
+  });
+});
+
+describe('our journey', () => {
+  const events = (locale: Locale): TimelineItem[] =>
+    localiseTimeline(timelineEntries(), sourceIndex(sourceEntries(), locale), locale);
+
+  it('shows every event, oldest first', async () => {
+    const list = events('th');
+    const html = await render(OurJourney, 'th', { events: list });
+
+    expect(list.length).toBeGreaterThan(0);
+    for (const event of list) {
+      expect(html).toContain(event.title);
+    }
+
+    const positions = list.map((event) => html.indexOf(event.title));
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  /**
+   * Only the dates are checked, not the whole page: the event titles name
+   * "Enactus World Cup 2025" in both languages, so a bare search for 2025
+   * would find the title and prove nothing about the date.
+   */
+  it('dates each event in the reader’s own era', async () => {
+    const thai = events('th');
+    const thaiHtml = await render(OurJourney, 'th', { events: thai });
+    for (const event of thai) {
+      expect(event.when).toContain('2568');
+      expect(thaiHtml).toContain(event.when);
+    }
+
+    const english = events('en');
+    const englishHtml = await render(OurJourney, 'en', { events: english });
+    for (const event of english) {
+      expect(event.when).toContain('2025');
+      expect(englishHtml).toContain(event.when);
+    }
+  });
+
+  it('cites every source of every event', async () => {
+    const list = events('th');
+    const html = await render(OurJourney, 'th', { events: list });
+
+    for (const event of list) {
+      expect(event.sources.length).toBeGreaterThan(0);
+      for (const source of event.sources) {
+        expect(html).toContain(`href="${source.url}"`);
+        expect(html).toContain(sourceLabel(source));
+      }
+    }
+  });
+
+  /** The order is the meaning, so it is an <ol>, not a styled <ul>. */
+  it('is an ordered list, because a journey is a sequence', async () => {
+    const html = await render(OurJourney, 'th', { events: events('th') });
+
+    expect(html).toContain('<ol');
+    expect(html).not.toContain('<ul');
+  });
+
+  it('renders nothing at all when there are no events', async () => {
+    const html = await render(OurJourney, 'th', { events: [] });
+    expect(html.trim()).toBe('');
   });
 });
