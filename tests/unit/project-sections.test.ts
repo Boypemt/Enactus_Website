@@ -6,6 +6,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
 import ProjectCard from '../../src/components/sections/ProjectCard.astro';
+import ProjectFacts from '../../src/components/sections/ProjectFacts.astro';
 import ProjectList from '../../src/components/sections/ProjectList.astro';
 import MediaBox from '../../src/components/ui/MediaBox.astro';
 import type { Locale } from '../../src/i18n/utils';
@@ -200,5 +201,60 @@ describe('ProjectList', () => {
     // own, so the outer items are counted by the class the list gives them.
     expect(html).toContain('<ul');
     expect(html.split('<li class="flex">').length - 1).toBe(3);
+  });
+});
+
+describe('ProjectFacts', () => {
+  it('labels all four facts, in the language of the path', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectFacts, 'th', { project });
+
+    for (const key of [
+      'project.year',
+      'project.community',
+      'project.province',
+      'project.status',
+    ] as const) {
+      expect(html, key).toContain(th[key]);
+    }
+
+    expect(html).toContain(project.year);
+    expect(html).toContain(project.community.name);
+    expect(html).toContain(project.community.province);
+    expect(html).toContain(th['project.status.active']);
+  });
+
+  it('uses the English labels under /en/', async () => {
+    const html = await render(ProjectFacts, 'en', { project: whywaste('en') });
+
+    expect(html).toContain(en['project.year']);
+    expect(html).toContain(en['project.status.active']);
+    expect(html).not.toContain(th['project.year']);
+  });
+
+  /** "active" is a value in a file; a reader is shown a word they can read. */
+  it('never shows the raw status value', async () => {
+    const html = await render(ProjectFacts, 'th', { project: whywaste('th') });
+
+    expect(html).not.toContain('>active<');
+  });
+
+  it('pairs every label with its value as a description list', async () => {
+    const html = await render(ProjectFacts, 'th', { project: whywaste('th') });
+
+    expect(html).toContain('<dl');
+    expect(html.split('<dt').length - 1).toBe(4);
+    expect(html.split('<dd').length - 1).toBe(4);
+  });
+
+  it('takes the tone the page gives it', async () => {
+    const project = whywaste('th');
+
+    expect(await render(ProjectFacts, 'th', { project, tone: 'paper' })).toContain(
+      'bg-paper',
+    );
+    expect(await render(ProjectFacts, 'th', { project, tone: 'mist' })).toContain(
+      'bg-mist',
+    );
   });
 });

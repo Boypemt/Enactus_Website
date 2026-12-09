@@ -1,0 +1,62 @@
+---
+/**
+ * The four facts a reader wants before reading anything: when, with whom,
+ * where, and whether it is still running.
+ *
+ * It is a <dl>, because that is what it is — four labelled values, each one
+ * read as "ปี: 2568" rather than as two loose words. The icon beside each
+ * label is decorative: the label itself says what the value is, so an icon
+ * that failed to load or a reader who cannot see it loses nothing
+ * (DESIGN_SYSTEM.md → Accessibility checklist).
+ *
+ * The status word comes from the string table, never from the enum: `active`
+ * is a value in a file, not something to show a reader.
+ */
+import { getLocale, useT, type StringKey } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Icon from '../ui/Icon.astro';
+import type { IconName } from '../ui/icons';
+import Section from '../ui/Section.astro';
+import type { SectionTone } from '../ui/Section.variants';
+
+interface Props {
+  project: Project;
+  /** The page decides, so the bands alternate however many of them render. */
+  tone?: SectionTone;
+}
+
+const { project, tone = 'mist' } = Astro.props;
+
+const STATUS_KEYS: Record<Project['status'], StringKey> = {
+  active: 'project.status.active',
+  completed: 'project.status.completed',
+  planned: 'project.status.planned',
+};
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const facts: { key: StringKey; icon: IconName; value: string }[] = [
+  { key: 'project.year', icon: 'calendar', value: project.year },
+  { key: 'project.community', icon: 'users', value: project.community.name },
+  { key: 'project.province', icon: 'map-pin', value: project.community.province },
+  { key: 'project.status', icon: 'leaf', value: t(STATUS_KEYS[project.status]) },
+];
+---
+
+<Section tone={tone} spacing="md">
+  <Container>
+    <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {facts.map((fact) => (
+        <div>
+          <dt class="text-quiet flex items-center gap-2 text-small">
+            <Icon name={fact.icon} class="text-leaf" />
+            {t(fact.key)}
+          </dt>
+          <dd class="mt-1 ml-0 font-heading font-semibold">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </Container>
+</Section>
