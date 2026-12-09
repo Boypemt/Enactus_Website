@@ -31,6 +31,15 @@ Rules:
 | a11y.skip | ข้ามไปยังเนื้อหาหลัก | Skip to main content |
 | a11y.newTab | (เปิดหน้าต่างใหม่) | (opens in a new tab) |
 | source.label | ที่มา: | Source: |
+| about.founded | ก่อตั้งปี | Founded in |
+| project.back | กลับไปหน้าโครงการ | Back to projects |
+| project.year | ปี | Year |
+| project.community | ชุมชน | Community |
+| project.province | จังหวัด | Province |
+| project.status | สถานะ | Status |
+| project.status.active | กำลังดำเนินงาน | Active |
+| project.status.completed | เสร็จสิ้นแล้ว | Completed |
+| project.status.planned | วางแผนไว้ | Planned |
 | footer.support | ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ และร่วมโครงการรากแก้ว – Enactus ของมูลนิธิรากแก้ว | Supported by the CMU Student Development Division and part of the Rakkaew – Enactus programme run by the Rakkaew Foundation |
 | footer.disclaimer | Enactus และโลโก้ Enactus เป็นเครื่องหมายการค้าของ Enactus | Enactus and the Enactus logo are trademarks of Enactus |
 | footer.partners | องค์กรที่เกี่ยวข้อง | Related organisations |
@@ -43,6 +52,12 @@ The rows between `nav.close` and `source.label`, plus `footer.partners` and
 `footer.channels`, are the frame's own words rather than page copy: the names of
 the landmarks a screen reader announces, the two language labels and the headings
 in the footer. They live in `src/i18n/{th,en}.json` with the rest.
+
+⚠️ TEAM: the `about.founded` and `project.*` rows are field labels written for
+the site rather than copy from a source — this file named the fields in English
+only. They label a value and make no claim, but the Thai wording needs
+confirming (`docs/CONTENT_GAPS.md` item 17), along with the six block headings
+on the project page in `src/data/projects.ts`.
 
 ---
 
