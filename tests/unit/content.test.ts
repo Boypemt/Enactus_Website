@@ -373,3 +373,32 @@ describe('a source label', () => {
     expect(sourceLabel(source)).toBe(sourceLabel(source).trim());
   });
 });
+
+describe('the project entry ids', () => {
+  /**
+   * The glob loader builds an id from `slug` when the frontmatter has one, so
+   * the pair that has to be unique is slug *and* locale: two files claiming
+   * the same id means one language silently loses the project. The loader is
+   * told to use both (src/content.config.ts → `generateId`); this is the
+   * premise that makes it work.
+   */
+  it('pair a slug with a locale uniquely', () => {
+    const ids = projectEntries().map(
+      (entry) => `${entry.data.slug}.${entry.data.locale}`,
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('cover every language, for every project', () => {
+    const entries = projectEntries();
+    const slugs = new Set(entries.map((entry) => entry.data.slug));
+
+    for (const slug of slugs) {
+      const written = entries
+        .filter((entry) => entry.data.slug === slug)
+        .map((entry) => entry.data.locale)
+        .sort();
+      expect(written, slug).toEqual([...locales].sort());
+    }
+  });
+});
