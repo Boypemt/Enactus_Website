@@ -18,6 +18,10 @@ const ARBITRARY_MESSAGE =
   'No arbitrary Tailwind values in components (CLAUDE.md golden rule 4), e.g. text-[#123456] or mt-[37px]. Use a token from @theme in src/styles/global.css, or add one there.';
 
 export default defineConfig([
+  // The gitignored output directories, as listed in .gitignore. `site-check/**`
+  // is anchored there as `/site-check/`, so it is the run's report and
+  // screenshots at the repo root, not the tracked helpers in
+  // tests/e2e/site-check/.
   globalIgnores([
     'dist/**',
     '.astro/**',
@@ -25,6 +29,7 @@ export default defineConfig([
     '.vercel/**',
     'playwright-report/**',
     'test-results/**',
+    'site-check/**',
   ]),
 
   eslint.configs.recommended,
