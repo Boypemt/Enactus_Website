@@ -817,20 +817,26 @@ const DEMO_TIMELINE = [
           <code lang="en">CtaBand</code>
         </h3>
         <p class="mt-2 max-w-prose text-ink-muted">
-          แถบปิดท้ายหน้า ใช้หน้าละหนึ่งครั้ง อยู่บนพื้น <code lang="en">forest</code> เสมอ
+          แถบปิดท้ายหน้า ใช้หน้าละหนึ่งครั้ง มีสองโทน โทนที่เลือกเป็นตัวกำหนดชนิดของปุ่มเอง
+          เพื่อไม่ให้เกิดคู่สีที่อ่านไม่ออก ใช้ <code lang="en">yellow-soft</code>{' '}
+          เมื่อแถบอยู่ติดกับส่วนท้ายเว็บ เพราะส่วนท้ายเป็นพื้น <code lang="en">forest</code> เหมือนกัน
+          แล้วจะกลืนเป็นก้อนเดียวกัน
         </p>
       </section>
 
-      <CtaBand
-        class="mt-4"
-        id="styleguide-cta"
-        title="อยากทำงานกับเรา?"
-        body="ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้โดยตรง"
-        actions={[
-          { label: 'ติดต่อเรา', href: DEMO_HREF },
-          { label: 'ร่วมทีม', href: DEMO_HREF },
-        ]}
-      />
+      {(['forest', 'yellow-soft'] as const).map((tone) => (
+        <CtaBand
+          class="mt-4"
+          id={`styleguide-cta-${tone}`}
+          tone={tone}
+          title="อยากทำงานกับเรา?"
+          body="ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้โดยตรง"
+          actions={[
+            { label: 'ติดต่อเรา', href: DEMO_HREF },
+            { label: 'ร่วมทีม', href: DEMO_HREF },
+          ]}
+        />
+      ))}
     </main>
   </body>
 </html>

@@ -43,13 +43,33 @@ describe('CtaBand', () => {
     expect(buttons[1]).toContain(buttonVariants('onDark'));
   });
 
-  it('lets an action pick its own variant', async () => {
-    const html = await render({
-      actions: [{ label: 'ร่วมทีม', href: '/join', variant: 'onDark' as const }],
-    });
+  /**
+   * The footer is forest too, so a forest band directly above it merged into
+   * one dark block. The pale tone is 11.13:1 against it.
+   */
+  it('sits on the pale band when asked, with no dark-surface marker', async () => {
+    const html = await render({ tone: 'yellow-soft' as const });
+    // The band itself, not the forest fill the secondary button carries on it.
+    const band = html.match(/<section [^>]*>/)?.[0] ?? '';
 
-    expect(html).toContain(buttonVariants('onDark'));
+    expect(band).toContain('bg-yellow-soft');
+    expect(band).not.toContain('bg-forest');
+    expect(band).not.toContain('on-dark');
+  });
+
+  /**
+   * Which buttons are legible is a fact about the band, not a choice for the
+   * page: a yellow `primary` fill all but vanishes on the pale band, so that
+   * tone uses the forest fill as its main action instead.
+   */
+  it('lets the tone choose the buttons, not the caller', async () => {
+    const html = await render({ tone: 'yellow-soft' as const });
+    const buttons = html.match(/<a [^>]*class="[^"]*"/g) ?? [];
+
+    expect(buttons[0]).toContain(buttonVariants('secondary'));
+    expect(buttons[1]).toContain(buttonVariants('ghost'));
     expect(html).not.toContain(buttonVariants('primary'));
+    expect(html).not.toContain(buttonVariants('onDark'));
   });
 
   it('names the landmark with its own heading', async () => {

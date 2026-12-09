@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  AA_NON_TEXT,
   contrastLevel,
   contrastRatio,
   formatRatio,
@@ -70,6 +71,7 @@ describe('the pairs the design system relies on', () => {
   const inkMuted = '#5a5c55';
   const paper = '#ffffff';
   const mist = '#f2f4ee';
+  const yellowSoft = '#fff3c4';
 
   it('passes the combinations marked ✅', () => {
     expect(passesAaNormal(ink, yellow)).toBe(true);
@@ -92,6 +94,25 @@ describe('the pairs the design system relies on', () => {
     expect(contrastRatio(paper, forest)).toBeCloseTo(12.39, 2);
     expect(contrastRatio(yellow, forest)).toBeCloseTo(7.65, 2);
     expect(contrastRatio(yellow, paper)).toBeCloseTo(1.62, 2);
+  });
+
+  /**
+   * The call to action moved off forest because the footer is forest too and
+   * the two merged into one block. Everything the band carries has to clear AA
+   * on the pale surface, and the surface itself has to read as a change.
+   */
+  it('passes everything the yellow-soft band carries', () => {
+    expect(passesAaNormal(ink, yellowSoft)).toBe(true);
+    expect(passesAaNormal(inkMuted, yellowSoft)).toBe(true);
+    expect(passesAaNormal(leaf, yellowSoft)).toBe(true);
+
+    // The secondary button on it: paper on a forest fill, and that fill
+    // against the band as a non-text boundary.
+    expect(passesAaNormal(paper, forest)).toBe(true);
+    expect(contrastRatio(forest, yellowSoft)).toBeGreaterThan(AA_NON_TEXT);
+
+    // And the band against the forest footer underneath it.
+    expect(contrastRatio(yellowSoft, forest)).toBeCloseTo(11.13, 2);
   });
 
   it('warns that --color-line is decorative only', () => {
