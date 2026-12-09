@@ -1,0 +1,56 @@
+---
+/**
+ * The projects, one card each.
+ *
+ * The layout follows how many there are, because a list of one and a list of
+ * ten are different problems. Up to two, each project takes the full measure
+ * as a feature card — a single default card in a two-column grid leaves half
+ * the row empty and reads as a page that failed to load. From three up it is
+ * a two-column grid from `md`, which is where ten projects have to work.
+ *
+ * It is a list in the markup as well as on the page: a reader using a screen
+ * reader is told how many projects there are before hearing the first one.
+ *
+ * With no projects at all it renders nothing — no "coming soon", no empty
+ * grid (CLAUDE.md golden rule 1).
+ */
+import type { Project } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  /** Already localised, as `getProjects()` returns them. */
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+
+/** Below this many, one project per row; at it and above, the grid. */
+const GRID_FROM = 3;
+
+const asGrid = projects.length >= GRID_FROM;
+---
+
+{projects.length > 0 && (
+  <Section tone="paper" spacing="lg">
+    <Container>
+      <ul
+        class:list={[
+          'm-0 list-none p-0',
+          asGrid ? 'grid gap-6 md:grid-cols-2' : 'flex flex-col gap-8',
+        ]}
+      >
+        {projects.map((project) => (
+          <li class="flex">
+            <ProjectCard
+              project={project}
+              size={asGrid ? 'default' : 'feature'}
+              class="w-full"
+            />
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </Section>
+)}

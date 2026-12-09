@@ -6,6 +6,7 @@ import {
   localiseProject,
   localiseSource,
   localiseTimeline,
+  projectPath,
   sourceCitations,
   sourceIndex,
   sourceLabel,
@@ -397,6 +398,13 @@ describe('a source label', () => {
     expect(sourceLabel(source)).toBe(source.publisher);
     // No trailing space, and nothing standing in for the missing date.
     expect(sourceLabel(source)).toBe(sourceLabel(source).trim());
+  });
+});
+
+describe('a project URL', () => {
+  it('is the slug under /projects, in the reader’s language', () => {
+    expect(projectPath('whywaste', 'th')).toBe('/projects/whywaste');
+    expect(projectPath('whywaste', 'en')).toBe('/en/projects/whywaste');
   });
 });
 

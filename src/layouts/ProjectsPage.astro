@@ -1,0 +1,37 @@
+---
+/**
+ * The projects list, in whichever language the path says.
+ *
+ * Same shape as HomePage and AboutPage: `/projects` and `/en/projects` are
+ * one page read twice, so the order of the bands is decided once here and
+ * the two page files hold nothing.
+ *
+ * It is the only file on the page that talks to the content collections. The
+ * list takes plain localised projects, so it is a renderer with nothing to
+ * await and a test can hand it one project, three, or none.
+ */
+import ProjectList from '../components/sections/ProjectList.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import { routeFor } from '../data/routes';
+import { getLocale, useT } from '../i18n/utils';
+import { getProjects } from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+/** The Thai-canonical path, which is the key in src/data/routes.ts. */
+const PATH = '/projects';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const route = routeFor(PATH);
+if (!route) {
+  throw new Error(`src/data/routes.ts has no row for ${PATH}`);
+}
+
+const projects = await getProjects(locale);
+---
+
+<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+  <PageHero path={PATH} />
+  <ProjectList projects={projects} />
+</BaseLayout>

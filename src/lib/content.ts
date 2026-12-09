@@ -418,7 +418,19 @@ export async function getAwards(locale: Locale): Promise<Award[]> {
   return localiseAwards(await getCollection('awards'), await sources(locale), locale);
 }
 
-/** Every project written in this language. */
+/**
+ * Newest first, then by title.
+ *
+ * `year` is the year as this language counts it — 2568 in Thai, 2025 in
+ * English — so the numbers differ between the two tables but the order they
+ * put a list in is the same. Title breaks a tie so the list cannot reshuffle
+ * between builds when two projects share a year.
+ */
+function byNewest(a: Project, b: Project): number {
+  return b.year.localeCompare(a.year) || a.title.localeCompare(b.title);
+}
+
+/** Every project written in this language, newest first. */
 export async function getProjects(locale: Locale): Promise<Project[]> {
   const index = await sources(locale);
   const awards = new Map(
@@ -431,7 +443,8 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
 
   return entries
     .filter((entry) => entry.data.locale === locale)
-    .map((entry) => localiseProject(entry, index, awards, locale));
+    .map((entry) => localiseProject(entry, index, awards, locale))
+    .sort(byNewest);
 }
 
 /** One project, or undefined when this language does not have it. */

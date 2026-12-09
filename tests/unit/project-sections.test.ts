@@ -6,6 +6,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
 import ProjectCard from '../../src/components/sections/ProjectCard.astro';
+import ProjectList from '../../src/components/sections/ProjectList.astro';
 import MediaBox from '../../src/components/ui/MediaBox.astro';
 import type { Locale } from '../../src/i18n/utils';
 import en from '../../src/i18n/en.json';
@@ -148,5 +149,56 @@ describe('ProjectCard', () => {
 
     expect(whywaste('th').images).toBeUndefined();
     expect(html).toContain('bg-forest');
+  });
+});
+
+describe('ProjectList', () => {
+  /** Copies of the one real project, which is all the layout cares about. */
+  const many = (count: number): Project[] =>
+    Array.from({ length: count }, (_, index) => ({
+      ...whywaste('th'),
+      slug: `project-${index}`,
+      title: `โครงการที่ ${index + 1}`,
+    }));
+
+  it('renders nothing at all when there are no projects', async () => {
+    const html = await render(ProjectList, 'th', { projects: [] });
+
+    expect(html.trim()).toBe('');
+    expect(html.toLowerCase()).not.toContain('coming soon');
+  });
+
+  it('gives a short list the full measure, one project to a row', async () => {
+    for (const count of [1, 2]) {
+      const html = await render(ProjectList, 'th', { projects: many(count) });
+
+      expect(html, String(count)).toContain('md:flex-row');
+      expect(html, String(count)).not.toContain('md:grid-cols-2');
+    }
+  });
+
+  it('switches to two columns from the third project', async () => {
+    const html = await render(ProjectList, 'th', { projects: many(3) });
+
+    expect(html).toContain('md:grid-cols-2');
+    expect(html).not.toContain('md:flex-row');
+  });
+
+  it('shows every project, in the order it was given them', async () => {
+    const projects = many(3);
+    const html = await render(ProjectList, 'th', { projects });
+
+    const positions = projects.map((project) => html.indexOf(project.title));
+    expect(positions.every((at) => at >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it('is a list, so a screen reader counts the projects before reading one', async () => {
+    const html = await render(ProjectList, 'th', { projects: many(3) });
+
+    // One <li> per project. The badges inside a card are a list of their
+    // own, so the outer items are counted by the class the list gives them.
+    expect(html).toContain('<ul');
+    expect(html.split('<li class="flex">').length - 1).toBe(3);
   });
 });
