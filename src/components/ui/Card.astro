@@ -19,11 +19,20 @@ import type { HTMLAttributes } from 'astro/types';
 
 import { cx } from '../../lib/cx';
 import { externalAttrs } from '../../lib/links';
-import { cardTones, type CardTone } from './Card.variants';
+import {
+  cardBody,
+  cardMedia,
+  cardSizes,
+  cardTones,
+  type CardSize,
+  type CardTone,
+} from './Card.variants';
 import Heading from './Heading.astro';
 
 type CardProps = Omit<HTMLAttributes<'article'>, 'title'> & {
   tone?: CardTone;
+  /** See CardSize: `feature` puts the media beside the text from `md` up. */
+  size?: CardSize;
   /** Semantic level of the card title inside the page's heading order. */
   titleLevel?: 2 | 3 | 4;
   class?: string;
@@ -41,6 +50,7 @@ const {
   title,
   external = false,
   tone = 'paper',
+  size = 'default',
   titleLevel = 3,
   class: className,
   ...rest
@@ -51,7 +61,8 @@ const hasMedia = Astro.slots.has('media');
 
 <article
   class={cx(
-    'relative flex flex-col overflow-hidden rounded-media border border-line',
+    'relative flex overflow-hidden rounded-media border border-line',
+    cardSizes(size),
     'transition-colors duration-150',
     'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf',
     href && 'hover:border-leaf',
@@ -60,9 +71,13 @@ const hasMedia = Astro.slots.has('media');
   )}
   {...rest}
 >
-  {hasMedia && <slot name="media" />}
+  {hasMedia && (
+    <div class={cx(cardMedia(size))}>
+      <slot name="media" />
+    </div>
+  )}
 
-  <div class="flex flex-col gap-2 p-5">
+  <div class={cx('flex flex-col gap-2', cardBody(size))}>
     {title &&
       (href ? (
         <Heading level={titleLevel}>

@@ -22,7 +22,7 @@ import { badgeTones } from '../components/ui/Badge.variants';
 import Button from '../components/ui/Button.astro';
 import { buttonSizes, buttonVariants } from '../components/ui/Button.variants';
 import Card from '../components/ui/Card.astro';
-import { cardTones } from '../components/ui/Card.variants';
+import { cardSizes, cardTones } from '../components/ui/Card.variants';
 import Container from '../components/ui/Container.astro';
 import { containerSizes } from '../components/ui/Container.variants';
 import CtaBand from '../components/ui/CtaBand.astro';
@@ -675,6 +675,19 @@ const DEMO_TIMELINE = [
               no href: a plain card, not a link
             </p>
             <p>Enactus เป็นเครือข่ายนักศึกษาระดับโลก ปัจจุบันมีเครือข่ายใน 6 ทวีป</p>
+          </Card>
+        </div>
+
+        {/* The one-card layout: media beside the text from md up. */}
+        <div class="mt-4">
+          <Card size="feature" tone="mist" href={DEMO_HREF} title="CMU WhyWaste">
+            <div slot="media" class="aspect-video h-full w-full bg-forest p-6">
+              <LeafFrame size="fit" surface="dark" />
+            </div>
+            <p class="text-small text-ink-muted" lang="en">
+              size="feature" — {cardSizes('feature')}
+            </p>
+            <p>เปลี่ยนใบไม้แห้งที่เป็นเชื้อไฟป่า ให้เป็นจานและชามรักษ์โลก สร้างรายได้ให้ชุมชน</p>
           </Card>
         </div>
       </section>
