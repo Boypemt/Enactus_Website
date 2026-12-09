@@ -1,0 +1,152 @@
+/**
+ * The pieces the projects list is built from: the media box that stands in
+ * for a photo nobody has sent yet, and the card that carries one project.
+ */
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it } from 'vitest';
+
+import ProjectCard from '../../src/components/sections/ProjectCard.astro';
+import MediaBox from '../../src/components/ui/MediaBox.astro';
+import type { Locale } from '../../src/i18n/utils';
+import en from '../../src/i18n/en.json';
+import th from '../../src/i18n/th.json';
+import type { Project } from '../../src/lib/content';
+import { projectFor } from './content-fixtures';
+import leaf from './fixtures/leaf.png';
+
+const container = await AstroContainer.create();
+
+const url = (locale: Locale): string =>
+  locale === 'th' ? 'https://example.com/projects' : 'https://example.com/en/projects';
+
+const render = async (
+  Component: Parameters<AstroContainer['renderToString']>[0],
+  locale: Locale,
+  props: Record<string, unknown>,
+): Promise<string> =>
+  container.renderToString(Component, { props, request: new Request(url(locale)) });
+
+const whywaste = (locale: Locale): Project => projectFor('whywaste', locale);
+
+describe('MediaBox', () => {
+  it('shows the photo when there is one', async () => {
+    const html = await container.renderToString(MediaBox, {
+      props: { image: { src: leaf, alt: 'จานจากใบไม้' } },
+    });
+
+    expect(html).toContain('<img');
+    expect(html).toContain('จานจากใบไม้');
+    expect(html).not.toContain('bg-forest');
+  });
+
+  /**
+   * Golden rule 1 forbids filler, and this is not filler: it is the site's
+   * own leaf on its own green, drawn whole so it reads as a choice rather
+   * than as an image that failed to load.
+   */
+  it('falls back to the forest panel with the whole leaf, not a broken box', async () => {
+    const html = await container.renderToString(MediaBox, { props: {} });
+
+    expect(html).toContain('bg-forest');
+    expect(html).toContain('<svg');
+    expect(html).not.toContain('<img');
+    expect(html.toLowerCase()).not.toContain('coming soon');
+  });
+
+  it('keeps a shape either way, so nothing jumps when the photos arrive', async () => {
+    const withPhoto = await container.renderToString(MediaBox, {
+      props: { image: { src: leaf, alt: 'จาน' } },
+    });
+    const without = await container.renderToString(MediaBox, { props: {} });
+
+    expect(withPhoto).toContain('aspect-video');
+    expect(without).toContain('aspect-video');
+  });
+
+  it('takes another ratio', async () => {
+    expect(
+      await container.renderToString(MediaBox, { props: { ratio: 'square' } }),
+    ).toContain('aspect-square');
+  });
+});
+
+describe('ProjectCard', () => {
+  it('shows the project in the language of the path', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectCard, 'th', { project });
+
+    expect(html).toContain(project.title);
+    expect(html).toContain(project.summary);
+    expect(html).toContain(project.community.name);
+    expect(html).toContain(project.year);
+    expect(html).toContain(th['project.status.active']);
+  });
+
+  it('shows the English project with the English labels', async () => {
+    const project = whywaste('en');
+    const html = await render(ProjectCard, 'en', { project });
+
+    expect(html).toContain(project.year);
+    expect(html).toContain(en['project.status.active']);
+    expect(html).not.toContain(th['project.status.active']);
+  });
+
+  it('dates the project in the reader’s own era', async () => {
+    expect(whywaste('th').year).toBe('2568');
+    expect(whywaste('en').year).toBe('2025');
+  });
+
+  it('links to the project’s own page, localised', async () => {
+    expect(await render(ProjectCard, 'th', { project: whywaste('th') })).toContain(
+      'href="/projects/whywaste"',
+    );
+    expect(await render(ProjectCard, 'en', { project: whywaste('en') })).toContain(
+      'href="/en/projects/whywaste"',
+    );
+  });
+
+  /** Card's stretched link: a list of ten projects is ten tab stops. */
+  it('costs one tab stop', async () => {
+    const html = await render(ProjectCard, 'th', { project: whywaste('th') });
+
+    expect(html.match(/<a /g) ?? []).toHaveLength(1);
+  });
+
+  it('names the status in words, never by colour alone', async () => {
+    const project = whywaste('th');
+
+    for (const [status, key] of [
+      ['active', 'project.status.active'],
+      ['completed', 'project.status.completed'],
+      ['planned', 'project.status.planned'],
+    ] as const) {
+      const html = await render(ProjectCard, 'th', {
+        project: { ...project, status },
+      });
+      expect(html, status).toContain(th[key]);
+    }
+  });
+
+  it('puts its title at level 2 in the list, and takes another level', async () => {
+    const project = whywaste('th');
+
+    expect(await render(ProjectCard, 'th', { project })).toContain('<h2');
+    expect(await render(ProjectCard, 'th', { project, titleLevel: 3 })).toContain('<h3');
+  });
+
+  it('takes the feature size for a list with one project in it', async () => {
+    const project = whywaste('th');
+
+    expect(await render(ProjectCard, 'th', { project, size: 'feature' })).toContain(
+      'md:flex-row',
+    );
+    expect(await render(ProjectCard, 'th', { project })).not.toContain('md:flex-row');
+  });
+
+  it('shows the leaf panel while the project has no photo', async () => {
+    const html = await render(ProjectCard, 'th', { project: whywaste('th') });
+
+    expect(whywaste('th').images).toBeUndefined();
+    expect(html).toContain('bg-forest');
+  });
+});

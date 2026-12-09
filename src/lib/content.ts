@@ -19,7 +19,13 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 
-import { formatDate, formatMonthYear, formatYear, type Locale } from '../i18n/utils';
+import {
+  formatDate,
+  formatMonthYear,
+  formatYear,
+  localizePath,
+  type Locale,
+} from '../i18n/utils';
 
 /** A field written in both languages. */
 export interface Bilingual {
@@ -381,6 +387,14 @@ export function localiseTimeline(
       ),
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * Where a project's page lives, in the reader's language. One place, so the
+ * list, the card and getStaticPaths cannot disagree about the URL.
+ */
+export function projectPath(slug: string, locale: Locale): string {
+  return localizePath(`/projects/${slug}`, locale);
 }
 
 /* ------------------------------------------------- what a page actually calls */

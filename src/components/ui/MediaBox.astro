@@ -1,0 +1,46 @@
+---
+/**
+ * A project's photo, or the forest panel that stands in for one.
+ *
+ * Every place a project is shown needs the same answer to "there is no photo
+ * yet" (docs/CONTENT_GAPS.md item 3): a forest panel with the empty leaf
+ * centred in it. That answer was written out twice before this component — on
+ * the home page's featured project and again on the projects list — which is
+ * exactly the copied markup CLAUDE.md golden rule 3 forbids.
+ *
+ * The panel is not a "missing image" box and must not read as one: a single
+ * yellow line across a dark rectangle says the image failed to load, so the
+ * leaf is drawn whole, stem and all, on `surface="dark"` so the blade does
+ * not vanish into the forest behind it.
+ *
+ * The box always has a shape, photo or not, so a card is the same height
+ * either way and nothing jumps when the photos finally arrive.
+ */
+import { cx } from '../../lib/cx';
+import type { ImageSrc } from '../../lib/content';
+import LeafFrame from './LeafFrame.astro';
+import SmartImage from './SmartImage.astro';
+import { imageRatios, type ImageRatio } from './SmartImage.variants';
+
+interface Props {
+  /** The photo, where the project has one. */
+  image?: { src: ImageSrc; alt: string } | undefined;
+  /** The shape of the box. `fill` takes the shape of its parent instead. */
+  ratio?: ImageRatio;
+  /** For a photo above the fold. Everything else stays lazy. */
+  priority?: boolean;
+  class?: string;
+}
+
+const { image, ratio = 'video', priority = false, class: className } = Astro.props;
+---
+
+<div class={cx('overflow-hidden', imageRatios(ratio), className)}>
+  {image ? (
+    <SmartImage src={image.src} alt={image.alt} ratio="fill" priority={priority} />
+  ) : (
+    <div class="h-full w-full bg-forest p-6">
+      <LeafFrame size="fit" surface="dark" />
+    </div>
+  )}
+</div>

@@ -26,10 +26,17 @@ export const cardSizes = variants({
   feature: 'flex-col md:flex-row md:items-stretch',
 });
 
-/** The media box, which only `feature` sizes: half the card, side by side. */
+/**
+ * The media box, which only `feature` sizes: half the card, side by side.
+ *
+ * Side by side the two columns stretch to the taller of them, so the media
+ * drops its own aspect ratio at `md` and fills the column instead —
+ * otherwise a 16:9 box sits at the top of a taller card with white under it.
+ * On a phone it keeps the ratio it was given.
+ */
 export const cardMedia = variants({
   default: '',
-  feature: 'md:w-1/2 md:shrink-0',
+  feature: 'md:w-1/2 md:shrink-0 md:[&>*]:aspect-auto md:[&>*]:h-full',
 });
 
 /** The body. A feature card is the page's one card, so it breathes more. */
