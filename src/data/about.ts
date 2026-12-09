@@ -20,8 +20,25 @@ export interface AboutBlock {
   sourceIds: string[];
 }
 
+/**
+ * One of the four values Enactus names.
+ *
+ * `term` is the English word the network uses, kept apart from the label so
+ * the Thai page can show both — the label to read and the term it translates
+ * — while the English page shows the word once rather than twice over.
+ */
+export interface AboutValue {
+  label: Bilingual;
+  term: string;
+}
+
+export interface WorldwideBlock extends AboutBlock {
+  values: AboutValue[];
+}
+
 export interface AboutCopy {
   ourTeam: AboutBlock;
+  worldwide: WorldwideBlock;
 }
 
 export const about: AboutCopy = {
@@ -33,5 +50,21 @@ export const about: AboutCopy = {
       en: 'The team is supported by the CMU Student Development Division. Members come from several faculties, including Business Administration, with advisors from the Faculty of Science, the Student Development Division and the Faculty of Architecture.',
     },
     sourceIds: ['S5'],
+  },
+
+  worldwide: {
+    /** ⚠️ Thai heading written here; CONTENT.md says "Enactus worldwide". */
+    title: { th: 'Enactus ทั่วโลก', en: 'Enactus worldwide' },
+    body: {
+      th: 'ก่อตั้งปี 2518 (ค.ศ. 1975) เป็นองค์กรไม่แสวงหากำไรในสหรัฐอเมริกา ขยายสู่ต่างประเทศในปี 2538 (ค.ศ. 1995) มีสำนักงานประเทศ 33 แห่ง และนักศึกษา Enactus ทั่วโลกสร้างโครงการและธุรกิจมาแล้วกว่า 75,000 โครงการ',
+      en: 'Founded in 1975 as a US non-profit, Enactus expanded internationally in 1995. It has 33 independent country offices, and Enactus students worldwide have launched more than 75,000 projects and businesses.',
+    },
+    values: [
+      { label: { th: 'ความซื่อตรง', en: 'Integrity' }, term: 'Integrity' },
+      { label: { th: 'ความมุ่งมั่น', en: 'Passion' }, term: 'Passion' },
+      { label: { th: 'นวัตกรรม', en: 'Innovation' }, term: 'Innovation' },
+      { label: { th: 'การร่วมมือ', en: 'Collaboration' }, term: 'Collaboration' },
+    ],
+    sourceIds: ['S1', 'S2'],
   },
 };

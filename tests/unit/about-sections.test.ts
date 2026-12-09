@@ -9,6 +9,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import EnactusWorldwide from '../../src/components/sections/EnactusWorldwide.astro';
 import OurTeam from '../../src/components/sections/OurTeam.astro';
 import { about } from '../../src/data/about';
 import { site } from '../../src/data/site';
@@ -103,5 +104,70 @@ describe('our team', () => {
 
     expect(html).not.toContain('<ul');
     expect(html).not.toContain('<li');
+  });
+});
+
+describe('Enactus worldwide', () => {
+  const sources = (locale: Locale): Source[] =>
+    sourcesFor(about.worldwide.sourceIds, locale);
+
+  it('describes the network in the language of the path', async () => {
+    const thai = await render(EnactusWorldwide, 'th', { sources: sources('th') });
+    expect(thai).toContain(about.worldwide.title.th);
+    expect(thai).toContain(about.worldwide.body.th);
+
+    const english = await render(EnactusWorldwide, 'en', { sources: sources('en') });
+    expect(english).toContain(about.worldwide.body.en);
+    expect(english).not.toContain(about.worldwide.body.th);
+  });
+
+  it('lists all four values, as a list and not as cards', async () => {
+    const html = await render(EnactusWorldwide, 'th', { sources: sources('th') });
+
+    expect(about.worldwide.values).toHaveLength(4);
+    for (const value of about.worldwide.values) {
+      expect(html).toContain(value.label.th);
+    }
+    expect(html.split('<li').length - 1).toBe(4);
+    expect(html).not.toContain('rounded-media');
+    expect(html).not.toContain('shadow');
+  });
+
+  /**
+   * An English word sitting in Thai text has to say so, or a screen reader
+   * reads "Collaboration" with Thai phonetics.
+   */
+  it('marks the English term as English, and only on the Thai page', async () => {
+    const thai = await render(EnactusWorldwide, 'th', { sources: sources('th') });
+    for (const value of about.worldwide.values) {
+      expect(thai).toContain(value.term);
+    }
+    expect(thai.match(/lang="en"/g)).toHaveLength(4);
+
+    // On the English page the label already is that word; showing it twice
+    // would read "Integrity (Integrity)".
+    const english = await render(EnactusWorldwide, 'en', { sources: sources('en') });
+    expect(english).not.toContain('lang="en"');
+    expect(english).not.toContain('(Integrity)');
+  });
+
+  it('is not shouted: no all-caps value', async () => {
+    const html = await render(EnactusWorldwide, 'en', { sources: sources('en') });
+
+    for (const value of about.worldwide.values) {
+      expect(html).not.toContain(value.term.toUpperCase());
+    }
+  });
+
+  it('cites every source the claim rests on, on one line', async () => {
+    const list = sources('th');
+    const html = await render(EnactusWorldwide, 'th', { sources: list });
+
+    expect(list).toHaveLength(2);
+    for (const source of list) {
+      expect(html).toContain(`href="${source.url}"`);
+      expect(html).toContain(sourceLabel(source));
+    }
+    expect(html.match(new RegExp(th['source.label'], 'g'))).toHaveLength(1);
   });
 });
