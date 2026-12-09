@@ -1,0 +1,45 @@
+---
+/**
+ * The closing band of a content page: one question and the two pages that
+ * answer it. The home page ends with it, and so does /about.
+ *
+ * It is `CtaBand` with the copy and the tone, and nothing else. The centred
+ * measure, and which button variants the tone allows, belong to the
+ * primitive, so every page's call to action looks the same and only the words
+ * differ.
+ *
+ * The copy stays in src/data/home.ts because that is where docs/CONTENT.md
+ * approves it, under Home; task 08 asks for the same band on /about, and the
+ * same words in a second file would be the copy that drifts. It is this
+ * component, not the page, that decides a page cannot invent its own ending.
+ *
+ * The tone is `yellow-soft` rather than forest because the footer is forest:
+ * the two ran together into one dark block with no edge between them.
+ */
+import { home } from '../../data/home';
+import { getLocale, localizePath } from '../../i18n/utils';
+import CtaBand from '../ui/CtaBand.astro';
+
+interface Props {
+  /** Unique within the page it closes, so two bands could never clash. */
+  id?: string;
+}
+
+const { id = 'contact-cta' } = Astro.props;
+
+const locale = getLocale(Astro.url);
+const { title, body, actions } = home.cta;
+
+const items = actions.map((action) => ({
+  label: action.label[locale],
+  href: localizePath(action.path, locale),
+}));
+---
+
+<CtaBand
+  {id}
+  tone="yellow-soft"
+  title={title[locale]}
+  body={body[locale]}
+  actions={items}
+/>

@@ -16,9 +16,9 @@
  */
 import AudiencePaths from '../components/sections/AudiencePaths.astro';
 import AwardsStrip from '../components/sections/AwardsStrip.astro';
+import ContactCta from '../components/sections/ContactCta.astro';
 import FeaturedProject from '../components/sections/FeaturedProject.astro';
 import Hero from '../components/sections/Hero.astro';
-import HomeCta from '../components/sections/HomeCta.astro';
 import HowWeWork from '../components/sections/HowWeWork.astro';
 import WhatIsEnactus from '../components/sections/WhatIsEnactus.astro';
 import { home } from '../data/home';
@@ -50,5 +50,5 @@ const project = await getProject(home.featuredProject.slug, locale);
   <AudiencePaths />
   <FeaturedProject project={project} />
   <HowWeWork />
-  <HomeCta />
+  <ContactCta id="home-cta" />
 </BaseLayout>

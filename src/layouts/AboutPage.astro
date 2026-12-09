@@ -1,0 +1,56 @@
+---
+/**
+ * The about page, in whichever language the path says.
+ *
+ * Same shape as HomePage, for the same reason: `/about` and `/en/about` are
+ * one page read twice, so the order of the bands is decided once here and the
+ * two page files hold nothing. A second copy is how the two languages drift.
+ *
+ * It is also the only file on the page that talks to the content
+ * collections. The sections take plain localised objects, so each one is a
+ * renderer with nothing to await and a test can hand it whatever it wants to
+ * see; the copy itself the sections read from src/data/about.ts.
+ *
+ * The bands alternate yellow → paper → mist → paper → mist → yellow-soft, so
+ * no two neighbours share a background and the page has an edge at every
+ * join.
+ */
+import ContactCta from '../components/sections/ContactCta.astro';
+import EnactusThailand from '../components/sections/EnactusThailand.astro';
+import EnactusWorldwide from '../components/sections/EnactusWorldwide.astro';
+import OurJourney from '../components/sections/OurJourney.astro';
+import OurTeam from '../components/sections/OurTeam.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import { about } from '../data/about';
+import { routeFor } from '../data/routes';
+import { getLocale, useT } from '../i18n/utils';
+import { getSources, getTimeline } from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+/** The Thai-canonical path, which is the key in src/data/routes.ts. */
+const PATH = '/about';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const route = routeFor(PATH);
+if (!route) {
+  throw new Error(`src/data/routes.ts has no row for ${PATH}`);
+}
+
+const [team, worldwide, thailand, events] = await Promise.all([
+  getSources(about.ourTeam.sourceIds, locale),
+  getSources(about.worldwide.sourceIds, locale),
+  getSources(about.thailand.sourceIds, locale),
+  getTimeline(locale),
+]);
+---
+
+<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+  <PageHero path={PATH} />
+  <OurTeam sources={team} />
+  <EnactusWorldwide sources={worldwide} />
+  <EnactusThailand sources={thailand} />
+  <OurJourney events={events} />
+  <ContactCta id="about-cta" />
+</BaseLayout>
