@@ -5,11 +5,15 @@
  * leaf plates says more than any sentence here.
  *
  * **Without a photo** — which is where the site is today (docs/CONTENT_GAPS.md
- * item 3) — the media box is a forest panel with the leaf's midrib drawn
- * across it. It is not a second LeafFrame: the signature element is used once
- * per page and the hero has it (DESIGN_SYSTEM.md). This is the same curve
- * from the same shape module, on its own, so the page keeps one motif instead
- * of growing a placeholder box.
+ * item 3) — the media box is a forest panel with the empty leaf centred in it.
+ *
+ * It used to draw the midrib curve on its own, on the reasoning that the leaf
+ * is the hero's signature and belongs to one band per page. On review that
+ * read as a broken image: a single yellow line across a dark rectangle says
+ * "this failed to load", not "this is a placeholder". A whole leaf, stem and
+ * all, is legibly deliberate, which is what the panel is for. It is the same
+ * LeafFrame, on `surface="dark"` so the blade does not vanish into the
+ * forest panel behind it.
  *
  * The award badges are followed by the news pages behind them, deduplicated:
  * the three awards cite the same page more than once between them. A claim
@@ -19,7 +23,6 @@
  *
  * Renders nothing at all when the project is missing from this language.
  */
-import { LEAF_MIDRIB, LEAF_MIDRIB_WIDTH, LEAF_VIEWBOX } from '../ui/LeafFrame.shape';
 import { home } from '../../data/home';
 import { getLocale, localizePath } from '../../i18n/utils';
 import { sourceLabel, type Project, type Source } from '../../lib/content';
@@ -28,6 +31,7 @@ import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import Heading from '../ui/Heading.astro';
 import Icon from '../ui/Icon.astro';
+import LeafFrame from '../ui/LeafFrame.astro';
 import Section from '../ui/Section.astro';
 import SmartImage from '../ui/SmartImage.astro';
 import SourceLink from '../ui/SourceLink.astro';
@@ -46,12 +50,6 @@ const { action } = home.featuredProject;
 
 const photo = project?.images?.[0];
 
-/**
- * The panel shows the midrib at about a third of the height it has inside the
- * hero's leaf, so its stroke is tripled to carry the same visual weight.
- */
-const MOTIF_STROKE = LEAF_MIDRIB_WIDTH * 3;
-
 /** The awards cite some of the same pages; show each page once. */
 const sources: Source[] = [];
 for (const award of project?.awards ?? []) {
@@ -69,22 +67,8 @@ for (const award of project?.awards ?? []) {
           {photo ? (
             <SmartImage src={photo.src} alt={photo.alt} ratio="fill" />
           ) : (
-            <div class="h-full w-full bg-forest">
-              <svg
-                viewBox={LEAF_VIEWBOX}
-                class="h-full w-full"
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d={LEAF_MIDRIB}
-                  class="midrib"
-                  fill="none"
-                  stroke-width={MOTIF_STROKE}
-                  stroke-linecap="round"
-                />
-              </svg>
+            <div class="h-full w-full bg-forest p-6">
+              <LeafFrame size="fit" surface="dark" />
             </div>
           )}
         </div>
@@ -130,11 +114,3 @@ for (const award of project?.awards ?? []) {
     </Container>
   </Section>
 )}
-
-<style>
-  /* Yellow on forest, the same pairing the empty leaf uses: forest on forest
-     would be invisible. */
-  .midrib {
-    stroke: var(--color-yellow);
-  }
-</style>

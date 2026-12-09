@@ -353,14 +353,19 @@ describe('the featured project', () => {
   });
 
   /**
-   * The leaf is the hero's, once per page. With no photo this band shows the
-   * midrib on its own, which is a motif rather than a second signature.
+   * With no photo the panel shows the whole leaf, stem and all. The midrib on
+   * its own read as an image that had failed to load; a leaf reads as a
+   * placeholder somebody meant to put there. It is inverted for the forest
+   * panel behind it, or the blade would not be visible at all.
    */
-  it('shows the midrib panel, not a second leaf, while there is no photo', async () => {
+  it('shows the whole leaf, inverted for the dark panel, while there is no photo', async () => {
     const html = await render(FeaturedProject, 'th', { project: featured('th') });
 
+    expect(html).toContain(LEAF_OUTLINE);
     expect(html).toContain(LEAF_MIDRIB);
-    expect(html).not.toContain(LEAF_OUTLINE);
+    expect(html).toContain('blade-on-dark');
+    expect(html).toContain('stem-on-dark');
+    expect(html).toContain('midrib-on-fill-dark');
     expect(html).toContain('bg-forest');
     expect(html).not.toContain('<img');
     expect(html).not.toContain('<picture');

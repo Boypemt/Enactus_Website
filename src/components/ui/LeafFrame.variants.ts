@@ -17,6 +17,15 @@ export const leafSizes = variants({
   md: 'w-leaf-md',
   /** 480px: the hero on a wide screen. */
   lg: 'w-leaf-lg',
+  /**
+   * Fills the box it is given instead of carrying a width of its own, for a
+   * panel that has already decided its own shape — the featured project's
+   * placeholder. Setting both sides makes the component's `aspect-5/6` moot,
+   * which is the point: the SVG inside letterboxes the leaf with
+   * `preserveAspectRatio`, so it stays the right shape, centred, whatever
+   * shape the panel is.
+   */
+  fit: 'h-full w-full',
 });
 
 export type LeafSize = (typeof leafSizes.keys)[number];
