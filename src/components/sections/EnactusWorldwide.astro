@@ -16,7 +16,6 @@
 import { about } from '../../data/about';
 import { getLocale } from '../../i18n/utils';
 import { sourceCitations, type Source } from '../../lib/content';
-import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import SourceList from '../ui/SourceList.astro';
@@ -37,26 +36,24 @@ const { title, body, values } = about.worldwide;
 const showsTerm = locale === 'th';
 ---
 
-<Section tone="mist" spacing="lg" labelledBy={HEADING_ID}>
-  <Container>
-    <SectionHeader id={HEADING_ID} title={title[locale]} />
+<Section tone="mist" spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+  <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
 
-    <p class="mt-5 max-w-prose">{body[locale]}</p>
+  <p class="mt-5 max-w-prose">{body[locale]}</p>
 
-    <ul class="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
-      {values.map((value) => (
-        <li class="font-heading font-semibold">
-          {value.label[locale]}
-          {showsTerm && (
-            <span class="text-quiet font-body font-normal" lang="en">
-              {' '}
-              ({value.term})
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
+  <ul class="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+    {values.map((value) => (
+      <li class="font-heading font-semibold">
+        {value.label[locale]}
+        {showsTerm && (
+          <span class="text-quiet font-body font-normal" lang="en">
+            {' '}
+            ({value.term})
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
 
-    <SourceList class="mt-8" sources={sourceCitations(sources)} />
-  </Container>
+  <SourceList class="mt-8" sources={sourceCitations(sources)} />
 </Section>

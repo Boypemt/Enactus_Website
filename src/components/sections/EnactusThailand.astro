@@ -14,7 +14,6 @@
 import { about } from '../../data/about';
 import { getLocale } from '../../i18n/utils';
 import { sourceCitations, type Source } from '../../lib/content';
-import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import SourceList from '../ui/SourceList.astro';
@@ -32,19 +31,17 @@ const locale = getLocale(Astro.url);
 const { title, body, activitiesLead, activities } = about.thailand;
 ---
 
-<Section tone="paper" spacing="lg" labelledBy={HEADING_ID}>
-  <Container>
-    <SectionHeader id={HEADING_ID} title={title[locale]} />
+<Section tone="paper" spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+  <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
 
-    <p class="mt-5 max-w-prose">{body[locale]}</p>
+  <p class="mt-5 max-w-prose">{body[locale]}</p>
 
-    <p class="mt-5 max-w-prose">{activitiesLead[locale]}</p>
-    <ul class="mt-3 ml-6 flex list-disc flex-col gap-2">
-      {activities.map((activity) => (
-        <li>{activity[locale]}</li>
-      ))}
-    </ul>
+  <p class="mt-5 max-w-prose">{activitiesLead[locale]}</p>
+  <ul class="mt-3 ml-6 flex list-disc flex-col gap-2">
+    {activities.map((activity) => (
+      <li>{activity[locale]}</li>
+    ))}
+  </ul>
 
-    <SourceList class="mt-5" sources={sourceCitations(sources)} />
-  </Container>
+  <SourceList class="mt-5" sources={sourceCitations(sources)} />
 </Section>

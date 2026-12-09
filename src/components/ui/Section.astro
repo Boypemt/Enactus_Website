@@ -5,13 +5,22 @@
  * Pass `labelledBy` with the id of the heading inside, so the section is a
  * named landmark; without a name a <section> is not exposed as a region at
  * all, which is the right default for a band that is purely visual.
+ *
+ * `layout="side-heading"` is the one case where the band brings its own
+ * Container: the two columns *are* a division of the measure, so the grid and
+ * the measure cannot be split between this component and its caller. The
+ * heading goes in the named `heading` slot and everything else in the default
+ * one. Below `lg` the grid does not exist and the two slots are simply one
+ * after the other, which is the stacked layout exactly as it was.
  */
 import type { HTMLAttributes } from 'astro/types';
 
 import { cx } from '../../lib/cx';
+import Container from './Container.astro';
 import {
   sectionSpacing,
   sectionTones,
+  type SectionLayout,
   type SectionSpacing,
   type SectionTone,
 } from './Section.variants';
@@ -19,6 +28,8 @@ import {
 interface Props extends HTMLAttributes<'section'> {
   tone?: SectionTone;
   spacing?: SectionSpacing;
+  /** See SectionLayout. `side-heading` fills the `heading` slot as well. */
+  layout?: SectionLayout;
   id?: string;
   /** id of the heading that names this section. */
   labelledBy?: string;
@@ -28,11 +39,14 @@ interface Props extends HTMLAttributes<'section'> {
 const {
   tone = 'paper',
   spacing = 'lg',
+  layout = 'stacked',
   id,
   labelledBy,
   class: className,
   ...rest
 } = Astro.props;
+
+const sideHeading = layout === 'side-heading';
 ---
 
 <section
@@ -41,5 +55,21 @@ const {
   class={cx(sectionTones(tone), sectionSpacing(spacing), className)}
   {...rest}
 >
-  <slot />
+  {sideHeading ? (
+    <Container>
+      <div class="lg:grid lg:grid-cols-3 lg:items-start lg:gap-12">
+        <div class="lg:col-span-1">
+          <slot name="heading" />
+        </div>
+        {/* The content's first element carries the gap under the heading in
+            the stacked layout. Side by side there is nothing above it, so
+            that margin would push the column off the heading's top line. */}
+        <div class="lg:col-span-2 lg:[&>:first-child]:mt-0">
+          <slot />
+        </div>
+      </div>
+    </Container>
+  ) : (
+    <slot />
+  )}
 </section>

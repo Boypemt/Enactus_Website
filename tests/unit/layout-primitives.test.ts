@@ -95,3 +95,44 @@ describe('Section', () => {
     expect(html).toMatch(/class="[^"]*mt-0"/);
   });
 });
+
+describe('Section, laid out with the heading to the side', () => {
+  const sideHeading = async (): Promise<string> => {
+    const container = await AstroContainer.create();
+    return container.renderToString(Section, {
+      props: { layout: 'side-heading' },
+      slots: { heading: '<h2>ทีมของเรา</h2>', default: '<p>เนื้อหา</p>' },
+    });
+  };
+
+  it('shows the heading and the content, in that order', async () => {
+    const html = await sideHeading();
+
+    expect(html).toContain('ทีมของเรา');
+    expect(html).toContain('เนื้อหา');
+    expect(html.indexOf('ทีมของเรา')).toBeLessThan(html.indexOf('เนื้อหา'));
+  });
+
+  /** A third and two thirds, and only from lg up. */
+  it('splits the measure one to two, at lg and no sooner', async () => {
+    const html = await sideHeading();
+
+    expect(html).toContain('lg:grid-cols-3');
+    expect(html).toContain('lg:col-span-1');
+    expect(html).toContain('lg:col-span-2');
+    expect(html).toContain('lg:items-start');
+    // No unprefixed grid class: below lg there is no grid at all.
+    expect(html.replace(/lg:grid/g, '')).not.toContain('grid');
+  });
+
+  it('brings its own Container, because the columns divide the measure', async () => {
+    expect(await sideHeading()).toContain('max-w-6xl');
+  });
+
+  it('stays out of the way when the layout is the stacked default', async () => {
+    const html = await render(Section);
+
+    expect(html).not.toContain('lg:grid-cols-3');
+    expect(html).not.toContain('max-w-6xl');
+  });
+});

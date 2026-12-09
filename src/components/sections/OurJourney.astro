@@ -15,7 +15,6 @@
 import { about } from '../../data/about';
 import { getLocale } from '../../i18n/utils';
 import { sourceCitations, type TimelineItem as TimelineEvent } from '../../lib/content';
-import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Timeline from '../ui/Timeline.astro';
@@ -35,20 +34,18 @@ const { title } = about.journey;
 ---
 
 {events.length > 0 && (
-  <Section tone="mist" spacing="lg" labelledBy={HEADING_ID}>
-    <Container>
-      <SectionHeader id={HEADING_ID} title={title[locale]} />
+  <Section tone="mist" spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+    <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
 
-      <Timeline class="mt-8">
-        {events.map((event) => (
-          <TimelineItem
-            date={event.when}
-            title={event.title}
-            body={event.body}
-            sources={sourceCitations(event.sources)}
-          />
-        ))}
-      </Timeline>
-    </Container>
+    <Timeline class="mt-8">
+      {events.map((event) => (
+        <TimelineItem
+          date={event.when}
+          title={event.title}
+          body={event.body}
+          sources={sourceCitations(event.sources)}
+        />
+      ))}
+    </Timeline>
   </Section>
 )}
