@@ -36,9 +36,25 @@ export interface WorldwideBlock extends AboutBlock {
   values: AboutValue[];
 }
 
+/**
+ * The Thailand block. `body` is the paragraph, `activitiesLead` is the clause
+ * that introduces the three activities and `activities` are the three
+ * themselves.
+ *
+ * CONTENT.md writes all of it as one sentence. Splitting it at the clause
+ * boundary makes the three a real list, as the prompt asks, and changes no
+ * word: it is the same sentence with the final clause set as the list it
+ * already describes.
+ */
+export interface ThailandBlock extends AboutBlock {
+  activitiesLead: Bilingual;
+  activities: Bilingual[];
+}
+
 export interface AboutCopy {
   ourTeam: AboutBlock;
   worldwide: WorldwideBlock;
+  thailand: ThailandBlock;
 }
 
 export const about: AboutCopy = {
@@ -66,5 +82,24 @@ export const about: AboutCopy = {
       { label: { th: 'การร่วมมือ', en: 'Collaboration' }, term: 'Collaboration' },
     ],
     sourceIds: ['S1', 'S2'],
+  },
+
+  thailand: {
+    /** ⚠️ Thai heading written here; CONTENT.md says "Enactus in Thailand". */
+    title: { th: 'Enactus ในประเทศไทย', en: 'Enactus in Thailand' },
+    body: {
+      th: 'ในประเทศไทย มูลนิธิรากแก้วดำเนินงาน "โครงการรากแก้ว – Enactus" ให้มหาวิทยาลัยทั่วประเทศนำความรู้ของนักศึกษาและอาจารย์ไปพัฒนาชุมชน ทั้งด้านเศรษฐกิจ สังคม และสิ่งแวดล้อม ตามเป้าหมายการพัฒนาที่ยั่งยืน (SDGs)',
+      en: 'In Thailand, the Rakkaew Foundation runs the "Rakkaew – Enactus" programme, helping universities apply student and faculty knowledge to community development (economic, social and environmental) in line with the SDGs.',
+    },
+    activitiesLead: {
+      th: 'กิจกรรมหลักมี 3 อย่าง คือ',
+      en: 'Its three main activities are:',
+    },
+    activities: [
+      { th: 'เวิร์กช็อปพัฒนาทีม (EmpowerU)', en: 'team workshops (EmpowerU)' },
+      { th: 'การประกวดระดับประเทศ (National Exposition)', en: 'the National Exposition' },
+      { th: 'การแข่งขันระดับโลก (World Cup)', en: 'the global World Cup' },
+    ],
+    sourceIds: ['S3'],
   },
 };

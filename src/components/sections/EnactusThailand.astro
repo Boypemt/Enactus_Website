@@ -1,0 +1,56 @@
+---
+/**
+ * How the network works in Thailand, and the three things it runs.
+ *
+ * docs/CONTENT.md writes the whole block as one paragraph, ending with a
+ * clause that names three activities. Here that clause introduces a real
+ * `<ul>` and the three are its items. No word changes: a sentence that says
+ * "there are three" is easier to read as three lines than as a comma list,
+ * especially on a phone.
+ *
+ * The list is unordered because the three are not a sequence — the workshops
+ * are not step one of the World Cup.
+ */
+import { about } from '../../data/about';
+import { getLocale } from '../../i18n/utils';
+import { sourceLabel, type Source } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SourceList from '../ui/SourceList.astro';
+
+interface Props {
+  /** The sources named in `about.thailand.sourceIds`, already localised. */
+  sources: Source[];
+}
+
+const { sources } = Astro.props;
+
+const HEADING_ID = 'enactus-thailand-title';
+
+const locale = getLocale(Astro.url);
+const { title, body, activitiesLead, activities } = about.thailand;
+---
+
+<Section tone="paper" spacing="lg" labelledBy={HEADING_ID}>
+  <Container>
+    <SectionHeader id={HEADING_ID} title={title[locale]} />
+
+    <p class="mt-5 max-w-prose">{body[locale]}</p>
+
+    <p class="mt-5 max-w-prose">{activitiesLead[locale]}</p>
+    <ul class="mt-3 ml-6 flex list-disc flex-col gap-2">
+      {activities.map((activity) => (
+        <li>{activity[locale]}</li>
+      ))}
+    </ul>
+
+    <SourceList
+      class="mt-5"
+      sources={sources.map((source) => ({
+        href: source.url,
+        label: sourceLabel(source),
+      }))}
+    />
+  </Container>
+</Section>

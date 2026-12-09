@@ -9,6 +9,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import EnactusThailand from '../../src/components/sections/EnactusThailand.astro';
 import EnactusWorldwide from '../../src/components/sections/EnactusWorldwide.astro';
 import OurTeam from '../../src/components/sections/OurTeam.astro';
 import { about } from '../../src/data/about';
@@ -169,5 +170,57 @@ describe('Enactus worldwide', () => {
       expect(html).toContain(sourceLabel(source));
     }
     expect(html.match(new RegExp(th['source.label'], 'g'))).toHaveLength(1);
+  });
+});
+
+describe('Enactus in Thailand', () => {
+  const sources = (locale: Locale): Source[] =>
+    sourcesFor(about.thailand.sourceIds, locale);
+
+  it('describes the programme in the language of the path', async () => {
+    const thai = await render(EnactusThailand, 'th', { sources: sources('th') });
+    expect(thai).toContain(about.thailand.title.th);
+
+    const english = await render(EnactusThailand, 'en', { sources: sources('en') });
+    expect(english).toContain(about.thailand.title.en);
+    expect(english).not.toContain(about.thailand.activitiesLead.th);
+  });
+
+  /**
+   * CONTENT.md writes the block as one paragraph ending in a clause that
+   * names three activities. The clause introduces the list; the three are
+   * its items, in the order CONTENT.md gives them.
+   */
+  it('sets the three activities as a plain list, in order', async () => {
+    const html = await render(EnactusThailand, 'th', { sources: sources('th') });
+
+    expect(about.thailand.activities).toHaveLength(3);
+    expect(html).toContain(about.thailand.activitiesLead.th);
+    expect(html.split('<li').length - 1).toBe(3);
+
+    const positions = about.thailand.activities.map((activity) =>
+      html.indexOf(activity.th),
+    );
+    expect(positions.every((at) => at > -1)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  /** Three activities are not three steps, so the list is unordered. */
+  it('does not number them, because they are not a sequence', async () => {
+    const html = await render(EnactusThailand, 'th', { sources: sources('th') });
+
+    expect(html).toContain('<ul');
+    expect(html).not.toContain('<ol');
+  });
+
+  it('cites the page the claim rests on', async () => {
+    const list = sources('th');
+    const html = await render(EnactusThailand, 'th', { sources: list });
+
+    expect(list).toHaveLength(1);
+    for (const source of list) {
+      expect(html).toContain(`href="${source.url}"`);
+      expect(html).toContain(sourceLabel(source));
+    }
   });
 });
