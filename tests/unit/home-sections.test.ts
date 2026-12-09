@@ -166,6 +166,19 @@ describe('the awards strip', () => {
     expect(html).toContain(th['source.label']);
   });
 
+  /**
+   * One award is one claim, however many pages reported it: three awards mean
+   * three "ที่มา:" lines, not one per source.
+   */
+  it('gives each award a single source line, not one per source', async () => {
+    const list = awards('th');
+    const html = await render(AwardsStrip, 'th', { awards: list });
+
+    const citations = list.reduce((total, award) => total + award.sources.length, 0);
+    expect(citations).toBeGreaterThan(list.length);
+    expect(countOf(html, new RegExp(th['source.label'], 'g'))).toBe(list.length);
+  });
+
   it('is rows separated by a rule, not a grid of cards', async () => {
     const html = await render(AwardsStrip, 'th', { awards: awards('th') });
     expect(html).toContain('border-line');
@@ -228,7 +241,7 @@ describe('what Enactus is', () => {
     }
   });
 
-  it('links the sources the claim rests on', async () => {
+  it('links the sources the claim rests on, on one line', async () => {
     const list = sourcesFor('th');
     const html = await render(WhatIsEnactus, 'th', { sources: list });
 
@@ -237,6 +250,7 @@ describe('what Enactus is', () => {
       expect(html).toContain(`href="${source.url}"`);
       expect(html).toContain(sourceLabel(source));
     }
+    expect(countOf(html, new RegExp(th['source.label'], 'g'))).toBe(1);
   });
 });
 
@@ -338,17 +352,21 @@ describe('the featured project', () => {
     }
   });
 
-  /** Golden rule 8 again: the claim is checkable here, not only in the strip. */
-  it('links every source behind those awards, each one once', async () => {
+  /**
+   * The awards strip is a few hundred pixels up the same page and already
+   * cites every one of these. Golden rule 8 asks that the claim be checkable
+   * on the page, and it is — once, not twice.
+   */
+  it('leaves the citations to the awards strip above it', async () => {
     const project = featured('th');
     const html = await render(FeaturedProject, 'th', { project });
 
-    const cited = new Set(
-      project.awards.flatMap((award) => award.sources.map((source) => source.url)),
-    );
-    expect(cited.size).toBe(3);
-    for (const url of cited) {
-      expect(countOf(html, new RegExp(`href="${url}"`, 'g'))).toBe(1);
+    expect(project.awards.flatMap((award) => award.sources).length).toBeGreaterThan(0);
+    expect(html).not.toContain(th['source.label']);
+    for (const award of project.awards) {
+      for (const source of award.sources) {
+        expect(html).not.toContain(`href="${source.url}"`);
+      }
     }
   });
 

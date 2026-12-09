@@ -13,15 +13,17 @@
  * needs a name in the heading outline, so it reuses the nav label for the
  * achievements page rather than inventing a line of copy.
  *
- * Every row carries its own source links. That is golden rule 8: a claim that
- * the team won something is checkable here, not three pages away.
+ * Every row carries its own sources. That is golden rule 8: a claim that the
+ * team won something is checkable here, not three pages away. They are one
+ * "ที่มา:" line with the pages listed after it, not one labelled line each —
+ * an award cited by two news pages is still one award.
  */
 import { getLocale, useT } from '../../i18n/utils';
 import { sourceLabel, type Award } from '../../lib/content';
 import Badge from '../ui/Badge.astro';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
-import SourceLink from '../ui/SourceLink.astro';
+import SourceList from '../ui/SourceList.astro';
 
 interface Props {
   /** Already localised and newest first, as `getAwards()` returns them. */
@@ -57,9 +59,12 @@ const last = awards.length - 1;
             <Badge tone="neutral">{award.year}</Badge>
             <p class="font-heading font-semibold">{award.result}</p>
             <p class="text-small text-quiet">{award.event}</p>
-            {award.sources.map((source) => (
-              <SourceLink href={source.url} label={sourceLabel(source)} />
-            ))}
+            <SourceList
+              sources={award.sources.map((source) => ({
+                href: source.url,
+                label: sourceLabel(source),
+              }))}
+            />
           </li>
         ))}
       </ul>

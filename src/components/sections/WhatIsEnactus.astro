@@ -22,7 +22,7 @@ import { sourceLabel, type Source } from '../../lib/content';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
-import SourceLink from '../ui/SourceLink.astro';
+import SourceList from '../ui/SourceList.astro';
 
 interface Props {
   /** The sources named in `home.whatIsEnactus.sourceIds`, already localised. */
@@ -58,12 +58,12 @@ const termLang = locale === 'th' ? 'en' : undefined;
       ))}
     </dl>
 
-    {sources.length > 0 && (
-      <div class="mt-10 flex flex-col gap-1">
-        {sources.map((source) => (
-          <SourceLink href={source.url} label={sourceLabel(source)} />
-        ))}
-      </div>
-    )}
+    <SourceList
+      class="mt-10"
+      sources={sources.map((source) => ({
+        href: source.url,
+        label: sourceLabel(source),
+      }))}
+    />
   </Container>
 </Section>

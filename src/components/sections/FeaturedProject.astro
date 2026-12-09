@@ -15,17 +15,17 @@
  * LeafFrame, on `surface="dark"` so the blade does not vanish into the
  * forest panel behind it.
  *
- * The award badges are followed by the news pages behind them, deduplicated:
- * the three awards cite the same page more than once between them. A claim
- * that the team won
- * something is checkable wherever it is made (CLAUDE.md golden rule 8), and
- * that includes here, not only in the strip above.
+ * The awards are badges and nothing more. They were followed by the news
+ * pages behind them, which put the same three citations on the home page
+ * twice: the awards strip, a few hundred pixels up the same page, already
+ * carries them. Golden rule 8 asks that a claim be checkable on the page, and
+ * it is — once.
  *
  * Renders nothing at all when the project is missing from this language.
  */
 import { home } from '../../data/home';
 import { getLocale, localizePath } from '../../i18n/utils';
-import { sourceLabel, type Project, type Source } from '../../lib/content';
+import type { Project } from '../../lib/content';
 import Badge from '../ui/Badge.astro';
 import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
@@ -34,7 +34,6 @@ import Icon from '../ui/Icon.astro';
 import LeafFrame from '../ui/LeafFrame.astro';
 import Section from '../ui/Section.astro';
 import SmartImage from '../ui/SmartImage.astro';
-import SourceLink from '../ui/SourceLink.astro';
 
 interface Props {
   /** The featured project in this language, or undefined when there is none. */
@@ -49,14 +48,6 @@ const locale = getLocale(Astro.url);
 const { action } = home.featuredProject;
 
 const photo = project?.images?.[0];
-
-/** The awards cite some of the same pages; show each page once. */
-const sources: Source[] = [];
-for (const award of project?.awards ?? []) {
-  for (const source of award.sources) {
-    if (!sources.some((seen) => seen.url === source.url)) sources.push(source);
-  }
-}
 ---
 
 {project && (
@@ -92,14 +83,6 @@ for (const award of project?.awards ?? []) {
                 </li>
               ))}
             </ul>
-          )}
-
-          {sources.length > 0 && (
-            <div class="mt-3 flex flex-col gap-1">
-              {sources.map((source) => (
-                <SourceLink href={source.url} label={sourceLabel(source)} />
-              ))}
-            </div>
           )}
 
           <Button

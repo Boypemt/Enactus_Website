@@ -1,0 +1,49 @@
+---
+/**
+ * "ที่มา: <link>, <link>" — every page behind one claim, on a single line.
+ *
+ * Golden rule 8 says a claim carries its source. It does not say a claim with
+ * three sources carries three stacked "ที่มา:" lines, which is what rendering
+ * one SourceLink per source produced: the label repeated down the block and
+ * read as three separate claims rather than one claim with three citations.
+ *
+ * A source is always somewhere else, so every link here is external.
+ *
+ * With no sources it renders nothing at all, rather than a bare label with
+ * nothing after it (CLAUDE.md golden rule 1).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+import { getLocale, t } from '../../i18n/utils';
+import { cx } from '../../lib/cx';
+import TextLink from './TextLink.astro';
+
+export interface SourceListItem {
+  href: string;
+  /** What the source is, e.g. "ข่าว มช. 26 ก.ย. 2568". */
+  label: string;
+}
+
+interface Props extends HTMLAttributes<'p'> {
+  sources: SourceListItem[];
+  class?: string;
+}
+
+const { sources, class: className, ...rest } = Astro.props;
+
+const locale = getLocale(Astro.url);
+---
+
+{sources.length > 0 && (
+  <p class={cx('text-small text-quiet', className)} {...rest}>
+    {t(locale, 'source.label')}{' '}
+    {sources.map((source, index) => (
+      <>
+        {index > 0 && ', '}
+        <TextLink href={source.href} external>
+          {source.label}
+        </TextLink>
+      </>
+    ))}
+  </p>
+)}
