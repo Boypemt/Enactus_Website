@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import ProjectCard from '../../src/components/sections/ProjectCard.astro';
 import ProjectCommunity from '../../src/components/sections/ProjectCommunity.astro';
 import ProjectFacts from '../../src/components/sections/ProjectFacts.astro';
+import ProjectGallery from '../../src/components/sections/ProjectGallery.astro';
+import ProjectResults from '../../src/components/sections/ProjectResults.astro';
 import ProjectStory from '../../src/components/sections/ProjectStory.astro';
 import ProjectList from '../../src/components/sections/ProjectList.astro';
 import MediaBox from '../../src/components/ui/MediaBox.astro';
@@ -343,5 +345,72 @@ describe('the community block', () => {
     });
 
     expect(html).toContain('ต.บ้านซาง');
+  });
+});
+
+describe('the optional blocks', () => {
+  const source = {
+    id: 'S5',
+    title: 'ข่าวคณะบริหารธุรกิจ',
+    url: 'https://www.ba.cmu.ac.th/',
+    publisher: 'คณะบริหารธุรกิจ',
+  };
+
+  it('shows no results block at all until there are figures', async () => {
+    for (const results of [undefined, []]) {
+      const html = await render(ProjectResults, 'th', { results });
+
+      expect(html.trim(), String(results)).toBe('');
+      expect(html, String(results)).not.toContain(projectBlocks.results.th);
+    }
+  });
+
+  it('shows each figure with its own source once there are', async () => {
+    const results = [
+      { value: '1,200', label: 'กิโลกรัมใบไม้', source },
+      { value: '800', label: 'จาน', source },
+    ];
+    const html = await render(ProjectResults, 'th', { results });
+
+    expect(html).toContain(projectBlocks.results.th);
+    expect(html).toContain('1,200');
+    expect(html).toContain('กิโลกรัมใบไม้');
+    expect(html.split(`href="${source.url}"`).length - 1).toBe(2);
+  });
+
+  it('shows no gallery at all until there are photos', async () => {
+    for (const images of [undefined, []]) {
+      const html = await render(ProjectGallery, 'th', { images });
+
+      expect(html.trim(), String(images)).toBe('');
+      expect(html, String(images)).not.toContain(projectBlocks.photos.th);
+    }
+  });
+
+  it('shows the photos two to a row on a phone, lazily', async () => {
+    const images = [
+      { src: leaf, alt: 'ใบไม้แห้ง' },
+      { src: leaf, alt: 'จานจากใบไม้' },
+    ];
+    const html = await render(ProjectGallery, 'th', { images });
+
+    expect(html).toContain(projectBlocks.photos.th);
+    expect(html).toContain('grid-cols-2');
+    expect(html).toContain('md:grid-cols-3');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('ใบไม้แห้ง');
+    expect(html).toContain('จานจากใบไม้');
+  });
+
+  it('shows no empty headings on the project as it stands today', async () => {
+    const project = whywaste('th');
+
+    expect(project.results).toBeUndefined();
+    expect(project.images).toBeUndefined();
+
+    const results = await render(ProjectResults, 'th', { results: project.results });
+    const gallery = await render(ProjectGallery, 'th', { images: project.images });
+
+    expect(`${results}${gallery}`.trim()).toBe('');
   });
 });

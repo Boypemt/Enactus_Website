@@ -1,0 +1,34 @@
+---
+/**
+ * One award, stated the same way wherever it appears: the year, what the
+ * team was given, where, and the pages that say so.
+ *
+ * It exists because two bands show awards — the strip under the home hero and
+ * the recognition block on a project page — and an award is exactly the place
+ * where two copies of the same markup would drift apart. The wording rules
+ * live in the schema (a result may not claim a win), and the *shape* lives
+ * here, so neither page can state an award in its own way.
+ *
+ * The sources are one "ที่มา:" line, not one line per page: an award
+ * reported by two news sites is still one award.
+ */
+import { sourceCitations, type Award } from '../../lib/content';
+import Badge from '../ui/Badge.astro';
+import SourceList from '../ui/SourceList.astro';
+
+interface Props {
+  award: Award;
+  /** The event's place, where the band has room for it. */
+  showPlace?: boolean;
+}
+
+const { award, showPlace = false } = Astro.props;
+---
+
+<Badge tone="neutral">{award.year}</Badge>
+<p class="font-heading font-semibold">{award.result}</p>
+<p class="text-small text-quiet">
+  {award.event}
+  {showPlace && <span>, {award.place}</span>}
+</p>
+<SourceList sources={sourceCitations(award.sources)} />
