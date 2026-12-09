@@ -65,12 +65,19 @@ describe('TimelineItem', () => {
     expect(await container.renderToString(TimelineItem, { props })).toContain('<h3');
   });
 
-  it('draws the marker in the current colour, so it survives a dark band', async () => {
+  /**
+   * The dots are what the eye follows down the sequence, so they are the
+   * brand's green. Leaf is 1.9:1 on forest, so a dark band gets yellow
+   * instead; see tests/unit/contrast.test.ts for the measurements.
+   */
+  it('draws the marker in leaf, and in yellow on a dark band', async () => {
     const html = await container.renderToString(TimelineItem, { props });
 
-    expect(html).toContain('bg-current');
-    expect(html).toContain('text-quiet');
-    expect(html).not.toContain('bg-leaf');
+    expect(html).toContain('bg-leaf');
+    // `&` is escaped in an attribute; the browser parses the class back.
+    expect(html).toContain('.on-dark');
+    expect(html).toContain(']:bg-yellow');
+    expect(html).not.toContain('bg-current');
   });
 
   it('hides the marker from screen readers', async () => {
