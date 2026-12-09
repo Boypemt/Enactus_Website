@@ -5,11 +5,10 @@
  * flat list of labels, so `Bilingual` keeps each pair together and a value
  * cannot exist in one language only.
  *
- * Every sentence below is from docs/CONTENT.md → About. Nothing here is
- * written for the site (CLAUDE.md golden rule 1), with one exception, marked
- * ⚠️ on each block: CONTENT.md names the four blocks in English only, so the
- * Thai headings are plain renderings of those names and need confirming
- * (docs/CONTENT_GAPS.md item 16). They name a block; they make no claim.
+ * Every sentence below is from docs/CONTENT.md → About, the four block
+ * headings included: the team approved them in the review of PR #9 and they
+ * are written down there now, so nothing here is invented (CLAUDE.md golden
+ * rule 1).
  */
 import type { Bilingual } from './site';
 
@@ -67,7 +66,6 @@ export interface AboutCopy {
 
 export const about: AboutCopy = {
   ourTeam: {
-    /** ⚠️ Thai heading written here; CONTENT.md says "Our team". */
     title: { th: 'ทีมของเรา', en: 'Our team' },
     body: {
       th: 'ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ สมาชิกมาจากหลายคณะ เช่น คณะบริหารธุรกิจ และมีอาจารย์ที่ปรึกษาจากคณะวิทยาศาสตร์ กองพัฒนานักศึกษา และคณะสถาปัตยกรรมศาสตร์',
@@ -77,7 +75,6 @@ export const about: AboutCopy = {
   },
 
   worldwide: {
-    /** ⚠️ Thai heading written here; CONTENT.md says "Enactus worldwide". */
     title: { th: 'Enactus ทั่วโลก', en: 'Enactus worldwide' },
     body: {
       th: 'ก่อตั้งปี 2518 (ค.ศ. 1975) เป็นองค์กรไม่แสวงหากำไรในสหรัฐอเมริกา ขยายสู่ต่างประเทศในปี 2538 (ค.ศ. 1995) มีสำนักงานประเทศ 33 แห่ง และนักศึกษา Enactus ทั่วโลกสร้างโครงการและธุรกิจมาแล้วกว่า 75,000 โครงการ',
@@ -93,7 +90,6 @@ export const about: AboutCopy = {
   },
 
   thailand: {
-    /** ⚠️ Thai heading written here; CONTENT.md says "Enactus in Thailand". */
     title: { th: 'Enactus ในประเทศไทย', en: 'Enactus in Thailand' },
     body: {
       th: 'ในประเทศไทย มูลนิธิรากแก้วดำเนินงาน "โครงการรากแก้ว – Enactus" ให้มหาวิทยาลัยทั่วประเทศนำความรู้ของนักศึกษาและอาจารย์ไปพัฒนาชุมชน ทั้งด้านเศรษฐกิจ สังคม และสิ่งแวดล้อม ตามเป้าหมายการพัฒนาที่ยั่งยืน (SDGs)',
@@ -112,7 +108,6 @@ export const about: AboutCopy = {
   },
 
   journey: {
-    /** ⚠️ Thai heading written here; CONTENT.md says "Our journey". */
     title: { th: 'เส้นทางของเรา', en: 'Our journey' },
   },
 };
