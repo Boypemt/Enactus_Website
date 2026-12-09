@@ -26,6 +26,15 @@ const about = routeFor('/about');
 if (!about) throw new Error('src/data/routes.ts has no row for /about');
 
 describe('PageHero', () => {
+  /**
+   * The lead is two or three lines, and Chromium's Thai dictionary will break
+   * เครือข่าย after เครือ — both halves are words — which is where the line
+   * ended at most widths. Balanced lines take the break somewhere else.
+   */
+  it('balances the lead, so a Thai compound word is not split', async () => {
+    expect(await render('th')).toContain('text-balance');
+  });
+
   it('shows the route’s h1 and lead in the language of the path', async () => {
     const thai = await render('th');
     expect(thai).toContain(about.h1.th);
