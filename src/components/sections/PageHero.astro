@@ -1,0 +1,54 @@
+---
+/**
+ * The top of an inner page: the h1 and the lead, on yellow. Every page that
+ * is not the home page starts with this one.
+ *
+ * It is deliberately thin. The home page's Hero is the loud one — the yellow
+ * field with the LeafFrame, which DESIGN_SYSTEM.md gives to that page alone —
+ * and repeating any of it here would spend the same boldness twice. What is
+ * left is the band, the heading and one sentence.
+ *
+ * "Shorter than the home hero" comes from having less in it, not from a
+ * tighter band: the spacing is the same `md` step the home hero uses, so the
+ * two yellow bands agree, and this one ends sooner because it carries no
+ * kicker, no buttons and no leaf. A spacing step that existed for one
+ * component would be a token nobody else could use.
+ *
+ * It takes a path rather than strings so a page file stays a path and a
+ * layout: the h1 and the lead for every route are in src/data/routes.ts
+ * already, and the `<title>` is read from the same row.
+ */
+import { routeFor } from '../../data/routes';
+import { getLocale } from '../../i18n/utils';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  /** The Thai-canonical path, which is the key in src/data/routes.ts. */
+  path: string;
+}
+
+const { path } = Astro.props;
+
+/** One h1 per page, so one id is enough and every page can share it. */
+const HEADING_ID = 'page-title';
+
+const route = routeFor(path);
+if (!route) {
+  throw new Error(`src/data/routes.ts has no row for ${path}`);
+}
+
+const locale = getLocale(Astro.url);
+---
+
+<Section tone="yellow" spacing="md" labelledBy={HEADING_ID}>
+  <Container>
+    <SectionHeader
+      level={1}
+      id={HEADING_ID}
+      title={route.h1[locale]}
+      lead={route.lead[locale]}
+    />
+  </Container>
+</Section>
