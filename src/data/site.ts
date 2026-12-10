@@ -101,8 +101,23 @@ export interface Flags {
   showProjectStatus: boolean;
 }
 
+/**
+ * The university the team belongs to. It is named in the footer and in the
+ * `parentOrganization` of the home page's structured data, so a search engine
+ * reads "Enactus CMU" as part of CMU rather than as an unrelated body with a
+ * similar name.
+ *
+ * The URL is the university's own site: docs/CONTENT.md cites a page on it
+ * (sources S9), so this is not a guess about where CMU lives.
+ */
+export interface University {
+  name: Bilingual;
+  url: string;
+}
+
 export interface Site {
   social: SocialLinks;
+  university: University;
   recruitment: Recruitment;
   join: Join;
   about: About;
@@ -111,6 +126,14 @@ export interface Site {
 }
 
 export const site: Site = {
+  university: {
+    name: {
+      th: 'มหาวิทยาลัยเชียงใหม่',
+      en: 'Chiang Mai University',
+    },
+    url: 'https://www.cmu.ac.th',
+  },
+
   social: {
     /**
      * ⚠️ Not the page called "CMU Enactus": that one belongs to Central

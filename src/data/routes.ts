@@ -20,6 +20,13 @@ export interface SiteRoute {
   navKey: StringKey;
   /** What goes in <title> before the site name. */
   titleKey: StringKey;
+  /**
+   * The meta description: one plain sentence or two, 120-155 characters, for
+   * a search result and a link preview. It is written for that job rather
+   * than reused from `lead`, which is written to be read under the h1 and is
+   * often too short to fill a result.
+   */
+  descriptionKey: StringKey;
   /** The page's h1, from docs/CONTENT.md. */
   h1: Bilingual;
   /**
@@ -39,6 +46,7 @@ export const SITE_ROUTES: SiteRoute[] = [
     path: '/',
     navKey: 'nav.home',
     titleKey: 'site.name',
+    descriptionKey: 'meta.home',
     h1: {
       th: 'ใช้ธุรกิจสร้างรายได้ให้ชุมชน ควบคู่กับการดูแลสิ่งแวดล้อม',
       en: 'Building community income, caring for the environment',
@@ -52,6 +60,7 @@ export const SITE_ROUTES: SiteRoute[] = [
     path: '/about',
     navKey: 'nav.about',
     titleKey: 'nav.about',
+    descriptionKey: 'meta.about',
     h1: { th: 'เกี่ยวกับ Enactus CMU', en: 'About Enactus CMU' },
     lead: {
       th: 'ทีมนักศึกษาหลายคณะของมหาวิทยาลัยเชียงใหม่ ที่ทำโครงการร่วมกับชุมชนภายใต้เครือข่าย Enactus',
@@ -62,6 +71,7 @@ export const SITE_ROUTES: SiteRoute[] = [
     path: '/projects',
     navKey: 'nav.projects',
     titleKey: 'nav.projects',
+    descriptionKey: 'meta.projects',
     h1: { th: 'โครงการของเรา', en: 'Our projects' },
     lead: {
       th: 'โครงการที่ทีมทำร่วมกับชุมชน',
@@ -72,6 +82,7 @@ export const SITE_ROUTES: SiteRoute[] = [
     path: '/achievements',
     navKey: 'nav.achievements',
     titleKey: 'nav.achievements',
+    descriptionKey: 'meta.achievements',
     h1: { th: 'ผลงานและรางวัล', en: 'Achievements' },
     lead: {
       th: 'รางวัลและเวทีที่ทีมได้รับเลือก ทุกรายการมีลิงก์ข่าวต้นทาง',
@@ -82,6 +93,7 @@ export const SITE_ROUTES: SiteRoute[] = [
     path: '/join',
     navKey: 'nav.join',
     titleKey: 'nav.join',
+    descriptionKey: 'meta.join',
     h1: { th: 'ร่วมทีม Enactus CMU', en: 'Join Enactus CMU' },
     lead: {
       th: 'ทีมเปิดรับนักศึกษา มช. ที่อยากลงมือทำโครงการจริงกับชุมชน',
@@ -92,6 +104,7 @@ export const SITE_ROUTES: SiteRoute[] = [
     path: '/contact',
     navKey: 'nav.contact',
     titleKey: 'nav.contact',
+    descriptionKey: 'meta.contact',
     h1: { th: 'ติดต่อเรา', en: 'Contact us' },
     lead: {
       th: 'ชุมชน นักศึกษา และองค์กรที่สนใจ ติดต่อทีมได้ทางช่องทางด้านล่าง',

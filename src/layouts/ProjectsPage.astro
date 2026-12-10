@@ -31,7 +31,7 @@ if (!route) {
 const projects = await getProjects(locale);
 ---
 
-<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+<BaseLayout title={t(route.titleKey)} description={t(route.descriptionKey)}>
   <PageHero path={PATH} />
   <ProjectList projects={projects} />
 </BaseLayout>

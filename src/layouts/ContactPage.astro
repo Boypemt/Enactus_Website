@@ -48,7 +48,7 @@ const partnerSources = await Promise.all(
 );
 ---
 
-<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+<BaseLayout title={t(route.titleKey)} description={t(route.descriptionKey)}>
   <PageHero path={PATH} />
 
   <ContactChannels tone="mist" />

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SITE_ROUTES } from '../../src/data/routes';
 import en from '../../src/i18n/en.json';
 import th from '../../src/i18n/th.json';
 import {
@@ -12,8 +13,11 @@ import {
   isLocale,
   languageLabelKey,
   languageNameKey,
+  localeTags,
   locales,
   localizePath,
+  ogLocale,
+  otherLocales,
   switchLocalePath,
   t,
   useT,
@@ -267,5 +271,71 @@ describe('formatDate and formatMonthYear', () => {
   it('throws rather than printing "Invalid Date"', () => {
     expect(() => formatDate('not a date', 'th')).toThrow();
     expect(() => formatMonthYear('nonsense', 'en')).toThrow();
+  });
+});
+
+describe('language tags', () => {
+  it('gives every locale a tag that starts with its own code', () => {
+    for (const locale of locales) {
+      expect(localeTags[locale]).toMatch(new RegExp(`^${locale}-[A-Z]{2}$`));
+    }
+  });
+
+  it('writes og:locale with an underscore, as Facebook reads it', () => {
+    expect(ogLocale('th')).toBe('th_TH');
+    expect(ogLocale('en')).toBe('en_US');
+  });
+
+  it('lists the other language, and never the page its own', () => {
+    expect(otherLocales('th')).toEqual(['en']);
+    expect(otherLocales('en')).toEqual(['th']);
+
+    for (const locale of locales) {
+      expect(otherLocales(locale)).not.toContain(locale);
+      expect(otherLocales(locale)).toHaveLength(locales.length - 1);
+    }
+  });
+});
+
+describe('meta descriptions', () => {
+  /**
+   * The window a search result shows. Shorter than 120 and the result looks
+   * thin; past about 155 Google cuts the sentence off mid-word, which on a
+   * Thai page can cut inside a word that has no space in it at all.
+   */
+  const MIN = 120;
+  const MAX = 155;
+
+  it('gives every page one, written for the job', () => {
+    for (const route of SITE_ROUTES) {
+      expect(route.descriptionKey).toMatch(/^meta\./);
+    }
+  });
+
+  it('keeps every description inside the window a result shows', () => {
+    for (const route of SITE_ROUTES) {
+      for (const locale of locales) {
+        const description = t(locale, route.descriptionKey);
+
+        expect(description.length).toBeGreaterThanOrEqual(MIN);
+        expect(description.length).toBeLessThanOrEqual(MAX);
+      }
+    }
+  });
+
+  it('says something different about each page', () => {
+    for (const locale of locales) {
+      const descriptions = SITE_ROUTES.map((route) => t(locale, route.descriptionKey));
+
+      expect(new Set(descriptions).size).toBe(descriptions.length);
+    }
+  });
+
+  it('does not reuse the lead, which is written for under the h1', () => {
+    for (const route of SITE_ROUTES) {
+      for (const locale of locales) {
+        expect(t(locale, route.descriptionKey)).not.toBe(route.lead[locale]);
+      }
+    }
   });
 });

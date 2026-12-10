@@ -11,6 +11,8 @@
  */
 import '../styles/global.css';
 
+import { routeFor } from '../data/routes';
+import { site, socialChannels } from '../data/site';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
@@ -20,8 +22,20 @@ import {
   getLocale,
   localizePath,
   locales,
+  ogLocale,
+  otherLocales,
   useT,
 } from '../i18n/utils';
+import {
+  ancestorPaths,
+  breadcrumbSchema,
+  organizationSchema,
+  serialiseJsonLd,
+  type Crumb,
+  type JsonLd,
+} from '../lib/jsonld';
+import { ogImagePath } from '../lib/og';
+import { APPLE_TOUCH_ICON_SIZE } from '../pages/apple-touch-icon.png';
 import { THEME_COLOR } from '../lib/theme';
 
 interface Props {
@@ -29,13 +43,18 @@ interface Props {
   title: string;
   /** One sentence for search results and link previews. */
   description: string;
-  /** A share image, absolute or site-relative. Omitted until task 12. */
+  /**
+   * A share image, absolute or site-relative, if the page wants one that is
+   * not the card the build painted for it.
+   */
   image?: string | undefined;
+  /** What the share image shows, for a reader whose client describes it. */
+  imageAlt?: string | undefined;
   /** Keeps the page out of search results, e.g. the internal styleguide. */
   noindex?: boolean;
 }
 
-const { title, description, image, noindex = false } = Astro.props;
+const { title, description, image, imageAlt, noindex = false } = Astro.props;
 
 const locale = getLocale(Astro.url);
 const t = useT(locale);
@@ -71,7 +90,73 @@ const alternates = [
   { hreflang: 'x-default', href: absolute(localizePath(path, defaultLocale)) },
 ];
 
-const shareImage = image === undefined ? undefined : absolute(image);
+/**
+ * Share cards are 1200x630: the size Facebook, LINE and X all crop to, and
+ * the size the build renders. The numbers are published in the head because a
+ * scraper that has not fetched the image yet lays the card out from them.
+ */
+const SHARE_IMAGE_WIDTH = '1200';
+const SHARE_IMAGE_HEIGHT = '630';
+
+/**
+ * The card the build painted for this page, unless the page brought its own.
+ *
+ * A noindex page gets none: src/pages/og/[...path].png.ts paints a card for
+ * every page a search engine may keep, and nothing else, so pointing the 404
+ * page or the styleguide at one would be pointing at a file that is not there.
+ */
+const card = noindex ? image : (image ?? ogImagePath(path, locale));
+const shareImage = card === undefined ? undefined : absolute(card);
+const shareImageAlt = imageAlt ?? (shareImage === undefined ? undefined : t('og.alt'));
+
+/**
+ * The trail from the home page down to this one, in the page's own language.
+ *
+ * Ancestors are named from the route table; the page itself is named by the
+ * title it was given, which is how a project page — a path the table does not
+ * hold — still gets its own name. A path whose ancestor is not a page we know
+ * produces no trail at all: a made-up crumb would be a made-up fact.
+ */
+function crumbs(): Crumb[] {
+  const trail: Crumb[] = [];
+
+  for (const ancestor of ancestorPaths(path)) {
+    const isSelf = ancestor === path;
+    const route = routeFor(ancestor);
+    const name = isSelf ? title : route && t(route.navKey);
+    // A crumb we cannot name is a crumb we would have to invent, so the page
+    // gets no trail at all rather than a made-up one.
+    if (name === undefined) return [];
+
+    trail.push({ name, url: absolute(localizePath(ancestor, locale)) });
+  }
+
+  return trail;
+}
+
+/**
+ * What the page tells a search engine in machine-readable form: who the team
+ * is on the home page, and where the page sits on every page below it.
+ *
+ * A noindex page says nothing: it is asking not to be kept at all.
+ */
+const schemas: JsonLd[] = [];
+
+if (!noindex) {
+  if (path === '/') {
+    schemas.push(
+      organizationSchema({
+        name: siteName,
+        url: absolute(localizePath('/', locale)),
+        parent: { name: site.university.name[locale], url: site.university.url },
+        sameAs: socialChannels().map((channel) => channel.href),
+      }),
+    );
+  } else {
+    const breadcrumbs = breadcrumbSchema(crumbs());
+    if (breadcrumbs) schemas.push(breadcrumbs);
+  }
+}
 ---
 
 <html lang={locale}>
@@ -88,18 +173,56 @@ const shareImage = image === undefined ? undefined : absolute(image);
 
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
+    {/*
+      The icon set. A browser that understands the SVG takes it and scales it
+      to whatever it needs; the .ico is there for one that does not, and for
+      the bare request for /favicon.ico that arrives before any markup is read.
+      All of them are the leaf, built from the same path the hero draws.
+    */}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link
+      rel="apple-touch-icon"
+      sizes={`${APPLE_TOUCH_ICON_SIZE}x${APPLE_TOUCH_ICON_SIZE}`}
+      href="/apple-touch-icon.png"
+    />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content={THEME_COLOR} />
     <meta name="generator" content={Astro.generator} />
 
+    {/*
+      The share card. og: is what Facebook and LINE read; the twitter: tags are
+      what X reads, and it falls back to the og: ones for everything it is not
+      given, so only the card type has to be repeated here.
+
+      og:locale:alternate tells a reader's app that the other language exists,
+      which is the same promise the hreflang links above make to a crawler.
+    */}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={documentTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={locale === 'th' ? 'th_TH' : 'en_US'} />
-    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta property="og:locale" content={ogLocale(locale)} />
+
+    {otherLocales(locale).map((other) => (
+      <meta property="og:locale:alternate" content={ogLocale(other)} />
+    ))}
+
+    {shareImage && (
+      <Fragment>
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:width" content={SHARE_IMAGE_WIDTH} />
+        <meta property="og:image:height" content={SHARE_IMAGE_HEIGHT} />
+        {shareImageAlt && <meta property="og:image:alt" content={shareImageAlt} />}
+      </Fragment>
+    )}
+
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={serialiseJsonLd(schema)} />
+    ))}
 
     <slot name="head" />
   </head>

@@ -1,6 +1,10 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+
+import { defaultLocale, locales } from './src/i18n/utils';
+import { isPublicPage, LOCALE_TAGS } from './src/lib/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
@@ -26,12 +30,28 @@ export default defineConfig({
    * plain .ts file. See the comment there.
    */
   i18n: {
-    defaultLocale: 'th',
-    locales: ['th', 'en'],
+    defaultLocale,
+    locales: [...locales],
     routing: {
       prefixDefaultLocale: false,
     },
   },
+
+  integrations: [
+    /**
+     * One sitemap for both languages. The `i18n` option is what makes each
+     * entry carry an `xhtml:link` for every language it exists in, so a search
+     * engine knows `/about` and `/en/about` are the same page rather than two
+     * competing ones.
+     *
+     * Which pages are published, and under which hreflang tags, is decided in
+     * src/lib/sitemap.ts so that both have tests.
+     */
+    sitemap({
+      i18n: { defaultLocale, locales: LOCALE_TAGS },
+      filter: isPublicPage,
+    }),
+  ],
 
   vite: {
     plugins: [tailwindcss()],

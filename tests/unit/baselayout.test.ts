@@ -1,7 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import { site, socialChannels } from '../../src/data/site';
+import { t } from '../../src/i18n/utils';
 import BaseLayout from '../../src/layouts/BaseLayout.astro';
+import { OG_HEIGHT, OG_WIDTH } from '../../src/lib/og';
 import { THEME_COLOR } from '../../src/lib/theme';
 
 const PROPS = { title: 'เกี่ยวกับเรา', description: 'คำอธิบายหน้านี้' };
@@ -75,6 +78,15 @@ describe('BaseLayout', () => {
     expect(html).toContain('hreflang="en" href="https://enactus-cmu.example/en"');
   });
 
+  it('offers the leaf as an SVG icon, an .ico and a home-screen icon', async () => {
+    const html = await renderAt('https://enactus-cmu.example/');
+
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
+    expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="32x32">');
+    expect(html).toContain('href="/apple-touch-icon.png"');
+    expect(html).toContain('<link rel="manifest" href="/site.webmanifest">');
+  });
+
   it('tints the browser chrome with the yellow token, never a written hex', async () => {
     const html = await renderAt('https://enactus-cmu.example/');
     expect(html).toContain(`<meta name="theme-color" content="${THEME_COLOR}">`);
@@ -91,9 +103,16 @@ describe('BaseLayout', () => {
     expect(hidden).toContain('<meta name="robots" content="noindex, nofollow">');
   });
 
-  it('shares an absolute image only when the page gives one', async () => {
-    expect(await renderAt('https://enactus-cmu.example/about')).not.toContain('og:image');
+  it('shares the card the build painted for this page, absolutely', async () => {
+    expect(await renderAt('https://enactus-cmu.example/about')).toContain(
+      '<meta property="og:image" content="https://enactus-cmu.example/og/about.png">',
+    );
+    expect(await renderAt('https://enactus-cmu.example/en/about')).toContain(
+      '<meta property="og:image" content="https://enactus-cmu.example/og/en/about.png">',
+    );
+  });
 
+  it('lets a page bring an image of its own instead', async () => {
     const shared = await renderAt('https://enactus-cmu.example/about', {
       ...PROPS,
       image: '/share.png',
@@ -101,6 +120,170 @@ describe('BaseLayout', () => {
     expect(shared).toContain(
       '<meta property="og:image" content="https://enactus-cmu.example/share.png">',
     );
+  });
+
+  it('points a noindex page at no card, because none is painted for it', async () => {
+    const hidden = await renderAt('https://enactus-cmu.example/styleguide', {
+      ...PROPS,
+      noindex: true,
+    });
+    expect(hidden).not.toContain('og:image');
+  });
+
+  it('describes the card with the page title, description and site name', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about');
+
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain('<meta property="og:site_name" content="Enactus CMU">');
+    expect(html).toContain(
+      '<meta property="og:title" content="เกี่ยวกับเรา — Enactus CMU">',
+    );
+    expect(html).toContain('<meta property="og:description" content="คำอธิบายหน้านี้">');
+    expect(html).toContain(
+      '<meta property="og:url" content="https://enactus-cmu.example/about">',
+    );
+  });
+
+  it('names the page language and the one it is not, the way Facebook writes them', async () => {
+    const thai = await renderAt('https://enactus-cmu.example/about');
+    expect(thai).toContain('<meta property="og:locale" content="th_TH">');
+    expect(thai).toContain('<meta property="og:locale:alternate" content="en_US">');
+
+    const english = await renderAt('https://enactus-cmu.example/en/about');
+    expect(english).toContain('<meta property="og:locale" content="en_US">');
+    expect(english).toContain('<meta property="og:locale:alternate" content="th_TH">');
+  });
+
+  it('publishes the card size, which a scraper lays out from before it fetches', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about');
+
+    expect(html).toContain(`<meta property="og:image:width" content="${OG_WIDTH}">`);
+    expect(html).toContain(`<meta property="og:image:height" content="${OG_HEIGHT}">`);
+  });
+
+  it('describes the card in the language of the page it belongs to', async () => {
+    expect(await renderAt('https://enactus-cmu.example/about')).toContain(
+      `<meta property="og:image:alt" content="${t('th', 'og.alt')}">`,
+    );
+    expect(await renderAt('https://enactus-cmu.example/en/about')).toContain(
+      `<meta property="og:image:alt" content="${t('en', 'og.alt')}">`,
+    );
+  });
+
+  it('lets a page describe its own image', async () => {
+    const described = await renderAt('https://enactus-cmu.example/about', {
+      ...PROPS,
+      image: '/share.png',
+      imageAlt: 'การ์ดของหน้าเกี่ยวกับเรา',
+    });
+    expect(described).toContain(
+      '<meta property="og:image:alt" content="การ์ดของหน้าเกี่ยวกับเรา">',
+    );
+  });
+
+  it('asks for the big card only when there is an image to fill it', async () => {
+    expect(await renderAt('https://enactus-cmu.example/about')).toContain(
+      '<meta name="twitter:card" content="summary_large_image">',
+    );
+
+    const hidden = await renderAt('https://enactus-cmu.example/styleguide', {
+      ...PROPS,
+      noindex: true,
+    });
+    expect(hidden).toContain('<meta name="twitter:card" content="summary">');
+  });
+
+  /** Every ld+json node on the page, parsed. */
+  const schemasOf = (html: string): Record<string, unknown>[] =>
+    [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+      (match) => JSON.parse(match[1] ?? '{}') as Record<string, unknown>,
+    );
+
+  it('introduces the team on the home page, inside the university', async () => {
+    const [schema, ...rest] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+
+    expect(rest).toHaveLength(0);
+    expect(schema).toMatchObject({
+      '@type': 'Organization',
+      name: 'Enactus CMU',
+      url: 'https://enactus-cmu.example/',
+      parentOrganization: { '@type': 'CollegeOrUniversity' },
+    });
+  });
+
+  it('names the university in the language of the page', async () => {
+    const [thai] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+    const [english] = schemasOf(await renderAt('https://enactus-cmu.example/en'));
+
+    expect(thai).toMatchObject({
+      parentOrganization: { name: site.university.name.th },
+    });
+    expect(english).toMatchObject({
+      parentOrganization: { name: site.university.name.en },
+    });
+  });
+
+  it('claims no social accounts while the team has given us none', async () => {
+    const [schema] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+
+    expect(socialChannels()).toHaveLength(0);
+    expect(schema).not.toHaveProperty('sameAs');
+  });
+
+  it('gives an inner page a trail, not another Organization', async () => {
+    const [schema, ...rest] = schemasOf(
+      await renderAt('https://enactus-cmu.example/about'),
+    );
+
+    expect(rest).toHaveLength(0);
+    expect(schema).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { position: 1, name: t('th', 'nav.home'), item: 'https://enactus-cmu.example/' },
+        {
+          position: 2,
+          name: 'เกี่ยวกับเรา',
+          item: 'https://enactus-cmu.example/about',
+        },
+      ],
+    });
+  });
+
+  it('builds the trail of a page the route table does not hold', async () => {
+    const [schema] = schemasOf(
+      await renderAt('https://enactus-cmu.example/projects/whywaste', {
+        title: 'CMU WhyWaste',
+        description: 'คำอธิบาย',
+      }),
+    );
+
+    expect(schema?.itemListElement).toMatchObject([
+      { position: 1, item: 'https://enactus-cmu.example/' },
+      { position: 2, item: 'https://enactus-cmu.example/projects' },
+      {
+        position: 3,
+        name: 'CMU WhyWaste',
+        item: 'https://enactus-cmu.example/projects/whywaste',
+      },
+    ]);
+  });
+
+  it('keeps the English trail in English paths', async () => {
+    const [schema] = schemasOf(await renderAt('https://enactus-cmu.example/en/about'));
+
+    expect(schema?.itemListElement).toMatchObject([
+      { name: t('en', 'nav.home'), item: 'https://enactus-cmu.example/en' },
+      { item: 'https://enactus-cmu.example/en/about' },
+    ]);
+  });
+
+  it('says nothing about a page that asks not to be kept', async () => {
+    const hidden = await renderAt('https://enactus-cmu.example/styleguide', {
+      ...PROPS,
+      noindex: true,
+    });
+
+    expect(schemasOf(hidden)).toHaveLength(0);
   });
 
   it('renders the page into a <main id="main"> for the skip link to land on', async () => {
