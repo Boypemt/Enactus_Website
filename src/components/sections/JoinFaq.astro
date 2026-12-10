@@ -1,0 +1,48 @@
+---
+/**
+ * The questions a student asks before joining, as a native `<details>` list.
+ *
+ * It is a renderer: the page hands it the rows that have an answer, already
+ * localised and with their sources resolved (`answeredFaq` in
+ * src/lib/join.ts). Two of the three questions docs/CONTENT.md lists are
+ * waiting on the team, so they are not here — a row that opens onto nothing
+ * would be worse than no row (docs/CONTENT_GAPS.md item 12).
+ *
+ * With no answered question at all the band does not render, rather than
+ * showing a heading above an empty list.
+ */
+import { join } from '../../data/join';
+import { getLocale } from '../../i18n/utils';
+import type { Citation } from '../../lib/content';
+import Accordion from '../ui/Accordion.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import type { SectionTone } from '../ui/Section.variants';
+
+/** One row, as the page has already prepared it. */
+export interface JoinFaqItem {
+  q: string;
+  a: string;
+  sources: Citation[];
+}
+
+interface Props {
+  tone: SectionTone;
+  items: JoinFaqItem[];
+}
+
+const { tone, items } = Astro.props;
+
+const HEADING_ID = 'join-faq-title';
+
+const locale = getLocale(Astro.url);
+---
+
+{items.length > 0 && (
+  <Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+    <SectionHeader slot="heading" id={HEADING_ID} title={join.faq.title[locale]} />
+
+    {/* No top margin: the gap is SideHeading's own. */}
+    <Accordion items={items} />
+  </Section>
+)}

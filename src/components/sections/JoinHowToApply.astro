@@ -1,0 +1,97 @@
+---
+/**
+ * How to apply, in whichever of its three states the data puts it in: the
+ * recruitment form, or the team's channels, or the contact page.
+ *
+ * `joinCta` (src/lib/join.ts) decides which, so the chain docs/CONTENT.md
+ * writes is one pure function and not a tangle of conditions in markup. This
+ * component renders whichever answer it is handed, and all three end in
+ * something a reader can do — which is the point of the chain.
+ *
+ * The channels state reuses `ContactChannel`, the same row the contact page
+ * shows (CLAUDE.md golden rule 3): the reader's question is the same one, so
+ * the rows, the tap targets and the words on them are the same too.
+ *
+ * The note above those rows is the team's own line when they have given us
+ * one, and the approved default from docs/CONTENT.md when they have not.
+ */
+import { join } from '../../data/join';
+import { getLocale, localizePath } from '../../i18n/utils';
+import { channelRow } from '../../lib/channels';
+import { joinCta, type JoinCta } from '../../lib/join';
+import { ctaRoute } from '../../data/routes';
+import type { SectionTone } from '../ui/Section.variants';
+import Button from '../ui/Button.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import ContactChannel from './ContactChannel.astro';
+
+interface Props {
+  tone: SectionTone;
+  /** Defaults to the site data, so a test can ask for any of the three. */
+  cta?: JoinCta;
+}
+
+const { tone, cta = joinCta() } = Astro.props;
+
+const HEADING_ID = 'join-apply-title';
+
+const locale = getLocale(Astro.url);
+const { title, formLabel, followNote, contactNote, contactLabel } = join.apply;
+
+const note = cta.kind === 'channels' ? (cta.note ?? followNote) : null;
+const rows =
+  cta.kind === 'channels'
+    ? cta.channels.map((channel) => channelRow(channel, locale))
+    : [];
+---
+
+<Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+  <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
+
+  {/* Whatever the state, the first element carries no top margin of its own:
+      the gap above it is SideHeading's (src/components/ui/SideHeading.astro). */}
+  {cta.kind === 'form' && (
+    <Button href={cta.href} external size="lg">
+      {formLabel[locale]}
+    </Button>
+  )}
+
+  {cta.kind === 'channels' && (
+    <div>
+      <p class="max-w-prose">{note?.[locale]}</p>
+
+      <ul class="mt-6 flex list-none flex-col gap-0 p-0">
+        {rows.map((row, index) => (
+          <li
+            class:list={[
+              'py-6 first:pt-0 last:pb-0',
+              index > 0 && 'border-t border-line',
+            ]}
+          >
+            <ContactChannel {row} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {/* Only in this state. With a form or a set of channels the heading and
+      the button already say what to do, and a line telling the reader to ask
+      about the next round would contradict a form that is open now. */}
+  {cta.kind === 'contact' && (
+    <div>
+      {/* ⚠️ Measured at 360px. The base layer's `text-wrap: pretty` broke this
+          line inside รับสมัคร — "ถามรอบรับ / สมัครได้" — which reads as two
+          unrelated words. Balancing it moves the break to the space after
+          ติดต่อทีม and keeps รอบรับสมัคร whole. It is two lines on a phone,
+          which is what balance is for (DESIGN_SYSTEM.md → Thai line breaks),
+          and it changes no word of the approved copy. */}
+      <p class="max-w-prose text-balance">{contactNote[locale]}</p>
+
+      <Button href={localizePath(ctaRoute().path, locale)} size="lg" class="mt-6">
+        {contactLabel[locale]}
+      </Button>
+    </div>
+  )}
+</Section>

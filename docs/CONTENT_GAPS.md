@@ -19,6 +19,7 @@ The site works without these items. When one arrives, add it as data (see `docs/
 | 13 | Domain name (e.g. enactuscmu.com or a cmu.ac.th subdomain) | Vercel + `site` in `astro.config` | No (the vercel.app domain works) |
 | 14 | Approval from team lead / advisor to publish the site publicly | — | **Yes** |
 | 15 | Is CMU WhyWaste still running? The `status` of the project is set to `active` because the team competed with it in Sep 2025; CONTENT.md does not say. Nothing shows it: the flag `showProjectStatus` is false, so neither the card badge nor the facts-row cell renders. | `src/content/projects/whywaste.{th,en}.md` → `status`, flag `showProjectStatus` | No (hidden until confirmed) |
+| 18 | The "Who can join" line. CONTENT.md marks it ⚠️ TEAM and drafts "นักศึกษา มช. ทุกคณะ ทุกชั้นปี / CMU students from any faculty and year", so nothing is shown yet. | `src/data/site.ts` → `join.whoCanJoin` | No (the block stays hidden) |
 
 ## Answered
 
@@ -26,3 +27,4 @@ The site works without these items. When one arrives, add it as data (see `docs/
 |---|---|---|
 | 16 | The four Thai headings on the About page | Approved as written in the review of PR #9: ทีมของเรา, Enactus ทั่วโลก, Enactus ในประเทศไทย, เส้นทางของเรา. They are in `docs/CONTENT.md` → About, and `src/data/about.ts` no longer marks them. |
 | 17 | The Thai field labels and block headings on the project pages | Approved as written in the review of PR #10: ปี, สถานะ and the three status words, and ปัญหา, วิธีการของเรา, ชุมชนที่ร่วมงาน, ผลลัพธ์, รางวัลและเวที, ภาพจากโครงการ. They are in `docs/CONTENT.md` — the labels in Global, the headings under Projects. |
+| 19 | The four Thai block headings on the join page | Approved as written in the review of PR #14: สิ่งที่จะได้ทำและได้เรียนรู้, ใครสมัครได้, วิธีสมัครร่วมทีม, คำถามที่พบบ่อย, with their English pairs. They are in `docs/CONTENT.md` → Join us, and `src/data/join.ts` no longer marks them. |

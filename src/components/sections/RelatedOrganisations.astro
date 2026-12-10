@@ -1,0 +1,108 @@
+---
+/**
+ * The two organisations behind the team: the CMU Student Development
+ * Division, which supports it, and the Rakkaew Foundation, which runs the
+ * national Rakkaew – Enactus programme.
+ *
+ * They are **names and links, never logos**: nobody has given written
+ * permission to show another organisation's mark (CLAUDE.md golden rule 7).
+ *
+ * Each one shows only the details that are printed on a page somebody can
+ * open, and each shows **where they came from**: an address and a phone
+ * number are factual claims like any other, so the row carries its sources
+ * (golden rule 8). Nothing is filled in by guessing which address or number
+ * an organisation "probably" has (golden rule 1).
+ *
+ * This band is why the empty state above it can send a reader somewhere: it
+ * is the door that is open today. It is also deliberately *below* the team's
+ * own channels — someone looking for these students should reach the students
+ * first, and the Foundation's number is the national programme's switchboard.
+ */
+import { site, type Partner } from '../../data/site';
+import { getLocale, useT } from '../../i18n/utils';
+import { partnerRows } from '../../lib/channels';
+import type { Citation } from '../../lib/content';
+import Heading from '../ui/Heading.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SourceList from '../ui/SourceList.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SectionTone } from '../ui/Section.variants';
+import ContactChannel from './ContactChannel.astro';
+
+interface Props {
+  tone: SectionTone;
+  /** Defaults to the site data. */
+  partners?: Partner[];
+  /**
+   * The citations for each partner's details, by the partner's index — the
+   * page resolves the ids, because turning an id into a source is a job for
+   * whoever can read the collection.
+   */
+  sources?: Citation[][];
+}
+
+const { tone, partners = site.partners, sources = [] } = Astro.props;
+
+const HEADING_ID = 'contact-partners-title';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+---
+
+{partners.length > 0 && (
+  <Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+    <SectionHeader slot="heading" id={HEADING_ID} title={t('partners.title')} />
+
+    {/* No top margin: the gap above it is SideHeading's own. */}
+    <ul class="m-0 flex list-none flex-col gap-0 p-0">
+      {partners.map((partner, index) => {
+        const rows = partnerRows(partner, locale);
+        return (
+          <li
+            class:list={[
+              'py-8 first:pt-0 last:pb-0',
+              index > 0 && 'border-t border-line',
+            ]}
+          >
+            {/* An h3 for the page's outline, at lead size because on the
+                page it is a link in a list and not a section title.
+
+                `text-pretty` overrides the `text-wrap: balance` the base
+                layer gives every heading. ⚠️ Measured at 360px, both names:
+                balance split the Foundation's own name — "มูลนิธิรากแก้ว
+                (โครงการราก / แก้ว – ..." — which is the break the footer
+                warns about, because ราก and แก้ว are both words on their own
+                and together they are the name. With pretty it breaks after
+                รากแก้ว instead, and the division's name breaks between
+                มหาวิทยาลัย and เชียงใหม่, which is a word boundary. Balance
+                is right for the footer's body text and wrong here; the two
+                are measured separately (DESIGN_SYSTEM.md → Thai line
+                breaks). */}
+            <Heading level={3} size="lead" class="text-pretty">
+              {partner.url ? (
+                <TextLink href={partner.url} external>
+                  {partner.name[locale]}
+                </TextLink>
+              ) : (
+                partner.name[locale]
+              )}
+            </Heading>
+
+            {rows.length > 0 && (
+              <ul class="mt-5 flex list-none flex-col gap-5 p-0">
+                {rows.map((row) => (
+                  <li>
+                    <ContactChannel {row} />
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <SourceList class="mt-4" sources={sources[index] ?? []} />
+          </li>
+        );
+      })}
+    </ul>
+  </Section>
+)}

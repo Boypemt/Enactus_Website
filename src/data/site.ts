@@ -34,8 +34,24 @@ export interface SocialLinks {
 export interface Recruitment {
   /** A Google Form or similar. Empty means "no open round we can link to". */
   formUrl: string;
-  /** What to say instead when there is no form, if the team gives us a line. */
+  /**
+   * What to say instead when there is no form, if the team gives us a line.
+   * Null means the join page uses the approved default from docs/CONTENT.md
+   * ("ติดตามประกาศรับสมัครได้ทางช่องทางของทีม"), which is in the string table.
+   */
   note: Bilingual | null;
+}
+
+/**
+ * What the join page says about who the team is open to.
+ *
+ * `whoCanJoin` is null, and the block is simply absent until it has a value.
+ * docs/CONTENT.md marks the line ⚠️ TEAM and gives a draft only, so printing
+ * the draft would be this site inventing a membership rule on the team's
+ * behalf (CLAUDE.md golden rule 1, docs/CONTENT_GAPS.md item 18).
+ */
+export interface Join {
+  whoCanJoin: Bilingual | null;
 }
 
 /**
@@ -47,8 +63,17 @@ export interface Partner {
   name: Bilingual;
   /** The organisation's own page, when docs/CONTENT.md gives one. */
   url: string;
+  /** A plain address, without `mailto:`. Empty where none is published. */
   email: string;
+  /** As the organisation prints it. Empty where none is published. */
   phone: string;
+  /**
+   * Ids in src/content/sources.json: the pages the address and the number
+   * are printed on. A phone number is a factual claim like any other and
+   * carries where it came from (CLAUDE.md golden rule 8). An organisation
+   * with no details to show needs no source, so the list may be empty.
+   */
+  sourceIds: string[];
 }
 
 /**
@@ -79,6 +104,7 @@ export interface Flags {
 export interface Site {
   social: SocialLinks;
   recruitment: Recruitment;
+  join: Join;
   about: About;
   flags: Flags;
   partners: Partner[];
@@ -86,6 +112,12 @@ export interface Site {
 
 export const site: Site = {
   social: {
+    /**
+     * ⚠️ Not the page called "CMU Enactus": that one belongs to Central
+     * Methodist University in the United States, not to Chiang Mai
+     * University. Whoever fills this in must have the URL from the team
+     * itself (docs/CONTENT.md → Contact, docs/CONTENT_GAPS.md item 4).
+     */
     facebook: '',
     instagram: '',
     line: '',
@@ -95,6 +127,10 @@ export const site: Site = {
   recruitment: {
     formUrl: '',
     note: null,
+  },
+
+  join: {
+    whoCanJoin: null,
   },
 
   about: {
@@ -112,9 +148,28 @@ export const site: Site = {
         th: 'กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่',
         en: 'CMU Student Development Division',
       },
-      url: 'https://sa.cmu.ac.th',
-      email: '',
-      phone: '',
+      /**
+       * docs/CONTENT.md gave `https://sa.cmu.ac.th` and asked whether it
+       * opens. It does not: the host has no DNS record at all, so the link
+       * was dead in the footer of every page. This is the division's own
+       * site, linked as its website from the university's page for it
+       * (https://www.cmu.ac.th/th/Organization/student_development_division).
+       */
+      url: 'https://sdd.oop.cmu.ac.th',
+      /**
+       * Both are printed by the university itself, on its page for the
+       * division (S9): "เบอร์โทร : +66 5394 3039" and "อีเมล sddcmu@gmail.com".
+       * The number is written here in the local form the division's own
+       * contact page prints, "053-943039" (S10), because that is the form a
+       * reader in Thailand dials. The two pages are the same number.
+       *
+       * The division's site also shows 0-5394-3033 in a second block and in
+       * its footer. That is a different number from the one the university
+       * publishes, and nothing says which desk it reaches, so it is not here.
+       */
+      email: 'sddcmu@gmail.com',
+      phone: '053-943039',
+      sourceIds: ['S9', 'S10'],
     },
     {
       name: {
@@ -124,6 +179,7 @@ export const site: Site = {
       url: 'https://www.rakkaew.org/',
       email: 'contact@rakkaew.org',
       phone: '082-542-9462',
+      sourceIds: ['S8'],
     },
   ],
 };

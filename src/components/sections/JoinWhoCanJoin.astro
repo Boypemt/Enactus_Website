@@ -1,0 +1,43 @@
+---
+/**
+ * Who the team is open to — and, today, nothing at all.
+ *
+ * `site.join.whoCanJoin` is null: docs/CONTENT.md marks the line ⚠️ TEAM and
+ * gives a draft only, so the band is absent rather than printing a membership
+ * rule the team has not agreed to (CLAUDE.md golden rule 1,
+ * docs/CONTENT_GAPS.md item 18). There is no heading with a blank under it and
+ * no "to be confirmed": the page simply does not have this block yet.
+ *
+ * The heading waits here rather than in the band it names, so the day the
+ * line arrives this is the only file that changes — and the page already
+ * knows the band might not render, which is why it asks for its tone by name
+ * (src/lib/bands.ts).
+ */
+import { join } from '../../data/join';
+import { site } from '../../data/site';
+import type { Bilingual } from '../../data/site';
+import { getLocale } from '../../i18n/utils';
+import type { SectionTone } from '../ui/Section.variants';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  tone: SectionTone;
+  /** Defaults to the site data, so the page does not have to know about it. */
+  whoCanJoin?: Bilingual | null;
+}
+
+const { tone, whoCanJoin = site.join.whoCanJoin } = Astro.props;
+
+const HEADING_ID = 'join-who-title';
+
+const locale = getLocale(Astro.url);
+---
+
+{whoCanJoin && (
+  <Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+    <SectionHeader slot="heading" id={HEADING_ID} title={join.whoCanJoin.title[locale]} />
+
+    <p class="max-w-prose">{whoCanJoin[locale]}</p>
+  </Section>
+)}

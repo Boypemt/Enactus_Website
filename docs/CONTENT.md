@@ -42,16 +42,28 @@ Rules:
 | project.status.planned | วางแผนไว้ | Planned |
 | footer.support | ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ และร่วมโครงการรากแก้ว – Enactus ของมูลนิธิรากแก้ว | Supported by the CMU Student Development Division and part of the Rakkaew – Enactus programme run by the Rakkaew Foundation |
 | footer.disclaimer | Enactus และโลโก้ Enactus เป็นเครื่องหมายการค้าของ Enactus | Enactus and the Enactus logo are trademarks of Enactus |
-| footer.partners | องค์กรที่เกี่ยวข้อง | Related organisations |
-| footer.channels | ช่องทางติดต่อทีม | Team channels |
+| partners.title | องค์กรที่เกี่ยวข้อง | Related organisations |
+| channels.title | ช่องทางติดต่อทีม | Team channels |
+| channels.open | เปิด | Open |
+| channels.email | อีเมล | Email |
+| channels.email.action | ส่งอีเมล | Send an email |
+| channels.phone | โทรศัพท์ | Phone |
+| channels.phone.action | โทร | Call |
+| channels.none | ตอนนี้ติดต่อทีมผ่านกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ | For now, contact the team through the CMU Student Development Division. |
 | 404.title | ไม่พบหน้านี้ | Page not found |
 | 404.body | ลิงก์อาจเปลี่ยนไปแล้ว ลองกลับไปที่หน้าแรก | The link may have changed. Try the home page. |
 | 404.cta | กลับหน้าแรก | Go to home page |
 
-The rows between `nav.close` and `source.label`, plus `footer.partners` and
-`footer.channels`, are the frame's own words rather than page copy: the names of
-the landmarks a screen reader announces, the two language labels and the headings
-in the footer. They live in `src/i18n/{th,en}.json` with the rest.
+The rows between `nav.close` and `source.label` are the frame's own words
+rather than page copy: the names of the landmarks a screen reader announces and
+the two language labels. They live in `src/i18n/{th,en}.json` with the rest.
+
+The `channels.*` and `partners.*` rows are shared by the footer and the contact
+page, which say the same two things in the same words — one string, so the two
+cannot drift (CLAUDE.md golden rule 2). They were `footer.partners` and
+`footer.channels` until the contact page was built. `channels.open` is a verb
+with a channel's name after it ("เปิด Facebook"); the four rows after it were
+approved in the task prompt `docs/prompts/11-join-contact.md`.
 
 The `about.founded`, `award.project` and `project.*` rows are field labels
 rather than copy from a source: this file named the fields in English only, and
@@ -227,6 +239,16 @@ Result of the World Cup round: ⚠️ TEAM (not public). Do not imply that the t
 | h1 | ร่วมทีม Enactus CMU | Join Enactus CMU |
 | lead | ทีมเปิดรับนักศึกษา มช. ที่อยากลงมือทำโครงการจริงกับชุมชน | For CMU students who want to work on real projects with communities |
 
+**Block headings.** This file named the four blocks in English only; the team
+approved the Thai in the review of PR #14, so both are written down here.
+
+| Block | TH | EN |
+|---|---|---|
+| What you'll do and learn | สิ่งที่จะได้ทำและได้เรียนรู้ | What you'll do and learn |
+| Who can join | ใครสมัครได้ | Who can join |
+| How to apply | วิธีสมัครร่วมทีม | How to apply |
+| FAQ | คำถามที่พบบ่อย | Frequently asked questions |
+
 **What you'll do and learn** (simple list, 4 items):
 - TH: ลงพื้นที่ทำงานกับชุมชนจริง · วางแผนธุรกิจและทดลองขายสินค้า · ทำงานกับเพื่อนต่างคณะ · นำเสนอผลงานบนเวทีระดับประเทศและระดับโลก
 - EN: Work with real communities · Plan a business and test-sell products · Work with students from other faculties · Present on national and international stages
@@ -236,7 +258,11 @@ Result of the World Cup round: ⚠️ TEAM (not public). Do not imply that the t
 **How to apply**
 - If `site.recruitment.formUrl` is set: Button "สมัครร่วมทีม / Apply to join" (external).
 - If it is not set: show "ติดตามประกาศรับสมัครได้ทางช่องทางของทีม / Follow our channels for the next recruitment round" followed by the social links (render only the ones that exist).
-- If neither exists: show "ติดต่อทีม" (contact the team) and link to `/contact`.
+- If neither exists: show "สนใจร่วมทีม ติดต่อทีมเพื่อถามรอบรับสมัครได้ /
+  Interested? Contact the team to ask about the next intake." and a button
+  "ติดต่อทีม / Contact the team" linking to `/contact`. The line was approved
+  in the review of PR #14: the button on its own did not say why the reader
+  was being sent to the contact page. It shows in this state only.
 
 **FAQ** (Accordion)
 | Q TH / EN | A TH / EN |
@@ -257,7 +283,17 @@ Result of the World Cup round: ⚠️ TEAM (not public). Do not imply that the t
 - Warning for whoever fills the data: the Facebook page "CMU Enactus" belongs to Central Methodist University (USA). Do not use it.
 
 **Related organisations** (always shown):
-- กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division: link `https://sa.cmu.ac.th` ⚠️ check the URL opens
+- กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division:
+  link `https://sdd.oop.cmu.ac.th` · sddcmu@gmail.com · 053-943039 [S9] [S10]
+  — looked up in the review of PR #14. The `https://sa.cmu.ac.th` this file
+  gave before does not resolve at all; the division's own site is the one the
+  university links from its page for the division.
+  The university prints the number as "+66 5394 3039" [S9] and the division's
+  own contact page prints the same number as "053-943039" [S10], which is the
+  form shown on the site because it is the form a reader in Thailand dials.
+  The division's site also shows 0-5394-3033 in a second block and in its
+  footer; it is a different number with nothing saying which desk it reaches,
+  so it is not used.
 - มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ) / Rakkaew Foundation (national programme): link `https://www.rakkaew.org/` · contact@rakkaew.org · 082-542-9462 [S8]
 
 ---
@@ -271,3 +307,5 @@ Result of the World Cup round: ⚠️ TEAM (not public). Do not imply that the t
 - [S6] CMU news, 10 Sep 2025: https://www.cmu.ac.th/th/60years/article/53086498-bbe9-4eaf-9186-b17b99d9e68d
 - [S7] CMU news, 26 Sep 2025 (World Cup opening): https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff
 - [S8] Rakkaew — National Exposition 2026 page (contact): https://www.rakkaew.org/enactus-thailand-national-exposition-2026/
+- [S9] CMU — Student Development Division, contact: https://www.cmu.ac.th/th/Organization/student_development_division/contact
+- [S10] CMU Student Development Division — contact: https://sdd.oop.cmu.ac.th/contact

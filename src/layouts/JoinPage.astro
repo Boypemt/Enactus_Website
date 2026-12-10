@@ -1,0 +1,70 @@
+---
+/**
+ * The join page, in whichever language the path says.
+ *
+ * Same shape as the about and achievements pages: the two route files hold a
+ * path, the bands are decided once here, and this is the only file on the page
+ * that talks to the content collections — the one FAQ answer that states a
+ * fact cites a news page, and resolving an id into a source is the page's job
+ * rather than a component's.
+ *
+ * **Two of its bands may not be there.** "Who can join" waits on the team
+ * (docs/CONTENT_GAPS.md item 18) and the FAQ would be empty if nobody had
+ * answered a question yet, so the tones cannot be written into the components:
+ * the page lists the bands it will actually render and asks `alternatingTones`
+ * for each one, which is what keeps two paper bands from meeting with no edge
+ * between them (src/lib/bands.ts).
+ */
+import JoinFaq from '../components/sections/JoinFaq.astro';
+import JoinHowToApply from '../components/sections/JoinHowToApply.astro';
+import JoinLearn from '../components/sections/JoinLearn.astro';
+import JoinWhoCanJoin from '../components/sections/JoinWhoCanJoin.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import { join } from '../data/join';
+import { routeFor } from '../data/routes';
+import { site } from '../data/site';
+import { getLocale, useT } from '../i18n/utils';
+import { alternatingTones } from '../lib/bands';
+import { getSources, sourceCitations } from '../lib/content';
+import { answeredFaq } from '../lib/join';
+import BaseLayout from './BaseLayout.astro';
+
+/** The Thai-canonical path, which is the key in src/data/routes.ts. */
+const PATH = '/join';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const route = routeFor(PATH);
+if (!route) {
+  throw new Error(`src/data/routes.ts has no row for ${PATH}`);
+}
+
+const faqRows = answeredFaq(join.faq.items, locale);
+
+const faqItems = await Promise.all(
+  faqRows.map(async (row) => ({
+    q: row.q,
+    a: row.a,
+    sources: sourceCitations(await getSources(row.sourceIds, locale)),
+  })),
+);
+
+/** The bands this page actually renders, in order. */
+const bands = [
+  'learn',
+  ...(site.join.whoCanJoin ? ['whoCanJoin'] : []),
+  'apply',
+  ...(faqItems.length > 0 ? ['faq'] : []),
+];
+const toneOf = alternatingTones(bands);
+---
+
+<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+  <PageHero path={PATH} />
+
+  <JoinLearn tone={toneOf('learn')} />
+  <JoinWhoCanJoin tone={toneOf('whoCanJoin')} />
+  <JoinHowToApply tone={toneOf('apply')} />
+  <JoinFaq tone={toneOf('faq')} items={faqItems} />
+</BaseLayout>
