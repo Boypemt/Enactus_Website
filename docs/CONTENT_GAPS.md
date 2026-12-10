@@ -6,7 +6,7 @@ The site works without these items. When one arrives, add it as data (see `docs/
 |---|---|---|---|
 | 1 | Official Enactus CMU / Enactus logo files (SVG) + OK from team lead to use them | `src/assets/brand/` | No (a text wordmark is used until then) |
 | 2 | Exact Enactus yellow from the logo file | `--color-yellow` in `global.css` | No |
-| 3 | Real photos: hero, WhyWaste work, team (with consent from everyone shown) | `src/assets/images/` | **Yes, at least a hero photo** (the LeafFrame works without one, but the site feels empty) |
+| 3 | Real photos: hero, WhyWaste work, team (with consent from everyone shown). The hero photo has a size to hit: PROJECT_BRIEF allows it 250 KB as AVIF or WebP, and the Lighthouse page-weight budget in `lighthouserc.json` is the 1 MiB page plus exactly that 256 KiB, so a heavier hero fails CI. | `src/assets/images/` | **Yes, at least a hero photo** (the LeafFrame works without one, but the site feels empty) |
 | 4 | Official social links (Facebook, Instagram, LINE OA) and team email | `src/data/site.ts` | **Yes, at least one contact channel** |
 | 5 | Recruitment form link and next round date | `src/data/site.ts` → `recruitment` | No |
 | 6 | Year the team started; official affiliation (club or Student Development Division team) | About page | No |
