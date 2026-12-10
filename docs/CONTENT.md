@@ -279,7 +279,10 @@ approved the Thai in the review of PR #14, so both are written down here.
 - Warning for whoever fills the data: the Facebook page "CMU Enactus" belongs to Central Methodist University (USA). Do not use it.
 
 **Related organisations** (always shown):
-- กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division: link `https://sa.cmu.ac.th` ⚠️ check the URL opens
+- กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division: link `https://sdd.oop.cmu.ac.th`
+  — checked in the review of PR #14. The `https://sa.cmu.ac.th` this file gave
+  before does not resolve at all; the division's own site is the one the
+  university links from its page for the division.
 - มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ) / Rakkaew Foundation (national programme): link `https://www.rakkaew.org/` · contact@rakkaew.org · 082-542-9462 [S8]
 
 ---

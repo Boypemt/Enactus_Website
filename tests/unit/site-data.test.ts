@@ -65,7 +65,9 @@ describe('site data', () => {
   it('carries the partner contact details CONTENT.md gives, and nothing more', () => {
     const [cmu, rakkaew] = site.partners;
 
-    expect(cmu.url).toBe('https://sa.cmu.ac.th');
+    // Not sa.cmu.ac.th, which docs/CONTENT.md gave and which has no DNS
+    // record at all: the footer linked it on every page.
+    expect(cmu.url).toBe('https://sdd.oop.cmu.ac.th');
     expect(cmu.email).toBe('');
     expect(cmu.phone).toBe('');
 

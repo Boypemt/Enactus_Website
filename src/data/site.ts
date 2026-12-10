@@ -139,7 +139,14 @@ export const site: Site = {
         th: 'กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่',
         en: 'CMU Student Development Division',
       },
-      url: 'https://sa.cmu.ac.th',
+      /**
+       * docs/CONTENT.md gave `https://sa.cmu.ac.th` and asked whether it
+       * opens. It does not: the host has no DNS record at all, so the link
+       * was dead in the footer of every page. This is the division's own
+       * site, linked as its website from the university's page for it
+       * (https://www.cmu.ac.th/th/Organization/student_development_division).
+       */
+      url: 'https://sdd.oop.cmu.ac.th',
       email: '',
       phone: '',
     },
