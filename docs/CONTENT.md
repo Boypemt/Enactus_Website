@@ -32,6 +32,7 @@ Rules:
 | a11y.newTab | (เปิดหน้าต่างใหม่) | (opens in a new tab) |
 | source.label | ที่มา: | Source: |
 | about.founded | ก่อตั้งปี | Founded in |
+| award.project | โครงการที่เกี่ยวข้อง | Related project |
 | project.back | กลับไปหน้าโครงการ | Back to projects |
 | project.year | ปี | Year |
 | project.area | พื้นที่ | Area |
@@ -52,9 +53,11 @@ The rows between `nav.close` and `source.label`, plus `footer.partners` and
 the landmarks a screen reader announces, the two language labels and the headings
 in the footer. They live in `src/i18n/{th,en}.json` with the rest.
 
-The `about.founded` and `project.*` rows are field labels rather than copy from
-a source: this file named the fields in English only, and the team approved the
-Thai wording in the review of PR #10. The block headings on the project page
+The `about.founded`, `award.project` and `project.*` rows are field labels
+rather than copy from a source: this file named the fields in English only, and
+the team approved the Thai wording in the review of PR #10. `award.project`
+labels the link from an award to the project it was given for, and is the same
+kind of label; it follows the wording they approved. The block headings on the project page
 are approved with them, and are listed under Projects below.
 
 ---

@@ -216,6 +216,58 @@ describe('awards', () => {
     }
   });
 
+  /**
+   * One ceremony, one date: without a tie-breaker the two Exposition awards
+   * fell in whatever order the loader read them, and the Platinum award — the
+   * headline one, the one with the grant — came second.
+   */
+  it('breaks a tie on the same date with the entry’s own order', () => {
+    const sorted = localiseAwards(awards, indexFor('en'), 'en');
+    const ids = sorted.map((award) => award.id);
+
+    expect(ids).toEqual(['worldcup-2025', 'expo-2025-platinum', 'expo-2025-north']);
+    expect(sorted[1]?.order).toBe(1);
+    expect(sorted[2]?.order).toBe(2);
+  });
+
+  it('lets the date decide before the order does', () => {
+    const older = awards.find((entry) => entry.data.id === 'expo-2025-platinum');
+    const newer = awards.find((entry) => entry.data.id === 'worldcup-2025');
+    if (!older || !newer) throw new Error('missing award');
+
+    // The older award asks to be first; the newer one does not ask at all.
+    const sorted = localiseAwards(
+      [
+        { ...older, id: 'older', data: { ...older.data, order: 1 } },
+        { ...newer, id: 'newer', data: { ...newer.data, order: undefined } },
+      ],
+      indexFor('en'),
+      'en',
+    );
+
+    expect(sorted.map((award) => award.id)).toEqual(['newer', 'older']);
+  });
+
+  it('puts an award with no order after the ones that have one', () => {
+    const [entry] = awards;
+    if (!entry) throw new Error('missing award');
+    const sameDay = (id: string, order?: number) => ({
+      ...entry,
+      id,
+      // `order` is set explicitly, the entry's own value included, so an
+      // "unordered" award really has none.
+      data: { ...entry.data, order },
+    });
+
+    const sorted = localiseAwards(
+      [sameDay('unordered'), sameDay('second', 2), sameDay('first', 1)],
+      indexFor('en'),
+      'en',
+    );
+
+    expect(sorted.map((award) => award.id)).toEqual(['first', 'second', 'unordered']);
+  });
+
   it('leaves a grant out rather than empty when there was none', () => {
     const north = localiseAwards(awards, indexFor('th'), 'th').find(
       (award) => award.id === 'expo-2025-north',

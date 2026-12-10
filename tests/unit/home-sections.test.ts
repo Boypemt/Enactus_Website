@@ -140,6 +140,24 @@ describe('the awards strip', () => {
     );
   });
 
+  /**
+   * The strip shows them in the order `getAwards()` gives them, so the
+   * headline award of the Exposition leads its day here too.
+   */
+  it('puts the platinum award before the regional one', async () => {
+    const list = awards('th');
+    const html = await render(AwardsStrip, 'th', { awards: list });
+
+    const platinum = list.find((award) => award.id === 'expo-2025-platinum');
+    const north = list.find((award) => award.id === 'expo-2025-north');
+    expect(platinum).toBeDefined();
+    expect(north).toBeDefined();
+
+    expect(html.indexOf(platinum?.result ?? '')).toBeLessThan(
+      html.indexOf(north?.result ?? ''),
+    );
+  });
+
   it('dates each award in the reader’s own era', async () => {
     const thai = await render(AwardsStrip, 'th', { awards: awards('th') });
     expect(thai).toContain('2568');
