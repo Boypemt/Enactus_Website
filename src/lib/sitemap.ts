@@ -35,3 +35,29 @@ export function isPublicPage(url: string): boolean {
       locales.some((locale) => path === `/${locale}${privatePath}`),
   );
 }
+
+/** What @astrojs/sitemap writes, and the only file robots.txt has to name. */
+export const SITEMAP_INDEX = 'sitemap-index.xml';
+
+/**
+ * The body of /robots.txt.
+ *
+ * It allows everything. The styleguide is kept out of the sitemap but not
+ * disallowed here on purpose: a crawler that is told not to fetch a page can
+ * never read the `noindex` on it, so the page can still turn up in results as
+ * a bare URL. Letting the crawler in and telling it not to keep the page is
+ * what actually removes it.
+ *
+ * The sitemap line has to be an absolute URL — that is the one place in
+ * robots.txt where a path is not allowed — so it is built from `site` in
+ * astro.config.mjs rather than typed out again.
+ */
+export function robotsTxt(site: URL | string): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    '',
+    `Sitemap: ${new URL(SITEMAP_INDEX, site).href}`,
+    '',
+  ].join('\n');
+}
