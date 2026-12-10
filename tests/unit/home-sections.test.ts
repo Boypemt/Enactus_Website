@@ -123,21 +123,20 @@ describe('the awards strip', () => {
   const awards = (locale: Locale): Award[] =>
     localiseAwards(awardEntries(), sourceIndex(sourceEntries(), locale), locale);
 
-  it('shows every award it is given, newest first', async () => {
+  it('shows every award it is given, in the order it is given them', async () => {
     const list = awards('th');
     const html = await render(AwardsStrip, 'th', { awards: list });
 
-    expect(list).toHaveLength(3);
+    expect(list.length).toBeGreaterThan(0);
     for (const award of list) {
-      expect(html).toContain(award.result);
-      expect(html).toContain(award.event);
+      expect(html, award.id).toContain(award.result);
+      expect(html, award.id).toContain(award.event);
     }
-    const [newest, , oldest] = list;
-    expect(newest).toBeDefined();
-    expect(oldest).toBeDefined();
-    expect(html.indexOf(newest?.result ?? '')).toBeLessThan(
-      html.indexOf(oldest?.result ?? ''),
-    );
+
+    // `getAwards()` hands them over newest first, and the strip keeps that
+    // order rather than sorting again with a rule of its own.
+    const positions = list.map((award) => html.indexOf(award.result));
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
   /**
@@ -160,12 +159,17 @@ describe('the awards strip', () => {
 
   it('dates each award in the reader’s own era', async () => {
     const thai = await render(AwardsStrip, 'th', { awards: awards('th') });
-    expect(thai).toContain('2568');
-    expect(thai).not.toContain('>2025<');
-
     const english = await render(AwardsStrip, 'en', { awards: awards('en') });
-    expect(english).toContain('2025');
-    expect(english).not.toContain('2568');
+
+    for (const award of awards('th')) {
+      expect(thai, award.id).toContain(award.year);
+      // The Buddhist era year is not left in the badge on the English page.
+      expect(english, award.id).not.toContain(`>${award.year}<`);
+    }
+    for (const award of awards('en')) {
+      expect(english, award.id).toContain(award.year);
+      expect(thai, award.id).not.toContain(`>${award.year}<`);
+    }
   });
 
   /** Golden rule 8: every award on the site links to the page that says so. */
@@ -197,12 +201,14 @@ describe('the awards strip', () => {
   });
 
   it('is rows separated by a rule, not a grid of cards', async () => {
-    const html = await render(AwardsStrip, 'th', { awards: awards('th') });
+    const list = awards('th');
+    const html = await render(AwardsStrip, 'th', { awards: list });
     expect(html).toContain('border-line');
     expect(html).not.toContain('shadow');
     expect(html).not.toContain('rounded-media');
-    // The first row opens the band, so it carries no rule above it.
-    expect(countOf(html, /border-t(?![-\w])/g)).toBe(2);
+    // One rule between each pair of rows: the first row opens the band, so
+    // it carries no rule above it.
+    expect(countOf(html, /border-t(?![-\w])/g)).toBe(list.length - 1);
   });
 
   it('renders nothing at all when there are no awards', async () => {
@@ -280,7 +286,8 @@ describe('what Enactus is', () => {
     const list = sourcesFor('th');
     const html = await render(WhatIsEnactus, 'th', { sources: list });
 
-    expect(list).toHaveLength(2);
+    // More than one page, and still one "ที่มา:" line for the claim.
+    expect(list.length).toBeGreaterThan(1);
     for (const source of list) {
       expect(html).toContain(`href="${source.url}"`);
       expect(html).toContain(sourceLabel(source));
@@ -375,7 +382,7 @@ describe('the featured project', () => {
     const project = featured('th');
     const html = await render(FeaturedProject, 'th', { project });
 
-    expect(project.awards).toHaveLength(3);
+    expect(project.awards.length).toBeGreaterThan(0);
     for (const award of project.awards) {
       expect(award.shortLabel, award.id).toBeDefined();
       expect(html).toContain(award.shortLabel);
