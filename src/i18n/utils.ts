@@ -16,8 +16,12 @@
  * copy lives in `src/content/` and `src/data/` (CLAUDE.md golden rule 2), and
  * every string here also appears in the Global table of docs/CONTENT.md.
  */
-import en from './en.json';
-import th from './th.json';
+// The `with { type: 'json' }` attribute is what lets plain Node load this
+// module: Vite does not need it, but the Playwright suite imports this file
+// directly (see tests/e2e/support/pages.ts) and Node's ESM loader refuses a
+// JSON import without it.
+import en from './en.json' with { type: 'json' };
+import th from './th.json' with { type: 'json' };
 
 export const locales = ['th', 'en'] as const;
 
