@@ -35,6 +35,7 @@ import { leafSizes } from '../components/ui/LeafFrame.variants';
 import Section from '../components/ui/Section.astro';
 import { sectionSpacing, sectionTones } from '../components/ui/Section.variants';
 import SectionHeader from '../components/ui/SectionHeader.astro';
+import SideHeading from '../components/ui/SideHeading.astro';
 import SmartImage from '../components/ui/SmartImage.astro';
 import SourceLink from '../components/ui/SourceLink.astro';
 import Stat from '../components/ui/Stat.astro';
@@ -601,6 +602,23 @@ const DEMO_TIMELINE = [
             ใช้กับแถบที่มีข้อความยาว ตั้งแต่จอกว้าง (lg) ขึ้นไป หัวข้อจะอยู่คอลัมน์ซ้าย เนื้อหาอยู่คอลัมน์ขวา
             บนจอเล็กกว่านั้นก็เรียงต่อกันลงมาเหมือนเดิม
           </p>
+        </Section>
+
+        {/* Several rows in one band: the same two columns, joined by a line
+            instead of by a change of tone. */}
+        <Section tone="mist" spacing="md">
+          <Container>
+            {['หัวข้อแรก', 'หัวข้อถัดไป'].map((title, index) => (
+              <SideHeading
+                class={index > 0 ? 'mt-12 border-t border-line pt-12' : undefined}
+              >
+                <SectionHeader slot="heading" level={3} title={title} />
+                <p class="text-small" lang="en">
+                  SideHeading — one row of a band that holds several
+                </p>
+              </SideHeading>
+            ))}
+          </Container>
         </Section>
       </div>
 

@@ -16,20 +16,20 @@
  * per block would put two paper bands side by side on a project with no
  * results. The page lists the bands it will actually render and takes the
  * tones from that list, which is the only place that knows.
+ *
+ * The story — problem, approach, community — is one of those bands, not
+ * three: it reads as one story, and it carries the project's own sources at
+ * its end.
  */
 import { render } from 'astro:content';
 
 import ContactCta from '../components/sections/ContactCta.astro';
 import PageHero from '../components/sections/PageHero.astro';
-import ProjectCommunity from '../components/sections/ProjectCommunity.astro';
 import ProjectFacts from '../components/sections/ProjectFacts.astro';
 import ProjectGallery from '../components/sections/ProjectGallery.astro';
 import ProjectRecognition from '../components/sections/ProjectRecognition.astro';
 import ProjectResults from '../components/sections/ProjectResults.astro';
 import ProjectStory from '../components/sections/ProjectStory.astro';
-import Container from '../components/ui/Container.astro';
-import Section from '../components/ui/Section.astro';
-import SourceList from '../components/ui/SourceList.astro';
 import { getLocale, localizePath, useT } from '../i18n/utils';
 import { alternatingTones } from '../lib/bands';
 import { getProject, getProjectEntry, sourceCitations } from '../lib/content';
@@ -61,13 +61,10 @@ const Body = entry.body?.trim() ? Content : undefined;
  */
 const bands = [
   'facts',
-  'problem',
-  'approach',
-  'community',
+  'story',
   ...(project.results ? (['results'] as const) : []),
   ...(project.awards.length > 0 ? (['recognition'] as const) : []),
   ...(project.images ? (['photos'] as const) : []),
-  'sources',
 ];
 
 const toneOf = alternatingTones(bands);
@@ -85,24 +82,15 @@ const toneOf = alternatingTones(bands);
   <ProjectStory
     project={project}
     Body={Body}
-    problemTone={toneOf('problem')}
-    approachTone={toneOf('approach')}
+    sources={sourceCitations(project.sources)}
+    tone={toneOf('story')}
   />
-
-  <ProjectCommunity project={project} tone={toneOf('community')} />
 
   <ProjectResults results={project.results} tone={toneOf('results')} />
 
   <ProjectRecognition awards={project.awards} tone={toneOf('recognition')} />
 
   <ProjectGallery images={project.images} tone={toneOf('photos')} />
-
-  {/* The pages behind the project itself, under everything they support. */}
-  <Section tone={toneOf('sources')} spacing="md">
-    <Container>
-      <SourceList sources={sourceCitations(project.sources)} />
-    </Container>
-  </Section>
 
   <ContactCta id="project-cta" />
 </BaseLayout>

@@ -6,7 +6,6 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
 import ProjectCard from '../../src/components/sections/ProjectCard.astro';
-import ProjectCommunity from '../../src/components/sections/ProjectCommunity.astro';
 import ProjectFacts from '../../src/components/sections/ProjectFacts.astro';
 import ProjectGallery from '../../src/components/sections/ProjectGallery.astro';
 import ProjectRecognition from '../../src/components/sections/ProjectRecognition.astro';
@@ -300,13 +299,14 @@ describe('ProjectFacts', () => {
   });
 });
 
-describe('the story blocks', () => {
-  it('heads the two blocks and shows the frontmatter text', async () => {
+describe('the story section', () => {
+  it('heads its three rows and shows the frontmatter text', async () => {
     const project = whywaste('th');
     const html = await render(ProjectStory, 'th', { project });
 
     expect(html).toContain(projectBlocks.problem.th);
     expect(html).toContain(projectBlocks.approach.th);
+    expect(html).toContain(projectBlocks.community.th);
     expect(html).toContain(project.problem);
     expect(html).toContain(project.approach);
   });
@@ -338,24 +338,45 @@ describe('the story blocks', () => {
     expect(html).toContain('lg:grid-cols-3');
   });
 
-  it('takes a tone for each of its two bands', async () => {
-    const html = await render(ProjectStory, 'th', {
-      project: whywaste('th'),
-      problemTone: 'paper',
-      approachTone: 'mist',
-    });
+  it('takes the one tone the page gives it', async () => {
+    const project = whywaste('th');
 
-    expect(html).toContain('bg-paper');
-    expect(html).toContain('bg-mist');
+    const paper = await render(ProjectStory, 'th', { project, tone: 'paper' });
+    expect(paper).toContain('bg-paper');
+    expect(paper).not.toContain('bg-mist');
+
+    const mist = await render(ProjectStory, 'th', { project, tone: 'mist' });
+    expect(mist).toContain('bg-mist');
   });
-});
 
-describe('the community block', () => {
+  /** One band, three rows: the rows are joined by a line, not by a tone. */
+  it('is a single band with a line between the rows', async () => {
+    const html = await render(ProjectStory, 'th', { project: whywaste('th') });
+
+    expect(html.split('<section').length - 1).toBe(1);
+    expect(html.split('border-t border-line').length - 1).toBe(2);
+  });
+
+  it('ends with the project’s own sources, and nothing when it has none', async () => {
+    const project = whywaste('th');
+    const sources = [{ href: 'https://example.com/news', label: 'ข่าว มช.' }];
+
+    const html = await render(ProjectStory, 'th', { project, sources });
+    expect(html).toContain('https://example.com/news');
+    expect(html).toContain(th['source.label']);
+    // Under the last row, not before it.
+    expect(html.indexOf(projectBlocks.community.th)).toBeLessThan(
+      html.indexOf('https://example.com/news'),
+    );
+
+    const bare = await render(ProjectStory, 'th', { project });
+    expect(bare).not.toContain(th['source.label']);
+  });
+
   it('names the community and reads its place smallest part first', async () => {
     const project = whywaste('th');
-    const html = await render(ProjectCommunity, 'th', { project });
+    const html = await render(ProjectStory, 'th', { project });
 
-    expect(html).toContain(projectBlocks.community.th);
     expect(html).toContain(project.community.name);
     expect(html).toContain(`${project.community.district} ${project.community.province}`);
   });
@@ -365,14 +386,14 @@ describe('the community block', () => {
     const project = whywaste('th');
     expect(project.community.subDistrict).toBeUndefined();
 
-    const html = await render(ProjectCommunity, 'th', { project });
+    const html = await render(ProjectStory, 'th', { project });
     expect(html).not.toContain('undefined');
-    expect(html).not.toContain('  ');
+    expect(html).not.toContain(`${project.community.district}  `);
   });
 
   it('shows a sub-district once the team confirms one', async () => {
     const project = whywaste('th');
-    const html = await render(ProjectCommunity, 'th', {
+    const html = await render(ProjectStory, 'th', {
       project: {
         ...project,
         community: { ...project.community, subDistrict: 'ต.บ้านซาง' },
