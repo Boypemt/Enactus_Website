@@ -224,23 +224,52 @@ describe('ProjectList', () => {
 });
 
 describe('ProjectFacts', () => {
-  it('labels all four facts, in the language of the path', async () => {
+  it('labels every fact, in the language of the path', async () => {
     const project = whywaste('th');
     const html = await render(ProjectFacts, 'th', { project, showStatus: true });
 
-    for (const key of [
-      'project.year',
-      'project.community',
-      'project.province',
-      'project.status',
-    ] as const) {
+    for (const key of ['project.year', 'project.area', 'project.status'] as const) {
       expect(html, key).toContain(th[key]);
     }
 
     expect(html).toContain(project.year);
-    expect(html).toContain(project.community.name);
-    expect(html).toContain(project.community.province);
+    expect(html).toContain(project.community.area);
     expect(html).toContain(th['project.status.active']);
+  });
+
+  /**
+   * The row is three facts at most: the community's name is in the story
+   * below, and the province is part of the one place line.
+   */
+  it('gives the place once, in short form, and leaves the name to the story', async () => {
+    const project = whywaste('th');
+    expect(project.community.area).toBe('อ.แม่ริม จ.เชียงใหม่');
+
+    const html = await render(ProjectFacts, 'th', { project });
+
+    expect(html).toContain('อ.แม่ริม จ.เชียงใหม่');
+    expect(html).not.toContain(project.community.name);
+    expect(html).not.toContain(project.community.district);
+  });
+
+  it('reads the short place in English under /en/', async () => {
+    const project = whywaste('en');
+    expect(project.community.area).toBe('Mae Rim, Chiang Mai');
+
+    const html = await render(ProjectFacts, 'en', { project });
+    expect(html).toContain('Mae Rim, Chiang Mai');
+  });
+
+  /** A long place is worse than none: the cell waits for a short form. */
+  it('shows no place at all when the file has no short form', async () => {
+    const project = whywaste('th');
+    const html = await render(ProjectFacts, 'th', {
+      project: { ...project, community: { ...project.community, area: undefined } },
+    });
+
+    expect(html).not.toContain(th['project.area']);
+    expect(html).not.toContain(project.community.province);
+    expect(html).toContain(th['project.year']);
   });
 
   it('uses the English labels under /en/', async () => {
@@ -278,13 +307,14 @@ describe('ProjectFacts', () => {
     const html = await render(ProjectFacts, 'th', { project, showStatus: true });
 
     expect(html).toContain('<dl');
-    expect(html.split('<dt').length - 1).toBe(4);
-    expect(html.split('<dd').length - 1).toBe(4);
+    expect(html.split('<dt').length - 1).toBe(3);
+    expect(html.split('<dd').length - 1).toBe(3);
+    expect(html).toContain('lg:grid-cols-3');
 
     // One fewer pair, and the grid narrows with it, when the status is hidden.
     const hidden = await render(ProjectFacts, 'th', { project });
-    expect(hidden.split('<dt').length - 1).toBe(3);
-    expect(hidden).toContain('lg:grid-cols-3');
+    expect(hidden.split('<dt').length - 1).toBe(2);
+    expect(hidden).toContain('lg:grid-cols-2');
   });
 
   it('takes the tone the page gives it', async () => {

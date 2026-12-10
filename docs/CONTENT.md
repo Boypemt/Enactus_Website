@@ -34,8 +34,7 @@ Rules:
 | about.founded | ก่อตั้งปี | Founded in |
 | project.back | กลับไปหน้าโครงการ | Back to projects |
 | project.year | ปี | Year |
-| project.community | ชุมชน | Community |
-| project.province | จังหวัด | Province |
+| project.area | พื้นที่ | Area |
 | project.status | สถานะ | Status |
 | project.status.active | กำลังดำเนินงาน | Active |
 | project.status.completed | เสร็จสิ้นแล้ว | Completed |
@@ -186,7 +185,13 @@ field labels above, in the review of PR #10.
 "รางวัลและเวที" is the achievements lead's own wording, not "รางวัลที่ชนะ": one of
 the three entries is a stage reached, not a prize won.
 
-Schema must allow future projects: `title, slug, year, summary, problem, approach, community{name, district, province}, results?: {value, label, source}[], images?: {src, alt}[], awards?: string[] (award ids), status: 'active' | 'completed' | 'planned'`.
+The facts row shows the place in short form, from the entry's
+`community.area`: "อ.แม่ริม จ.เชียงใหม่" / "Mae Rim, Chiang Mai", approved in
+the review of PR #10. It is the same place as `community.district` and
+`community.province`, written the way a reader says it; the community row in
+the story keeps the full name and the full place.
+
+Schema must allow future projects: `title, slug, year, summary, problem, approach, community{name, subDistrict?, district?, province, area?}, results?: {value, label, source}[], images?: {src, alt}[], awards?: string[] (award ids), status: 'active' | 'completed' | 'planned'`.
 
 ---
 

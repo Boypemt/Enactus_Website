@@ -1,19 +1,28 @@
 ---
 /**
- * The four facts a reader wants before reading anything: when, with whom,
- * where, and whether it is still running.
+ * The facts a reader wants before reading anything: when, where, and whether
+ * it is still running.
  *
- * It is a <dl>, because that is what it is — four labelled values, each one
- * read as "ปี: 2568" rather than as two loose words. The icon beside each
- * label is decorative: the label itself says what the value is, so an icon
- * that failed to load or a reader who cannot see it loses nothing
- * (DESIGN_SYSTEM.md → Accessibility checklist).
+ * It is short on purpose. The community's name was in this row and again in
+ * the story below it, and a province beside a district read as two facts
+ * where there is one place — so the row gives the place as the one short line
+ * a reader would say it in ("อ.แม่ริม จ.เชียงใหม่"), from the entry's own
+ * `community.area`, and the story keeps the full name and the full place. A
+ * project whose file has no short form shows no place cell rather than a long
+ * one (CLAUDE.md golden rule 1).
+ *
+ * It is a <dl>, because that is what it is — labelled values, each one read
+ * as "ปี: 2568" rather than as two loose words. The icon beside each label is
+ * decorative: the label itself says what the value is, so an icon that failed
+ * to load or a reader who cannot see it loses nothing (DESIGN_SYSTEM.md →
+ * Accessibility checklist).
  *
  * The status word comes from the string table, never from the enum: `active`
  * is a value in a file, not something to show a reader. It is also behind
  * `site.flags.showProjectStatus`, which is false while nobody has confirmed
  * whether the project is still running (CONTENT_GAPS.md item 15): the cell is
- * absent, so the row is three facts wide, not four with a guess in it.
+ * absent, so the row is as wide as the facts that are left, not one wider
+ * with a guess in it.
  */
 import { site } from '../../data/site';
 import { getLocale, useT, type StringKey } from '../../i18n/utils';
@@ -45,10 +54,13 @@ const t = useT(locale);
 
 type Fact = { key: StringKey; icon: IconName; value: string };
 
+const { area } = project.community;
+
 const facts: Fact[] = [
   { key: 'project.year', icon: 'calendar', value: project.year },
-  { key: 'project.community', icon: 'users', value: project.community.name },
-  { key: 'project.province', icon: 'map-pin', value: project.community.province },
+  ...(area === undefined
+    ? []
+    : [{ key: 'project.area', icon: 'map-pin', value: area } as Fact]),
   ...(showStatus
     ? [
         {

@@ -184,6 +184,15 @@ const projects = defineCollection({
         subDistrict: z.string().min(1).optional(),
         district: z.string().min(1).optional(),
         province: z.string().min(1),
+        /**
+         * The place in the short form a Thai reader writes it in, for the
+         * facts row: "อ.แม่ริม จ.เชียงใหม่", "Mae Rim, Chiang Mai". It is a
+         * field of its own because Thai cannot be shortened by cutting a
+         * string: "อำเภอ" → "อ." is an abbreviation, not a prefix to slice,
+         * and English wants a comma where Thai wants a space. The community
+         * block shows the full name and the full place.
+         */
+        area: z.string().min(1).optional(),
       }),
       /** A number on the site cannot exist without a source (golden rule 8). */
       results: z

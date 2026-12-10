@@ -246,6 +246,7 @@ export interface ProjectEntry {
       subDistrict?: string | undefined;
       district?: string | undefined;
       province: string;
+      area?: string | undefined;
     };
     results?: { value: string; label: string; source: Ref }[] | undefined;
     images?: { src: ImageSrc; alt: string }[] | undefined;
@@ -274,6 +275,8 @@ export interface Project {
     subDistrict?: string;
     district?: string;
     province: string;
+    /** The short written place, e.g. "อ.แม่ริม จ.เชียงใหม่", for the facts row. */
+    area?: string;
   };
   /** Absent until the team gives real numbers with a source. */
   results?: ProjectResult[];
@@ -315,6 +318,7 @@ export function localiseProject(
       ...(d.community.subDistrict === undefined
         ? {}
         : { subDistrict: d.community.subDistrict }),
+      ...(d.community.area === undefined ? {} : { area: d.community.area }),
     },
     ...(d.results === undefined
       ? {}

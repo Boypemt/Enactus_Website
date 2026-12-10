@@ -210,6 +210,7 @@ export function projectEntries(): ProjectEntry[] {
           ...(community.subDistrict === undefined
             ? {}
             : { subDistrict: community.subDistrict }),
+          ...(community.area === undefined ? {} : { area: community.area }),
         },
         ...(awards.length === 0 ? {} : { awards: toRefs(awards) }),
         sources: toRefs(sources),
