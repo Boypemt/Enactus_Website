@@ -278,6 +278,47 @@ export async function widestElement(page: Page): Promise<string | undefined> {
 }
 
 /**
+ * Buttons whose label has wrapped onto more than one line.
+ *
+ * A button is a target, and a two-line target reads as two things to press.
+ * It is also the first sign that a column has been given less room than its
+ * content needs, which is how the tablet widths were found wanting.
+ *
+ * The lines are counted from a Range over the label's own text, not from the
+ * element's height: a button is `min-h-12` tall, so a wrapped label often
+ * fits inside the height it already had. The selector is Button's own
+ * signature — `rounded-control` with `justify-center` — which no plain link
+ * in the nav or the footer carries.
+ */
+export async function wrappedButtons(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const wrapped: string[] = [];
+    const buttons = document.querySelectorAll(
+      '[class*="rounded-control"][class*="justify-center"]',
+    );
+
+    for (const button of Array.from(buttons)) {
+      const box = button.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue;
+
+      const label = Array.from(button.childNodes).find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() !== '',
+      );
+      if (!label) continue;
+
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const lines = range.getClientRects().length;
+      if (lines > 1) {
+        wrapped.push(`${label.textContent?.trim() ?? ''} (${lines} lines)`);
+      }
+    }
+
+    return wrapped;
+  });
+}
+
+/**
  * Nothing may force a sideways scroll. Checked at the project's own width and
  * again at 360px, which is the narrowest screen the design system supports.
  */

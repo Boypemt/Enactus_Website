@@ -222,6 +222,32 @@ MOBILE (360px) ─────────────
 ████████████████████████████
 ```
 
+## Columns and breakpoints
+
+**Multi-column layouts start at `lg` (1024px); `md` may use at most 2 columns.**
+Below that, one column.
+
+The site is read at 360px first and its type is large — 18px body, and a Thai
+line that cannot be hyphenated — so a column at 768px is narrower than it
+looks. Three columns there gave the home page a hero with 44% of the width for
+its text, a three-up awards strip, three audience cards whose buttons wrapped,
+and a footer tagline on five lines. Everything multi-column now waits for `lg`:
+the hero and the featured project split there, the awards strip and the photo
+grid go three-up there. Two columns at `md` are allowed where the content is
+short and the step genuinely helps — the footer's three blocks, the three
+audience paths, a list of project cards — and they become three at `lg`.
+
+Two rules follow from it, and the width sweep in the site check enforces both
+on the home page at 320, 768, 820 and 1024px, in Thai and English:
+
+- **No button may wrap.** A two-line button reads as two targets, and it is
+  the first sign a column is too narrow for what it holds.
+- **Nothing may scroll sideways**, at any of those widths.
+
+A split that only just fits is not enough: at exactly `lg` the hero's leaf
+steps down to `leaf-md` and only grows to `leaf-lg` at `xl`, because the large
+leaf left the two hero buttons too little room and they wrapped.
+
 ## Component inventory (`src/components/ui/`)
 Every component is typed with a `Props` interface, and every variant is listed here. To add a variant, add it here **and** in the component.
 

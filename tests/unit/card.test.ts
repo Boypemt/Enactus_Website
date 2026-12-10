@@ -59,10 +59,12 @@ describe('Card — sizes', () => {
       { default: '<p>x</p>', media: '<img alt="จาน" src="/a.jpg">' },
     );
 
-    expect(feature).toContain('md:flex-row');
-    expect(feature).toContain('md:w-1/2');
-    expect(plain).not.toContain('md:flex-row');
-    expect(plain).not.toContain('md:w-1/2');
+    // lg, not md: a 50/50 split at 768px leaves the text too little room
+    // (DESIGN_SYSTEM.md → multi-column layouts start at lg).
+    expect(feature).toContain('lg:flex-row');
+    expect(feature).toContain('lg:w-1/2');
+    expect(plain).not.toContain('lg:flex-row');
+    expect(plain).not.toContain('lg:w-1/2');
   });
 
   it('gives the feature card more room around its text', async () => {

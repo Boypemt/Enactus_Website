@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { measureWidth, widestElement } from './site-check/checks';
+import { measureWidth, widestElement, wrappedButtons } from './site-check/checks';
 
 /**
  * A handful of widths the crawl does not visit, on the page every visitor
@@ -14,6 +14,11 @@ import { measureWidth, widestElement } from './site-check/checks';
  * the English nav row used to break, and the width the desktop nav now starts
  * at. Thai and English both, because the English words are longer and it was
  * English that broke.
+ *
+ * Each width also checks that no button's label has wrapped. A button that
+ * wraps is a target that reads as two, and it is the first thing to go when a
+ * column is narrower than its content: at 768 the English "Join the team" sat
+ * on three lines inside a hero column that was 44% of the page.
  *
  * It is a test and not a reported finding: there is nothing to grade here,
  * the page either fits or the build is wrong.
@@ -47,6 +52,10 @@ test.describe('width sweep', () => {
             ? `nothing may scroll sideways at ${width}px`
             : `widest element at ${width}px: ${widest}`,
         ).toBeLessThanOrEqual(viewport);
+
+        expect(await wrappedButtons(page), `no button may wrap at ${width}px`).toEqual(
+          [],
+        );
       });
     }
   }
