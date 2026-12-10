@@ -16,7 +16,7 @@ The site works without these items. When one arrives, add it as data (see `docs/
 | 10 | Team member / advisor list (people who agree to be shown) | `src/content/team/` (phase 2) | No |
 | 11 | Confirm the 4-step "how we work with communities", **and the Thai heading for the block** (CONTENT.md names it in English only; `src/data/home.ts` → `howWeWork.title` currently reads "เราทำงานกับชุมชนอย่างไร") | Home Steps block, flag `showHowWeWork` | No (hidden until confirmed) |
 | 12 | Answers to the FAQ on time commitment and cost | Join FAQ | No (the rows stay hidden) |
-| 13 | Domain name (e.g. enactuscmu.com or a cmu.ac.th subdomain) | Vercel + `site` in `astro.config` | No (the vercel.app domain works) |
+| 13 | Domain name (e.g. enactuscmu.com or a cmu.ac.th subdomain) | Vercel + `site` in `astro.config` | No (the vercel.app domain works; `site` is the one place to change it — the sitemap, robots.txt, canonicals and share-card URLs all follow it) |
 | 14 | Approval from team lead / advisor to publish the site publicly | — | **Yes** |
 | 15 | Is CMU WhyWaste still running? The `status` of the project is set to `active` because the team competed with it in Sep 2025; CONTENT.md does not say. Nothing shows it: the flag `showProjectStatus` is false, so neither the card badge nor the facts-row cell renders. | `src/content/projects/whywaste.{th,en}.md` → `status`, flag `showProjectStatus` | No (hidden until confirmed) |
 | 18 | The "Who can join" line. CONTENT.md marks it ⚠️ TEAM and drafts "นักศึกษา มช. ทุกคณะ ทุกชั้นปี / CMU students from any faculty and year", so nothing is shown yet. | `src/data/site.ts` → `join.whoCanJoin` | No (the block stays hidden) |
