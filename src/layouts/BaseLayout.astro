@@ -11,6 +11,8 @@
  */
 import '../styles/global.css';
 
+import { routeFor } from '../data/routes';
+import { site, socialChannels } from '../data/site';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
@@ -24,6 +26,14 @@ import {
   otherLocales,
   useT,
 } from '../i18n/utils';
+import {
+  ancestorPaths,
+  breadcrumbSchema,
+  organizationSchema,
+  serialiseJsonLd,
+  type Crumb,
+  type JsonLd,
+} from '../lib/jsonld';
 import { ogImagePath } from '../lib/og';
 import { THEME_COLOR } from '../lib/theme';
 
@@ -97,6 +107,55 @@ const SHARE_IMAGE_HEIGHT = '630';
 const card = noindex ? image : (image ?? ogImagePath(path, locale));
 const shareImage = card === undefined ? undefined : absolute(card);
 const shareImageAlt = imageAlt ?? (shareImage === undefined ? undefined : t('og.alt'));
+
+/**
+ * The trail from the home page down to this one, in the page's own language.
+ *
+ * Ancestors are named from the route table; the page itself is named by the
+ * title it was given, which is how a project page — a path the table does not
+ * hold — still gets its own name. A path whose ancestor is not a page we know
+ * produces no trail at all: a made-up crumb would be a made-up fact.
+ */
+function crumbs(): Crumb[] {
+  const trail: Crumb[] = [];
+
+  for (const ancestor of ancestorPaths(path)) {
+    const isSelf = ancestor === path;
+    const route = routeFor(ancestor);
+    const name = isSelf ? title : route && t(route.navKey);
+    // A crumb we cannot name is a crumb we would have to invent, so the page
+    // gets no trail at all rather than a made-up one.
+    if (name === undefined) return [];
+
+    trail.push({ name, url: absolute(localizePath(ancestor, locale)) });
+  }
+
+  return trail;
+}
+
+/**
+ * What the page tells a search engine in machine-readable form: who the team
+ * is on the home page, and where the page sits on every page below it.
+ *
+ * A noindex page says nothing: it is asking not to be kept at all.
+ */
+const schemas: JsonLd[] = [];
+
+if (!noindex) {
+  if (path === '/') {
+    schemas.push(
+      organizationSchema({
+        name: siteName,
+        url: absolute(localizePath('/', locale)),
+        parent: { name: site.university.name[locale], url: site.university.url },
+        sameAs: socialChannels().map((channel) => channel.href),
+      }),
+    );
+  } else {
+    const breadcrumbs = breadcrumbSchema(crumbs());
+    if (breadcrumbs) schemas.push(breadcrumbs);
+  }
+}
 ---
 
 <html lang={locale}>
@@ -147,6 +206,10 @@ const shareImageAlt = imageAlt ?? (shareImage === undefined ? undefined : t('og.
     )}
 
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={serialiseJsonLd(schema)} />
+    ))}
 
     <slot name="head" />
   </head>

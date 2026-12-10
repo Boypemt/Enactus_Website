@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import { site, socialChannels } from '../../src/data/site';
 import { t } from '../../src/i18n/utils';
 import BaseLayout from '../../src/layouts/BaseLayout.astro';
 import { OG_HEIGHT, OG_WIDTH } from '../../src/lib/og';
@@ -181,6 +182,99 @@ describe('BaseLayout', () => {
       noindex: true,
     });
     expect(hidden).toContain('<meta name="twitter:card" content="summary">');
+  });
+
+  /** Every ld+json node on the page, parsed. */
+  const schemasOf = (html: string): Record<string, unknown>[] =>
+    [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+      (match) => JSON.parse(match[1] ?? '{}') as Record<string, unknown>,
+    );
+
+  it('introduces the team on the home page, inside the university', async () => {
+    const [schema, ...rest] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+
+    expect(rest).toHaveLength(0);
+    expect(schema).toMatchObject({
+      '@type': 'Organization',
+      name: 'Enactus CMU',
+      url: 'https://enactus-cmu.example/',
+      parentOrganization: { '@type': 'CollegeOrUniversity' },
+    });
+  });
+
+  it('names the university in the language of the page', async () => {
+    const [thai] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+    const [english] = schemasOf(await renderAt('https://enactus-cmu.example/en'));
+
+    expect(thai).toMatchObject({
+      parentOrganization: { name: site.university.name.th },
+    });
+    expect(english).toMatchObject({
+      parentOrganization: { name: site.university.name.en },
+    });
+  });
+
+  it('claims no social accounts while the team has given us none', async () => {
+    const [schema] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+
+    expect(socialChannels()).toHaveLength(0);
+    expect(schema).not.toHaveProperty('sameAs');
+  });
+
+  it('gives an inner page a trail, not another Organization', async () => {
+    const [schema, ...rest] = schemasOf(
+      await renderAt('https://enactus-cmu.example/about'),
+    );
+
+    expect(rest).toHaveLength(0);
+    expect(schema).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { position: 1, name: t('th', 'nav.home'), item: 'https://enactus-cmu.example/' },
+        {
+          position: 2,
+          name: 'เกี่ยวกับเรา',
+          item: 'https://enactus-cmu.example/about',
+        },
+      ],
+    });
+  });
+
+  it('builds the trail of a page the route table does not hold', async () => {
+    const [schema] = schemasOf(
+      await renderAt('https://enactus-cmu.example/projects/whywaste', {
+        title: 'CMU WhyWaste',
+        description: 'คำอธิบาย',
+      }),
+    );
+
+    expect(schema?.itemListElement).toMatchObject([
+      { position: 1, item: 'https://enactus-cmu.example/' },
+      { position: 2, item: 'https://enactus-cmu.example/projects' },
+      {
+        position: 3,
+        name: 'CMU WhyWaste',
+        item: 'https://enactus-cmu.example/projects/whywaste',
+      },
+    ]);
+  });
+
+  it('keeps the English trail in English paths', async () => {
+    const [schema] = schemasOf(await renderAt('https://enactus-cmu.example/en/about'));
+
+    expect(schema?.itemListElement).toMatchObject([
+      { name: t('en', 'nav.home'), item: 'https://enactus-cmu.example/en' },
+      { item: 'https://enactus-cmu.example/en/about' },
+    ]);
+  });
+
+  it('says nothing about a page that asks not to be kept', async () => {
+    const hidden = await renderAt('https://enactus-cmu.example/styleguide', {
+      ...PROPS,
+      noindex: true,
+    });
+
+    expect(schemasOf(hidden)).toHaveLength(0);
   });
 
   it('renders the page into a <main id="main"> for the skip link to land on', async () => {
