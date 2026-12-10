@@ -1,13 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Site check (task 02b). One command crawls every page and reports every
- * problem, so nobody has to click through the site after each PR.
+ * The end-to-end suite. One command crawls every page, presses the keys a
+ * visitor presses and reports every problem, so nobody has to click through
+ * the site after each PR.
  *
  * Three widths crawl the site — a phone, a tablet at 768 and a desktop at
  * 1280 — and a fourth project sweeps a few widths on the home page alone.
  * The tablet exists because the English header overflowed between 768 and
  * 820px and neither of the other two widths was close enough to see it.
+ *
+ * The phone and the desktop also run the smoke tests and the flow tests
+ * (task 13): those are the two form factors the task asks for, and they are
+ * the two that differ in behaviour — below `lg` the nav is a sheet that
+ * opens, above it the links are in the header. Running them on the tablet as
+ * well would test the phone's sheet a second time.
  *
  * Base URL:
  *   - BASE_URL is used when it is set, so the same suite can run against a
@@ -17,6 +24,9 @@ import { defineConfig, devices } from '@playwright/test';
 /** The whole-site crawl, run once per width, and the home-page width sweep. */
 const CRAWL = /site-check\.spec\.ts$/;
 const SWEEP = /width-sweep\.spec\.ts$/;
+/** One test per page, and the flows a visitor drives with the keyboard. */
+const SMOKE = /smoke\.spec\.ts$/;
+const FLOWS = /flows\.spec\.ts$/;
 
 const baseURL = process.env.BASE_URL ?? 'http://localhost:4321';
 const usingExternalUrl = Boolean(process.env.BASE_URL);
@@ -69,7 +79,7 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile',
-      testMatch: CRAWL,
+      testMatch: [CRAWL, SMOKE, FLOWS],
       use: { ...devices['Pixel 5'] },
     },
     {
@@ -84,7 +94,7 @@ export default defineConfig({
     },
     {
       name: 'desktop',
-      testMatch: CRAWL,
+      testMatch: [CRAWL, SMOKE, FLOWS],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
