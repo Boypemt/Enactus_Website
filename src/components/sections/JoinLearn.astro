@@ -1,0 +1,52 @@
+---
+/**
+ * The four things a member of the team actually does: two by two from `md`
+ * up, one under the other on a phone.
+ *
+ * Two columns and never three. The lines are short, so the step from one
+ * column to two earns its place at `md` (DESIGN_SYSTEM.md → Columns and
+ * breakpoints allows exactly that where the content is short); four across
+ * would leave four words stacked in a 160px column at `lg`.
+ *
+ * They are plain rows with an icon, not four bordered cards: the band's
+ * heading says what they are, and a border around each one would be the grid
+ * of identical rounded cards DESIGN_SYSTEM.md tells us to avoid.
+ *
+ * It is a `<ul>`, so a screen reader says how many there are before the
+ * first. The icon is decorative — the line beside it carries the meaning.
+ */
+import { join } from '../../data/join';
+import { getLocale } from '../../i18n/utils';
+import type { SectionTone } from '../ui/Section.variants';
+import Icon from '../ui/Icon.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  tone: SectionTone;
+}
+
+const { tone } = Astro.props;
+
+const HEADING_ID = 'join-learn-title';
+
+const locale = getLocale(Astro.url);
+const { title, items } = join.learn;
+---
+
+{items.length > 0 && (
+  <Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+    <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
+
+    {/* No top margin: the gap above this list is SideHeading's own, the same
+        one every page that uses the layout gets. */}
+    <ul class="m-0 grid list-none gap-6 p-0 md:grid-cols-2 md:gap-8">
+      {items.map((item) => (
+        <li class="flex items-start gap-3">
+          <Icon name={item.icon} size={28} class="text-leaf mt-1" />
+          <p class="max-w-prose">{item.text[locale]}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

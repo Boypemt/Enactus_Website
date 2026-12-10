@@ -15,6 +15,7 @@
  * by the caller: `kind: 'channels'` then *carries* the channels it was chosen
  * for, so there is no way to render that state with an empty list.
  */
+import type { JoinFaqEntry } from '../data/join';
 import {
   site,
   socialChannels,
@@ -23,6 +24,7 @@ import {
   type SocialChannel,
   type SocialLinks,
 } from '../data/site';
+import type { Locale } from '../i18n/utils';
 
 export type JoinCta =
   /** There is a recruitment form: an external link to it, and nothing else. */
@@ -49,4 +51,30 @@ export function joinCta(
   }
 
   return { kind: 'contact' };
+}
+
+/** An FAQ row that has an answer, in one language. */
+export interface JoinFaqRow {
+  q: string;
+  a: string;
+  /** Ids in src/content/sources.json, for the page to resolve. */
+  sourceIds: string[];
+}
+
+/**
+ * The FAQ rows worth showing: the ones somebody has answered.
+ *
+ * A question with no answer is dropped rather than shown with an empty panel
+ * — two of the three questions docs/CONTENT.md lists are waiting on the team
+ * (docs/CONTENT_GAPS.md item 12), and a row that opens onto nothing is the
+ * filler golden rule 1 forbids. The order of the rest is CONTENT.md's.
+ */
+export function answeredFaq(items: JoinFaqEntry[], locale: Locale): JoinFaqRow[] {
+  return items
+    .filter((item): item is JoinFaqEntry & { a: Bilingual } => item.a !== null)
+    .map((item) => ({
+      q: item.q[locale],
+      a: item.a[locale],
+      sourceIds: item.sourceIds,
+    }));
 }

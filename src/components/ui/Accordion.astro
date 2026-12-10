@@ -11,17 +11,25 @@
  * The default disclosure triangle is removed in CSS rather than with an
  * arbitrary Tailwind variant, and replaced with a chevron that turns when the
  * row opens. The chevron is decorative: the summary text says what the row is.
+ *
+ * An answer may carry its sources. An answer that states a fact is a claim
+ * like any other and has to show where it comes from (CLAUDE.md golden rule
+ * 8); an answer that is the team speaking for itself has nothing to cite, so
+ * the field is optional and `SourceList` renders nothing without it.
  */
 import type { HTMLAttributes } from 'astro/types';
 
 import { cx } from '../../lib/cx';
 import Icon from './Icon.astro';
+import SourceList, { type SourceListItem } from './SourceList.astro';
 
 export interface AccordionItem {
   /** The question, as written for the page's language. */
   q: string;
   /** The answer. */
   a: string;
+  /** The pages behind the answer, where it states a fact. */
+  sources?: SourceListItem[] | undefined;
 }
 
 interface Props extends HTMLAttributes<'div'> {
@@ -40,7 +48,10 @@ const { items, class: className, ...rest } = Astro.props;
           {item.q}
           <Icon name="chevron-down" class="accordion-chevron" />
         </summary>
-        <p class="mt-1 mb-4 max-w-prose">{item.a}</p>
+        <div class="mt-1 mb-4">
+          <p class="max-w-prose">{item.a}</p>
+          <SourceList sources={item.sources ?? []} class="mt-2" />
+        </div>
       </details>
     ))}
   </div>

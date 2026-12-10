@@ -30,6 +30,8 @@ import MapPin from '@lucide/astro/icons/map-pin';
 import Menu from '@lucide/astro/icons/menu';
 import MessageCircle from '@lucide/astro/icons/message-circle';
 import Phone from '@lucide/astro/icons/phone';
+import Presentation from '@lucide/astro/icons/presentation';
+import Store from '@lucide/astro/icons/store';
 import Users from '@lucide/astro/icons/users';
 import X from '@lucide/astro/icons/x';
 
@@ -52,6 +54,8 @@ export const icons = {
   menu: Menu,
   'message-circle': MessageCircle,
   phone: Phone,
+  presentation: Presentation,
+  store: Store,
   users: Users,
   x: X,
 } as const;
