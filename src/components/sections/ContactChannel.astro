@@ -1,0 +1,78 @@
+---
+/**
+ * One way to reach somebody: an icon, what the channel is called, the address
+ * or handle it points at, and a button that opens it.
+ *
+ * **It is a row, not a card.** The contact page is a short list of ways in,
+ * read top to bottom, and a border with a shadow around each one would be the
+ * grid of identical rounded cards DESIGN_SYSTEM.md tells us to avoid. A line
+ * between the rows is enough, and the list owns that line.
+ *
+ * **The button is the only tap target, and it says what it does.** The row
+ * itself is not a link: a reader who taps "ส่งอีเมล" is handing over to
+ * another app, and the words have to say so before they tap. One target per
+ * row also keeps the whole list one tab stop per channel.
+ *
+ * The detail line — `facebook.com/…`, the address, the number — is text
+ * rather than a second link to the same place, so the row has one target and
+ * not two 8px apart (DESIGN_SYSTEM.md → Accessibility checklist). It is
+ * `lang="en"` whenever it is a URL or an address, which it always is.
+ *
+ * The icon is decorative: the label beside it says what the channel is, so
+ * nothing here is carried by shape alone.
+ */
+import type { ChannelRow } from '../../lib/channels';
+import { getLocale } from '../../i18n/utils';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  row: ChannelRow;
+}
+
+const { row } = Astro.props;
+
+const locale = getLocale(Astro.url);
+
+/**
+ * An English word inside Thai text says so; on the English page it is the
+ * page's own language and the attribute would be noise.
+ */
+const englishInThai = locale === 'th' ? 'en' : undefined;
+const labelLang = row.labelLang === 'en' ? englishInThai : undefined;
+---
+
+{/* One column until `lg`: the button sits under the words on a phone, where
+    a row that put them side by side left the button too narrow for its
+    label and wrapped it (DESIGN_SYSTEM.md → Columns and breakpoints). */}
+<div class="flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+  <div class="flex items-start gap-3">
+    <Icon name={row.icon} size={24} class="text-leaf mt-1" />
+    <div>
+      <p class="font-heading font-semibold" lang={labelLang}>
+        {row.label}
+      </p>
+      {/* A URL or an address, which is English wherever it appears.
+          `wrap-anywhere` so a long handle breaks instead of pushing the row
+          sideways on a 360px screen. */}
+      <p class="text-quiet text-small wrap-anywhere" lang={englishInThai}>
+        {row.detail}
+      </p>
+    </div>
+  </div>
+
+  {/* One span, not a text node and a span: Button is a flex row with a gap,
+      so two children would be two flex items with 9px between them instead
+      of the word space "เปิด Facebook" needs. */}
+  <Button href={row.href} external={row.external} variant="secondary">
+    <span>
+      {row.action.verb}
+      {row.action.term && (
+        <>
+          {' '}
+          <span lang={englishInThai}>{row.action.term}</span>
+        </>
+      )}
+    </span>
+  </Button>
+</div>

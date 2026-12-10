@@ -5,10 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import type { SocialLinks } from '../../src/data/site';
+import { site, type SocialLinks } from '../../src/data/site';
 import en from '../../src/i18n/en.json';
 import th from '../../src/i18n/th.json';
-import { channelRows } from '../../src/lib/channels';
+import { channelRows, partnerRows, phoneRow } from '../../src/lib/channels';
 
 const ALL: SocialLinks = {
   facebook: 'https://www.facebook.com/example-team/',
@@ -74,5 +74,36 @@ describe('channelRows', () => {
 
   it('never marks an email label as English, because it is a translated word', () => {
     expect(channelRows('th', ALL).at(-1)?.labelLang).toBeUndefined();
+  });
+});
+
+describe('phoneRow', () => {
+  it('shows the number as it is published and dials it without separators', () => {
+    const row = phoneRow('082-542-9462', 'th');
+
+    expect(row.detail).toBe('082-542-9462');
+    expect(row.href).toBe('tel:0825429462');
+    expect(row.label).toBe(th['channels.phone']);
+    expect(row.action).toEqual({ verb: th['channels.phone.action'] });
+    expect(row.external).toBe(false);
+  });
+});
+
+describe('partnerRows', () => {
+  it('gives a partner only the details docs/CONTENT.md has for them', () => {
+    const [cmu, rakkaew] = site.partners;
+
+    // The Student Development Division has neither an address nor a number.
+    expect(partnerRows(cmu, 'th')).toEqual([]);
+    expect(partnerRows(rakkaew, 'th').map((row) => row.key)).toEqual(['email', 'phone']);
+  });
+
+  it('builds links a phone can act on', () => {
+    const [email, phone] = partnerRows(site.partners[1], 'en');
+
+    expect(email.href).toBe('mailto:contact@rakkaew.org');
+    expect(phone.href).toBe('tel:0825429462');
+    expect(email.label).toBe(en['channels.email']);
+    expect(phone.label).toBe(en['channels.phone']);
   });
 });
