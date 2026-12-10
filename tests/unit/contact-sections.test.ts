@@ -200,6 +200,15 @@ describe('the related organisations band', () => {
     expect(html).not.toContain('<h1');
   });
 
+  it('sets the names at lead size: on the page they are links, not titles', async () => {
+    const html = await render(RelatedOrganisations, 'th');
+
+    // h3 for the outline, text-lead on the page — at h3 the longer name took
+    // three lines of a 360px screen and shouted over the band's own heading.
+    expect(html).toMatch(/<h3 class="[^"]*text-lead/);
+    expect(html).not.toMatch(/<h3 class="[^"]*text-h3/);
+  });
+
   it('renders nothing with no partners at all', async () => {
     expect((await render(RelatedOrganisations, 'th', { partners: [] })).trim()).toBe('');
   });

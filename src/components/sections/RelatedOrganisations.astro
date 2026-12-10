@@ -65,7 +65,9 @@ const t = useT(locale);
               index > 0 && 'border-t border-line',
             ]}
           >
-            <Heading level={3} size="h3">
+            {/* An h3 for the page's outline, at lead size because on the
+                page it is a link in a list and not a section title. */}
+            <Heading level={3} size="lead">
               {partner.url ? (
                 <TextLink href={partner.url} external>
                   {partner.name[locale]}
