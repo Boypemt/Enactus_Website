@@ -1,34 +1,105 @@
 ---
 /**
- * One award, stated the same way wherever it appears: the year, what the
- * team was given, where, and the pages that say so.
+ * One award, stated the same way wherever it appears: what the team was
+ * given, where, when, and the pages that say so.
  *
- * It exists because two bands show awards — the strip under the home hero and
- * the recognition block on a project page — and an award is exactly the place
- * where two copies of the same markup would drift apart. The wording rules
- * live in the schema (a result may not claim a win), and the *shape* lives
- * here, so neither page can state an award in its own way.
+ * It exists because three bands show awards — the strip under the home hero,
+ * the recognition block on a project page and the achievements page — and an
+ * award is exactly the place where copies of the same markup would drift
+ * apart. The wording rules live in the schema (a result may not claim a win),
+ * and the *shape* lives here, so no page can state an award in its own way.
+ *
+ * Two forms of the same row:
+ *
+ * - the default is the short one: a year badge, the result, the event, the
+ *   sources. It is what fits in a strip and in a column.
+ * - `detail` is the achievements page, where the award is the subject of the
+ *   page rather than a supporting fact: the date instead of the badge (the
+ *   page groups by year, so a badge would repeat the heading above it), the
+ *   place, the grant, and a link to the project it was won with.
+ *
+ * `outcomeNote` is shown only when the entry has one. The World Cup round
+ * result was never published (docs/CONTENT_GAPS.md item 9), so that award
+ * says what the team did — represented Thailand in the Early Stage Pitches —
+ * and nothing at all about how it ended.
  *
  * The sources are one "ที่มา:" line, not one line per page: an award
  * reported by two news sites is still one award.
  */
+import { formatDate, getLocale, useT, type Locale } from '../../i18n/utils';
 import { sourceCitations, type Award } from '../../lib/content';
 import Badge from '../ui/Badge.astro';
+import Icon from '../ui/Icon.astro';
 import SourceList from '../ui/SourceList.astro';
+import TextLink from '../ui/TextLink.astro';
 
 interface Props {
   award: Award;
   /** The event's place, where the band has room for it. */
   showPlace?: boolean;
+  /** The long form: date, place, grant and the project it was won with. */
+  detail?: boolean;
+  /** The project this award was given for, resolved by the page. */
+  project?: { title: string; href: string } | undefined;
 }
 
-const { award, showPlace = false } = Astro.props;
+const { award, showPlace = false, detail = false, project } = Astro.props;
+
+const locale: Locale = getLocale(Astro.url);
+const t = useT(locale);
+
+/**
+ * The entry's own `eventDates` when it has them, because an event that ran
+ * over two days is "6–7 มิ.ย. 2568" and not one of those days; otherwise the
+ * date itself, formatted in the reader's own era.
+ */
+const when = award.eventDates ?? formatDate(award.date, locale);
+
+const place = showPlace || detail;
 ---
 
-<Badge tone="neutral">{award.year}</Badge>
-<p class="font-heading font-semibold">{award.result}</p>
-<p class="text-small text-quiet">
-  {award.event}
-  {showPlace && <span>, {award.place}</span>}
-</p>
-<SourceList sources={sourceCitations(award.sources)} />
+{detail ? (
+  <>
+    <p class="text-quiet flex items-center gap-2 text-small">
+      <Icon name="calendar" class="text-leaf" />
+      {when}
+    </p>
+
+    {/* The result is the claim, so it is the line the eye lands on. */}
+    <p class="font-heading text-h3 font-semibold">{award.result}</p>
+
+    <p>{award.event}</p>
+
+    <p class="text-quiet flex items-center gap-2 text-small">
+      <Icon name="map-pin" class="text-leaf" />
+      {award.place}
+    </p>
+
+    {award.grant && (
+      <p class="flex items-center gap-2">
+        <Icon name="award" class="text-leaf" />
+        {award.grant}
+      </p>
+    )}
+
+    {award.outcomeNote && <p class="max-w-prose">{award.outcomeNote}</p>}
+
+    <SourceList sources={sourceCitations(award.sources)} />
+
+    {project && (
+      <p class="text-small">
+        {t('award.project')}: <TextLink href={project.href}>{project.title}</TextLink>
+      </p>
+    )}
+  </>
+) : (
+  <>
+    <Badge tone="neutral">{award.year}</Badge>
+    <p class="font-heading font-semibold">{award.result}</p>
+    <p class="text-small text-quiet">
+      {award.event}
+      {place && <span>, {award.place}</span>}
+    </p>
+    <SourceList sources={sourceCitations(award.sources)} />
+  </>
+)}
