@@ -14,7 +14,7 @@ import { site, type Partner, type SocialLinks } from '../../src/data/site';
 import en from '../../src/i18n/en.json';
 import th from '../../src/i18n/th.json';
 import type { Locale } from '../../src/i18n/utils';
-import { channelRows } from '../../src/lib/channels';
+import { channelRows, partnerRows } from '../../src/lib/channels';
 import { STACKED_GAP, sideHeadingRows, TOP_MARGIN } from './side-heading-rows';
 
 const container = await AstroContainer.create();
@@ -45,19 +45,26 @@ describe('the team channels band', () => {
   it('says what to do instead while the team has no channel of its own', async () => {
     for (const locale of ['th', 'en'] as const) {
       const table = locale === 'th' ? th : en;
-      const html = await render(ContactChannels, locale);
+      const html = await render(ContactChannels, locale, { rows: [] });
 
       expect(html, locale).toContain(table['channels.title']);
       expect(html, locale).toContain(table['channels.none']);
     }
   });
 
-  it('is the state the live data is in today', async () => {
-    expect(channelRows('th')).toEqual([]);
+  it('shows the channels the live data holds, however many that is', async () => {
+    const rows = channelRows('th');
+    const html = await render(ContactChannels, 'th');
+
+    // The band reads the site data when the page hands it no rows.
+    expect(rows).toEqual(channelRows('th', site.social));
+    for (const row of rows) expect(html, row.key).toContain(`href="${row.href}"`);
+    // The empty-state sentence belongs to one state and only that one.
+    expect(html.includes(th['channels.none'])).toBe(rows.length === 0);
   });
 
   it('leaves a reader something to do rather than a heading over a blank', async () => {
-    const html = await render(ContactChannels, 'th');
+    const html = await render(ContactChannels, 'th', { rows: [] });
 
     // The sentence names the CMU Student Development Division, which is the
     // band below this one, with its page.
@@ -96,7 +103,7 @@ describe('the team channels band', () => {
 });
 
 describe('the related organisations band', () => {
-  it('names both organisations and links their own pages', async () => {
+  it('names every organisation and links its own page', async () => {
     for (const locale of ['th', 'en'] as const) {
       const table = locale === 'th' ? th : en;
       const html = await render(RelatedOrganisations, locale);
@@ -109,21 +116,39 @@ describe('the related organisations band', () => {
     }
   });
 
-  it('gives the Rakkaew Foundation its address and its number, as links', async () => {
-    const html = await render(RelatedOrganisations, 'th');
+  it('turns an address and a number into links, and dials what it shows', async () => {
+    const partners: Partner[] = [
+      {
+        name: { th: 'องค์กร', en: 'An organisation' },
+        url: 'https://example.org',
+        email: 'hello@example.org',
+        // Written the way an organisation in Thailand prints it.
+        phone: '082-542-9462',
+        sourceIds: [],
+      },
+    ];
+    const html = await render(RelatedOrganisations, 'th', { partners });
 
-    expect(html).toContain('href="mailto:contact@rakkaew.org"');
+    expect(html).toContain('href="mailto:hello@example.org"');
+    // Dialled without the separators, shown with them.
     expect(html).toContain('href="tel:0825429462"');
-    // The number is shown the way the Foundation publishes it.
     expect(html).toContain('082-542-9462');
   });
 
-  it('gives the Student Development Division the contact CMU publishes', async () => {
+  it('shows every address and number the data gives, and no other', async () => {
     const html = await render(RelatedOrganisations, 'th');
 
-    expect(html).toContain('href="mailto:sddcmu@gmail.com"');
-    expect(html).toContain('href="tel:053943039"');
-    expect(html).toContain('053-943039');
+    for (const partner of site.partners) {
+      for (const row of partnerRows(partner, 'th')) {
+        expect(html, `${partner.name.en} ${row.key}`).toContain(`href="${row.href}"`);
+        expect(html, `${partner.name.en} ${row.key}`).toContain(row.detail);
+      }
+    }
+
+    // One link per detail in the data: nothing is filled in by guessing
+    // which address or number an organisation "probably" has.
+    const details = site.partners.flatMap((partner) => partnerRows(partner, 'th'));
+    expect(html.match(/href="(mailto|tel):/g) ?? []).toHaveLength(details.length);
   });
 
   it('invents nothing for an organisation that published no details', async () => {
