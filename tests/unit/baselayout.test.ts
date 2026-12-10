@@ -78,6 +78,15 @@ describe('BaseLayout', () => {
     expect(html).toContain('hreflang="en" href="https://enactus-cmu.example/en"');
   });
 
+  it('offers the leaf as an SVG icon, an .ico and a home-screen icon', async () => {
+    const html = await renderAt('https://enactus-cmu.example/');
+
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
+    expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="32x32">');
+    expect(html).toContain('href="/apple-touch-icon.png"');
+    expect(html).toContain('<link rel="manifest" href="/site.webmanifest">');
+  });
+
   it('tints the browser chrome with the yellow token, never a written hex', async () => {
     const html = await renderAt('https://enactus-cmu.example/');
     expect(html).toContain(`<meta name="theme-color" content="${THEME_COLOR}">`);
