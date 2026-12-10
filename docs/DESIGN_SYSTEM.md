@@ -234,8 +234,13 @@ its text, a three-up awards strip, three audience cards whose buttons wrapped,
 and a footer tagline on five lines. Everything multi-column now waits for `lg`:
 the hero and the featured project split there, the awards strip and the photo
 grid go three-up there. Two columns at `md` are allowed where the content is
-short and the step genuinely helps — the footer's three blocks, the three
-audience paths, a list of project cards — and they become three at `lg`.
+short and the step genuinely helps — the footer's three blocks, a list of
+project cards — and they become three at `lg`.
+
+Three of a kind is the exception: the three audience paths (communities,
+students, supporters) are equals, and two columns put one of them alone on a
+second row, which reads as an afterthought. They stay one column until all
+three fit on one.
 
 Two rules follow from it, and the width sweep in the site check enforces both
 on the home page at 320, 768, 820 and 1024px, in Thai and English:
