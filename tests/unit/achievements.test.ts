@@ -53,20 +53,27 @@ const platinum = (locale: Locale): Award => {
 
 describe('groupAwardsByYear', () => {
   it('keeps the order it is given and groups the years in it', () => {
-    const groups = groupAwardsByYear(awards('th'));
+    const list = awards('th');
+    const groups = groupAwardsByYear(list);
 
-    expect(groups).toHaveLength(1);
-    expect(groups[0]?.year).toBe('2568');
-    expect(groups[0]?.awards).toHaveLength(3);
+    // Every award, once, in the order it arrived.
+    expect(groups.flatMap((group) => group.awards)).toEqual(list);
+    // One group per year, in the order the years first appear.
+    expect(groups.map((group) => group.year)).toEqual([
+      ...new Set(list.map((award) => award.year)),
+    ]);
   });
 
   it('starts a new group only when the year changes', () => {
-    const [newest, older] = awards('en');
-    expect(newest).toBeDefined();
-    expect(older).toBeDefined();
+    const [template] = awards('en');
+    if (!template) throw new Error('no awards');
+    const inYear = (id: string, year: string): Award => ({ ...template, id, year });
 
-    const older2024 = { ...(older as Award), id: 'older', year: '2024' };
-    const groups = groupAwardsByYear([newest as Award, older2024, older2024]);
+    const groups = groupAwardsByYear([
+      inYear('newest', '2025'),
+      inYear('older', '2024'),
+      inYear('older-still', '2024'),
+    ]);
 
     expect(groups.map((group) => group.year)).toEqual(['2025', '2024']);
     expect(groups[1]?.awards).toHaveLength(2);
@@ -179,11 +186,14 @@ describe('AchievementsList', () => {
     const list = groups('th');
     const html = await render(AchievementsList, 'th', { groups: list });
 
-    expect(html.split('>2568<').length - 1).toBe(1);
-    for (const award of list[0]?.awards ?? []) {
-      expect(html).toContain(award.result);
+    for (const group of list) {
+      expect(html.split(`>${group.year}<`).length - 1, group.year).toBe(1);
+      for (const award of group.awards) expect(html, award.id).toContain(award.result);
     }
-    expect(html.split('<li').length - 1).toBe(3);
+
+    // One row per award, and no row that is not one.
+    const total = list.reduce((sum, group) => sum + group.awards.length, 0);
+    expect(html.split('<li').length - 1).toBe(total);
   });
 
   it('lists a day’s awards in the order the entries ask for', async () => {
@@ -214,8 +224,12 @@ describe('AchievementsList', () => {
    * one above the awards would push the column off their top line.
    */
   it('takes the gap under the year from the layout, and adds none', async () => {
+    // One year, so the rows below are the year's and the note's whatever
+    // the collection grows to hold.
+    const [award] = awards('th');
+    if (!award) throw new Error('no awards');
     const html = await render(AchievementsList, 'th', {
-      groups: groups('th'),
+      groups: [{ year: award.year, awards: [award] }],
       note: { text: achievements.note.text.th, sources: [] },
     });
     const [year, note] = sideHeadingRows(html);

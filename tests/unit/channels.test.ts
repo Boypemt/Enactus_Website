@@ -90,10 +90,14 @@ describe('phoneRow', () => {
 });
 
 describe('partnerRows', () => {
-  it('gives a partner only the details docs/CONTENT.md has for them', () => {
+  it('gives a partner only the details the data has for them', () => {
     for (const partner of site.partners) {
+      const expected = [
+        ...(partner.email === '' ? [] : ['email']),
+        ...(partner.phone === '' ? [] : ['phone']),
+      ];
       const keys = partnerRows(partner, 'th').map((row) => row.key);
-      expect(keys, partner.name.en).toEqual(['email', 'phone']);
+      expect(keys, partner.name.en).toEqual(expected);
     }
   });
 
@@ -111,12 +115,29 @@ describe('partnerRows', () => {
   });
 
   it('builds links a phone can act on', () => {
-    const [email, phone] = partnerRows(site.partners[1], 'en');
+    const partner = {
+      name: { th: 'องค์กร', en: 'An organisation' },
+      url: 'https://example.org',
+      email: 'hello@example.org',
+      // Written the way an organisation in Thailand prints it.
+      phone: '082-542-9462',
+      sourceIds: [],
+    };
+    const [email, phone] = partnerRows(partner, 'en');
 
-    expect(email.href).toBe('mailto:contact@rakkaew.org');
+    expect(email.href).toBe('mailto:hello@example.org');
+    // Dialled without the separators, so a phone can act on it.
     expect(phone.href).toBe('tel:0825429462');
-    expect(partnerRows(site.partners[0], 'en')[1].href).toBe('tel:053943039');
     expect(email.label).toBe(en['channels.email']);
     expect(phone.label).toBe(en['channels.phone']);
+  });
+
+  it('turns every detail in the live data into a link', () => {
+    for (const partner of site.partners) {
+      for (const row of partnerRows(partner, 'en')) {
+        expect(row.href, `${partner.name.en} ${row.key}`).toMatch(/^(mailto|tel):/);
+        expect(row.detail, `${partner.name.en} ${row.key}`).not.toBe('');
+      }
+    }
   });
 });

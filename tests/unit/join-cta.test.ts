@@ -4,8 +4,8 @@
  *
  * docs/prompts/11-join-contact.md asks for exactly this — the fallback chain
  * tested by toggling the data — so each state is built from a literal here
- * rather than from `site`, and the live data is checked separately against the
- * state it is actually in today.
+ * rather than from `site`. The live data gets one test of its own, and it is
+ * about the defaults being wired to it rather than about what it holds.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -73,8 +73,7 @@ describe('joinCta', () => {
     });
   });
 
-  it('reads the site data by default, which today is the contact fallback', () => {
-    expect(joinCta()).toEqual({ kind: 'contact' });
-    expect(site.recruitment.formUrl).toBe('');
+  it('reads the site data by default, whichever state that puts it in', () => {
+    expect(joinCta()).toEqual(joinCta(site.recruitment, site.social));
   });
 });

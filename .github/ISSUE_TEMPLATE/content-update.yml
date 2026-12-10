@@ -1,6 +1,8 @@
 name: Content update
 description: ขอให้เพิ่มหรือแก้เนื้อหาบนเว็บไซต์ / Ask for a content change
 title: '[เนื้อหา] '
+labels:
+  - content
 body:
   - type: markdown
     attributes:

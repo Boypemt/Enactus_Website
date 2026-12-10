@@ -12,22 +12,53 @@ import {
   inLocale,
   routeFor,
 } from '../../src/data/routes';
-import { hasAnyChannel, site, socialChannels } from '../../src/data/site';
+import {
+  hasAnyChannel,
+  site,
+  socialChannels,
+  type SocialLinks,
+} from '../../src/data/site';
+
+/** Four empty slots: the state the data is in until the team fills one. */
+const NO_CHANNEL: SocialLinks = { facebook: '', instagram: '', line: '', email: '' };
 
 describe('site data', () => {
-  it('has no invented channel: every social slot is empty', () => {
-    expect(Object.values(site.social).every((value) => value === '')).toBe(true);
-    expect(socialChannels()).toEqual([]);
-    expect(hasAnyChannel()).toBe(false);
+  it('has nothing to show while every social slot is empty', () => {
+    expect(socialChannels(NO_CHANNEL)).toEqual([]);
+    expect(hasAnyChannel(NO_CHANNEL)).toBe(false);
   });
 
-  it('has no recruitment form yet, and says so with an empty value', () => {
-    expect(site.recruitment.formUrl).toBe('');
-    expect(site.recruitment.note).toBeNull();
+  it('counts a channel wherever the team has given us a value', () => {
+    const filled = Object.values(site.social).filter((value) => value !== '');
+
+    expect(socialChannels()).toHaveLength(filled.length);
+    expect(hasAnyChannel()).toBe(filled.length > 0);
+    // The default argument is the live data, so every page that calls these
+    // with no argument sees exactly what src/data/site.ts holds.
+    expect(socialChannels()).toEqual(socialChannels(site.social));
   });
 
-  it('has no "who can join" line yet, because the team has not confirmed one', () => {
-    expect(site.join.whoCanJoin).toBeNull();
+  it('either links a recruitment form or leaves the value empty', () => {
+    const { formUrl, note } = site.recruitment;
+
+    // Empty is how "no open round we can link to" is said (golden rule 1).
+    // Anything else is a link the join page opens in a new tab.
+    if (formUrl !== '') expect(formUrl).toMatch(/^https:\/\//);
+    // Null means "use the approved default line". A note the team has given
+    // us is written in both languages, like every other string on the site.
+    if (note !== null) {
+      for (const locale of locales) expect(note[locale].trim(), locale).not.toBe('');
+    }
+  });
+
+  it('writes the "who can join" line in both languages, or not at all', () => {
+    const line = site.join.whoCanJoin;
+
+    // Null is the whole point: docs/CONTENT.md marks the line ⚠️ TEAM and
+    // gives a draft only, so the join page renders no block for it.
+    if (line !== null) {
+      for (const locale of locales) expect(line[locale].trim(), locale).not.toBe('');
+    }
   });
 
   it('keeps the unconfirmed "how we work" block hidden', () => {
@@ -56,8 +87,8 @@ describe('site data', () => {
     }
   });
 
-  it('lists the two partners from docs/CONTENT.md, with names in both languages', () => {
-    expect(site.partners).toHaveLength(2);
+  it('names every partner in both languages', () => {
+    expect(site.partners.length).toBeGreaterThan(0);
     for (const partner of site.partners) {
       for (const locale of locales) {
         expect(partner.name[locale].trim(), locale).not.toBe('');
@@ -65,27 +96,35 @@ describe('site data', () => {
     }
   });
 
-  it('carries the partner contact details CONTENT.md gives, and nothing more', () => {
-    const [cmu, rakkaew] = site.partners;
+  it('prints a contact detail only in a form a reader can use', () => {
+    for (const partner of site.partners) {
+      // Empty means the organisation publishes none, and the page shows
+      // nothing for it. A value that is there has to work as a link: the
+      // contact page turns it into `mailto:` and `tel:` (src/lib/links.ts).
+      if (partner.email !== '') {
+        expect(partner.email, partner.name.en).toMatch(/^[^@\s]+@[^@\s]+\.[^@\s]+$/);
+      }
+      if (partner.phone !== '') {
+        expect(partner.phone, partner.name.en).toMatch(/^\d[\d\s-]*\d$/);
+      }
+    }
+  });
 
-    // Not sa.cmu.ac.th, which docs/CONTENT.md gave and which has no DNS
-    // record at all: the footer linked it on every page.
-    expect(cmu.url).toBe('https://sdd.oop.cmu.ac.th');
-    // Printed by the university on its own page for the division, and by the
-    // division on its contact page: +66 5394 3039 / 053-943039.
-    expect(cmu.email).toBe('sddcmu@gmail.com');
-    expect(cmu.phone).toBe('053-943039');
-
-    expect(rakkaew.url).toBe('https://www.rakkaew.org/');
-    expect(rakkaew.email).toBe('contact@rakkaew.org');
-    expect(rakkaew.phone).toBe('082-542-9462');
+  it('links no host that has been checked and found dead', () => {
+    // docs/CONTENT.md gave sa.cmu.ac.th for the Student Development
+    // Division. It has no DNS record at all, so the footer of every page
+    // linked nowhere; the division's own site is sdd.oop.cmu.ac.th.
+    for (const partner of site.partners) {
+      expect(partner.url, partner.name.en).not.toContain('sa.cmu.ac.th');
+    }
   });
 
   it('cites a page for every contact detail it publishes', () => {
     for (const partner of site.partners) {
-      const hasDetails = partner.email !== '' || partner.phone !== '';
-      expect(hasDetails, partner.name.en).toBe(true);
-      // A number nobody can check is a number this site does not print.
+      // An organisation with nothing to show needs no source. One with a
+      // number does: a number nobody can check is a number this site does
+      // not print (golden rule 8).
+      if (partner.email === '' && partner.phone === '') continue;
       expect(partner.sourceIds.length, partner.name.en).toBeGreaterThan(0);
     }
   });

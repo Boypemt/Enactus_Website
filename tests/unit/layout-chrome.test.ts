@@ -9,8 +9,9 @@ import SkipLink from '../../src/components/layout/SkipLink.astro';
 import { buttonSizes, buttonVariants } from '../../src/components/ui/Button.variants';
 import { sectionTones } from '../../src/components/ui/Section.variants';
 import { HEADER_NAV_ROUTES, SITE_ROUTES } from '../../src/data/routes';
-import { site } from '../../src/data/site';
+import { site, socialChannels } from '../../src/data/site';
 import { formatYear } from '../../src/i18n/utils';
+import { telHref } from '../../src/lib/links';
 import th from '../../src/i18n/th.json';
 import en from '../../src/i18n/en.json';
 
@@ -346,19 +347,38 @@ describe('Footer', () => {
     expect(html).not.toContain('href="/projects"');
   });
 
-  it('renders no channel block at all while the team has given us none', async () => {
+  it('shows a channel block only once the team has given us a channel', async () => {
     const html = await renderAt(Footer, 'https://example.com/');
-    // Golden rule 1: no filler, no "coming soon" — the block is simply absent.
-    expect(html).not.toContain(th['channels.title']);
-    expect(html).not.toContain('facebook');
+    const channels = socialChannels();
+
+    if (channels.length === 0) {
+      // Golden rule 1: no filler, no "coming soon" — the block is simply
+      // absent, and nothing names a channel that does not exist.
+      expect(html).not.toContain(th['channels.title']);
+      expect(html.toLowerCase()).not.toContain('facebook');
+    } else {
+      expect(html).toContain(th['channels.title']);
+      for (const channel of channels) {
+        expect(html, channel.key).toContain(`href="${channel.href}"`);
+        expect(html, channel.key).toContain(channel.label);
+      }
+    }
   });
 
   it('leaves the partners’ own email and phone to the contact page', async () => {
     const html = await renderAt(Footer, 'https://example.com/');
+
     // Rakkaew's number is the national programme's. In the footer of every
     // page it would send people looking for the CMU team to the Foundation.
-    expect(html).not.toContain('mailto:');
-    expect(html).not.toContain('tel:');
+    for (const partner of site.partners) {
+      if (partner.email !== '') {
+        expect(html, partner.name.en).not.toContain(partner.email);
+      }
+      if (partner.phone !== '') {
+        expect(html, partner.name.en).not.toContain(partner.phone);
+        expect(html, partner.name.en).not.toContain(telHref(partner.phone));
+      }
+    }
   });
 
   it('shows every partner as a name linking to its own page', async () => {
