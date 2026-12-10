@@ -7,6 +7,9 @@
  * band are that the language follows the path and that the links are
  * localised — the two mistakes that a build cannot catch.
  */
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
@@ -111,11 +114,35 @@ describe('the hero', () => {
     }
   });
 
-  it('draws the empty leaf while there is no photo, and no image at all', async () => {
+  /**
+   * The same glob the component uses (src/components/sections/Hero.astro):
+   * the photo is whatever `hero.*` the team has uploaded, and there is no
+   * prop to hand one in, so the test reads the folder the component reads.
+   */
+  const heroPhotos = (): string[] =>
+    fs
+      .readdirSync(path.join(process.cwd(), 'src/assets/images'))
+      .filter((name) => /^hero\.(jpg|jpeg|png|webp|avif)$/.test(name));
+
+  it('draws the leaf, and a photo only once there is one to show', async () => {
     const html = await render(Hero, 'th');
-    expect(html).toContain(LEAF_OUTLINE);
-    expect(html).not.toContain('<img');
-    expect(html).not.toContain('<picture');
+    const photos = heroPhotos();
+
+    if (photos.length === 0 || home.hero.imageAlt.th === '') {
+      // No photo, or none with alt text in this language: the leaf is drawn
+      // empty and no image is rendered at all (golden rules 1 and 6).
+      expect(html).toContain(LEAF_OUTLINE);
+      expect(html).not.toContain('<img');
+      expect(html).not.toContain('<picture');
+    } else {
+      // With a photo the blade becomes the mask the photo is cut to, so the
+      // path arrives URL-encoded rather than as a drawn `<path>`.
+      expect(decodeURIComponent(html)).toContain(LEAF_OUTLINE);
+      expect(html).toContain('<img');
+      expect(html).toContain(asHtml(home.hero.imageAlt.th));
+      // One file, or the glob would have to choose between them.
+      expect(photos, photos.join(', ')).toHaveLength(1);
+    }
   });
 });
 
