@@ -159,9 +159,9 @@ describe('ProjectCard', () => {
     const project = whywaste('th');
 
     expect(await render(ProjectCard, 'th', { project, size: 'feature' })).toContain(
-      'md:flex-row',
+      'lg:flex-row',
     );
-    expect(await render(ProjectCard, 'th', { project })).not.toContain('md:flex-row');
+    expect(await render(ProjectCard, 'th', { project })).not.toContain('lg:flex-row');
   });
 
   it('shows the leaf panel while the project has no photo', async () => {
@@ -192,7 +192,7 @@ describe('ProjectList', () => {
     for (const count of [1, 2]) {
       const html = await render(ProjectList, 'th', { projects: many(count) });
 
-      expect(html, String(count)).toContain('md:flex-row');
+      expect(html, String(count)).toContain('lg:flex-row');
       expect(html, String(count)).not.toContain('md:grid-cols-2');
     }
   });
@@ -201,7 +201,7 @@ describe('ProjectList', () => {
     const html = await render(ProjectList, 'th', { projects: many(3) });
 
     expect(html).toContain('md:grid-cols-2');
-    expect(html).not.toContain('md:flex-row');
+    expect(html).not.toContain('lg:flex-row');
   });
 
   it('shows every project, in the order it was given them', async () => {
@@ -497,7 +497,8 @@ describe('the optional blocks', () => {
 
     expect(html).toContain(projectBlocks.photos.th);
     expect(html).toContain('grid-cols-2');
-    expect(html).toContain('md:grid-cols-3');
+    // Three to a row only from lg: at 768 three photos are thumbnails.
+    expect(html).toContain('lg:grid-cols-3');
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('ใบไม้แห้ง');
     expect(html).toContain('จานจากใบไม้');

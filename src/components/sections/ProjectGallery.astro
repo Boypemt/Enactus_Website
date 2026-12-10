@@ -31,7 +31,7 @@ const locale = getLocale(Astro.url);
 
 {images && images.length > 0 && (
   <ProjectBlock id="project-photos" title={projectBlocks.photos[locale]} tone={tone}>
-    <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3">
+    <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-3">
       {images.map((image) => (
         <li>
           <SmartImage

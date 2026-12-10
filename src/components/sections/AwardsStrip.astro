@@ -46,13 +46,13 @@ const last = awards.length - 1;
         {t('nav.achievements')}
       </h2>
 
-      <ul class="m-0 grid list-none gap-0 p-0 md:grid-cols-3">
+      <ul class="m-0 grid list-none gap-0 p-0 lg:grid-cols-3">
         {awards.map((award, index) => (
           <li
             class:list={[
-              'flex flex-col items-start gap-2 py-6 first:pt-0 last:pb-0 md:py-0',
-              index > 0 && 'border-t border-line md:border-t-0 md:border-l md:pl-6',
-              index < last && 'md:pr-6',
+              'flex flex-col items-start gap-2 py-6 first:pt-0 last:pb-0 lg:py-0',
+              index > 0 && 'border-t border-line lg:border-t-0 lg:border-l lg:pl-6',
+              index < last && 'lg:pr-6',
             ]}
           >
             <AwardRow award={award} />

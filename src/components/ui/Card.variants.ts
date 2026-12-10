@@ -23,7 +23,7 @@ export type CardTone = (typeof cardTones.keys)[number];
  */
 export const cardSizes = variants({
   default: 'flex-col',
-  feature: 'flex-col md:flex-row md:items-stretch',
+  feature: 'flex-col lg:flex-row lg:items-stretch',
 });
 
 /**
@@ -38,13 +38,13 @@ export const cardSizes = variants({
  */
 export const cardMedia = variants({
   default: '',
-  feature: 'md:w-1/2 md:shrink-0 md:[&>*]:h-full',
+  feature: 'lg:w-1/2 lg:shrink-0 lg:[&>*]:h-full',
 });
 
 /** The body. A feature card is the page's one card, so it breathes more. */
 export const cardBody = variants({
   default: 'p-5',
-  feature: 'p-6 md:flex-1 md:justify-center md:p-8',
+  feature: 'p-6 lg:flex-1 lg:justify-center lg:p-8',
 });
 
 export type CardSize = (typeof cardSizes.keys)[number];

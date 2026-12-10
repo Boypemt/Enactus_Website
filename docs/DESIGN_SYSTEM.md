@@ -222,6 +222,37 @@ MOBILE (360px) ─────────────
 ████████████████████████████
 ```
 
+## Columns and breakpoints
+
+**Multi-column layouts start at `lg` (1024px); `md` may use at most 2 columns.**
+Below that, one column.
+
+The site is read at 360px first and its type is large — 18px body, and a Thai
+line that cannot be hyphenated — so a column at 768px is narrower than it
+looks. Three columns there gave the home page a hero with 44% of the width for
+its text, a three-up awards strip, three audience cards whose buttons wrapped,
+and a footer tagline on five lines. Everything multi-column now waits for `lg`:
+the hero and the featured project split there, the awards strip and the photo
+grid go three-up there. Two columns at `md` are allowed where the content is
+short and the step genuinely helps — the footer's three blocks, a list of
+project cards — and they become three at `lg`.
+
+Three of a kind is the exception: the three audience paths (communities,
+students, supporters) are equals, and two columns put one of them alone on a
+second row, which reads as an afterthought. They stay one column until all
+three fit on one.
+
+Two rules follow from it, and the width sweep in the site check enforces both
+on the home page at 320, 768, 820 and 1024px, in Thai and English:
+
+- **No button may wrap.** A two-line button reads as two targets, and it is
+  the first sign a column is too narrow for what it holds.
+- **Nothing may scroll sideways**, at any of those widths.
+
+A split that only just fits is not enough: at exactly `lg` the hero's leaf
+steps down to `leaf-md` and only grows to `leaf-lg` at `xl`, because the large
+leaf left the two hero buttons too little room and they wrapped.
+
 ## Component inventory (`src/components/ui/`)
 Every component is typed with a `Props` interface, and every variant is listed here. To add a variant, add it here **and** in the component.
 
@@ -248,6 +279,8 @@ Every component is typed with a `Props` interface, and every variant is listed h
 | `CtaBand` | `title`, `body?`, `actions`, `tone?: 'forest' \| 'yellow-soft'` | Used once per page, before the footer. **The tone chooses the button variants and the caller cannot**: an action carries no variant, the first one is the main action and the rest follow it. forest gives primary then onDark; yellow-soft gives secondary then ghost, because a yellow fill all but vanishes on a pale yellow band. Use yellow-soft whenever the band sits directly above the footer, which is forest itself — two forest bands in a row merge into one block with no edge, where pale against the footer is 11.13:1 |
 
 Layout components (`src/components/layout/`): `Header` (sticky, `shadow-lift` after scroll), `MobileNav` (full-screen sheet, focus trapped, Esc closes it), `LanguageSwitcher` (text "TH / EN" that keeps the same page), `Footer`, `SkipLink`.
+
+The header swaps the menu for the full nav row at **`lg` (1024px)**, not at `md`. The row is the wordmark, five links, the language switch and the contact button, and in English it needs about 820px, so between 768 and 820 it overflowed the page sideways. Three places share that breakpoint and must stay together: `Header`'s nav and its `noscript` list, `MobileNav`'s wrapper, and the `matchMedia('(min-width: 64rem)')` that closes the sheet when the window grows. The site check measures overflow at 768px on every page (its `tablet` project) and sweeps 320/768/820/1024 on the home page, which is the width band this was missed in.
 
 ## Imagery
 - Use real photos only: the team in the field, the community, leaf plates being made. Natural light, no heavy filters.

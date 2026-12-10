@@ -61,8 +61,8 @@ npm run site:check                                        # build, preview and c
 npm run site:check:url -- https://your-deploy.vercel.app  # check a deployment
 ```
 
-It runs twice over the site, once as a phone (Pixel 5, 393px) and once as a
-desktop (1280x800), and on each page it checks:
+It crawls the site three times — as a phone (Pixel 5, 393px), as a tablet
+(768x1024) and as a desktop (1280x800) — and on each page it checks:
 
 - the HTTP status, and that `/this-page-does-not-exist` really answers 404
 - no `console.error` and no uncaught JavaScript errors
@@ -80,6 +80,12 @@ desktop (1280x800), and on each page it checks:
 It never stops at the first problem, and it does not hard-code any routes: it
 starts at `/` and `/en/`, then follows every same-origin link it finds, so a new
 page is checked as soon as something links to it.
+
+A fourth project, `widths`, sweeps the home page in both languages at 320, 768,
+820 and 1024px. Those are the edges a fixed crawl width steps over: the English
+header once overflowed only between 768 and about 820px, where no project
+landed. A page that does not fit there fails the run rather than filing a
+finding.
 
 ### Where the output goes
 

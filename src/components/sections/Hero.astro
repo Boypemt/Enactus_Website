@@ -59,8 +59,8 @@ const image = alt === '' ? undefined : photo;
 
 <Section tone="yellow" spacing="md" labelledBy={HEADING_ID}>
   <Container>
-    <div class="flex flex-col gap-10 md:flex-row md:items-center md:gap-12">
-      <div class="min-w-0 md:flex-1">
+    <div class="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-12">
+      <div class="min-w-0 lg:flex-1">
         <SectionHeader
           level={1}
           id={HEADING_ID}
@@ -88,8 +88,13 @@ const image = alt === '' ? undefined : photo;
       </div>
 
       <!-- The leaf is wider than a phone, so the wrapper caps it: a px width
-           plus max-w-full never collapses, but it does need capping. -->
-      <div class="mx-auto w-full max-w-leaf-sm shrink-0 md:mx-0 md:w-auto md:max-w-leaf-lg">
+           plus max-w-full never collapses, but it does need capping.
+
+           It steps up in two: at lg the row has just become two columns, and
+           a 480px leaf there leaves the text about 436px — too little for the
+           two hero buttons, which wrapped. The large leaf waits for xl, where
+           there is room for both. -->
+      <div class="mx-auto w-full max-w-leaf-sm shrink-0 lg:mx-0 lg:w-auto lg:max-w-leaf-md xl:max-w-leaf-lg">
         {image ? (
           <LeafFrame image={image} alt={alt} size="lg" />
         ) : (

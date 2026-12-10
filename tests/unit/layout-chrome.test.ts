@@ -302,12 +302,14 @@ describe('MobileNav', () => {
     const html = await renderAt(MobileNav, 'https://example.com/');
     // Otherwise the CSS hides the sheet and leaves the body locked with
     // nothing on screen to unlock it.
-    expect(html).toContain("matchMedia('(min-width: 48rem)')");
+    // lg (64rem): the same breakpoint the CSS hides the sheet at.
+    expect(html).toContain("matchMedia('(min-width: 64rem)')");
   });
 
-  it('is only for phones', async () => {
+  it('is there until the desktop nav fits, which is lg', async () => {
     const html = await renderAt(MobileNav, 'https://example.com/');
-    expect(html).toContain('md:hidden');
+    expect(html).toContain('lg:hidden');
+    expect(html).not.toContain('md:hidden');
   });
 });
 
