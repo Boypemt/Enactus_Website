@@ -27,8 +27,10 @@
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
     "@fontsource/sarabun": "^5.3.1",
     "@lucide/astro": "^1.88.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
+    "satori": "^0.64.3",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

@@ -31,6 +31,7 @@ Rules:
 | a11y.skip | ข้ามไปยังเนื้อหาหลัก | Skip to main content |
 | a11y.newTab | (เปิดหน้าต่างใหม่) | (opens in a new tab) |
 | source.label | ที่มา: | Source: |
+| og.alt | ชื่อหน้านี้บนการ์ดสีเหลืองของ Enactus CMU | This page's title on the yellow Enactus CMU card |
 | about.founded | ก่อตั้งปี | Founded in |
 | award.project | โครงการที่เกี่ยวข้อง | Related project |
 | project.back | กลับไปหน้าโครงการ | Back to projects |
@@ -53,6 +54,11 @@ Rules:
 | 404.title | ไม่พบหน้านี้ | Page not found |
 | 404.body | ลิงก์อาจเปลี่ยนไปแล้ว ลองกลับไปที่หน้าแรก | The link may have changed. Try the home page. |
 | 404.cta | กลับหน้าแรก | Go to home page |
+
+`og.alt` is the alt text of the share card the build paints for every page
+(`/og/<page>.png`). The card shows the page title on a yellow field with the
+leaf, so the alt says exactly that rather than naming a title it would then
+have to repeat in two places.
 
 The rows between `nav.close` and `source.label` are the frame's own words
 rather than page copy: the names of the landmarks a screen reader announces and

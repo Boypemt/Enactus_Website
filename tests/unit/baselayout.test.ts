@@ -1,7 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
+import { t } from '../../src/i18n/utils';
 import BaseLayout from '../../src/layouts/BaseLayout.astro';
+import { OG_HEIGHT, OG_WIDTH } from '../../src/lib/og';
 import { THEME_COLOR } from '../../src/lib/theme';
 
 const PROPS = { title: 'เกี่ยวกับเรา', description: 'คำอธิบายหน้านี้' };
@@ -91,9 +93,16 @@ describe('BaseLayout', () => {
     expect(hidden).toContain('<meta name="robots" content="noindex, nofollow">');
   });
 
-  it('shares an absolute image only when the page gives one', async () => {
-    expect(await renderAt('https://enactus-cmu.example/about')).not.toContain('og:image');
+  it('shares the card the build painted for this page, absolutely', async () => {
+    expect(await renderAt('https://enactus-cmu.example/about')).toContain(
+      '<meta property="og:image" content="https://enactus-cmu.example/og/about.png">',
+    );
+    expect(await renderAt('https://enactus-cmu.example/en/about')).toContain(
+      '<meta property="og:image" content="https://enactus-cmu.example/og/en/about.png">',
+    );
+  });
 
+  it('lets a page bring an image of its own instead', async () => {
     const shared = await renderAt('https://enactus-cmu.example/about', {
       ...PROPS,
       image: '/share.png',
@@ -101,6 +110,14 @@ describe('BaseLayout', () => {
     expect(shared).toContain(
       '<meta property="og:image" content="https://enactus-cmu.example/share.png">',
     );
+  });
+
+  it('points a noindex page at no card, because none is painted for it', async () => {
+    const hidden = await renderAt('https://enactus-cmu.example/styleguide', {
+      ...PROPS,
+      noindex: true,
+    });
+    expect(hidden).not.toContain('og:image');
   });
 
   it('describes the card with the page title, description and site name', async () => {
@@ -128,22 +145,22 @@ describe('BaseLayout', () => {
   });
 
   it('publishes the card size, which a scraper lays out from before it fetches', async () => {
-    const html = await renderAt('https://enactus-cmu.example/about', {
-      ...PROPS,
-      image: '/share.png',
-    });
+    const html = await renderAt('https://enactus-cmu.example/about');
 
-    expect(html).toContain('<meta property="og:image:width" content="1200">');
-    expect(html).toContain('<meta property="og:image:height" content="630">');
+    expect(html).toContain(`<meta property="og:image:width" content="${OG_WIDTH}">`);
+    expect(html).toContain(`<meta property="og:image:height" content="${OG_HEIGHT}">`);
   });
 
-  it('describes the image when the page says what it shows', async () => {
-    const plain = await renderAt('https://enactus-cmu.example/about', {
-      ...PROPS,
-      image: '/share.png',
-    });
-    expect(plain).not.toContain('og:image:alt');
+  it('describes the card in the language of the page it belongs to', async () => {
+    expect(await renderAt('https://enactus-cmu.example/about')).toContain(
+      `<meta property="og:image:alt" content="${t('th', 'og.alt')}">`,
+    );
+    expect(await renderAt('https://enactus-cmu.example/en/about')).toContain(
+      `<meta property="og:image:alt" content="${t('en', 'og.alt')}">`,
+    );
+  });
 
+  it('lets a page describe its own image', async () => {
     const described = await renderAt('https://enactus-cmu.example/about', {
       ...PROPS,
       image: '/share.png',
@@ -156,14 +173,14 @@ describe('BaseLayout', () => {
 
   it('asks for the big card only when there is an image to fill it', async () => {
     expect(await renderAt('https://enactus-cmu.example/about')).toContain(
-      '<meta name="twitter:card" content="summary">',
+      '<meta name="twitter:card" content="summary_large_image">',
     );
 
-    const shared = await renderAt('https://enactus-cmu.example/about', {
+    const hidden = await renderAt('https://enactus-cmu.example/styleguide', {
       ...PROPS,
-      image: '/share.png',
+      noindex: true,
     });
-    expect(shared).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(hidden).toContain('<meta name="twitter:card" content="summary">');
   });
 
   it('renders the page into a <main id="main"> for the skip link to land on', async () => {
