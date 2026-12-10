@@ -55,8 +55,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  site-check:
-    name: Site check (crawler, axe, screenshots)
+  e2e:
+    name: End-to-end (crawl, smoke, flows, axe, screenshots)
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -74,26 +74,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Read the Playwright version
-        id: playwright
-        run: echo "version=$(npm pkg get devDependencies.@playwright/test --workspaces=false | tr -d '\"^~')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache the Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-
+      # Not cached, on Playwright's own advice: a cached browser and the
+      # Playwright that drives it can fall out of step, and restoring the
+      # cache is about as slow as the download. It also means one install
+      # path rather than two — the cache-hit branch used to run
+      # `install-deps` on its own, and that is where this job broke.
       - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Install Chromium system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
-      - name: Run the site check
+      - name: Run the end-to-end suite
         run: npm run site:check
 
       - name: Upload the site check report and screenshots
@@ -102,5 +91,66 @@ jobs:
         with:
           name: site-check
           path: site-check
-          if-no-files-found: error
+          # A warning, not an error: when the suite never got to run, the
+          # step that stopped it is the failure worth reading, and an upload
+          # that fails too only buries it.
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload the Playwright report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: warn
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse budgets
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Lighthouse needs a Chrome of its own. Rather than trust whatever the
+      # runner image happens to ship, it installs the same Chromium the e2e
+      # job uses. Not cached, for the reasons given in that job.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Point Lighthouse at that Chromium
+        run: |
+          echo "CHROME_PATH=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
+
+      # `lhci autorun` serves dist with `npm run preview`, so the build has to
+      # exist first; it does not build anything itself.
+      - name: Build
+        run: npm run build
+
+      - name: Run Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Upload the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          # Same reason as the e2e uploads: a failed budget assertion stops
+          # `lhci autorun` before it writes anything, and that assertion is
+          # the message to read.
+          if-no-files-found: warn
           retention-days: 7

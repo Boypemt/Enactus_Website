@@ -5,6 +5,8 @@ coverage/
 .vercel/
 playwright-report/
 test-results/
+lighthouse-report/
+.lighthouseci/
 package-lock.json
 
 # Written by the team and by hand; leave the wrapping alone.
