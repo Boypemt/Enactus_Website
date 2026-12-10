@@ -39,7 +39,7 @@ const showsTerm = locale === 'th';
 <Section tone="mist" spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
   <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
 
-  <p class="mt-5 max-w-prose">{body[locale]}</p>
+  <p class="max-w-prose">{body[locale]}</p>
 
   <ul class="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
     {values.map((value) => (
