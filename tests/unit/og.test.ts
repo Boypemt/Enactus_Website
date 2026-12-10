@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { SITE_ROUTES } from '../../src/data/routes';
 import { locales } from '../../src/i18n/utils';
 import { OG_HEIGHT, OG_WIDTH, ogImagePath, ogRouteParam } from '../../src/lib/og';
-import { renderOgImage, titleSize, wordmarkFor } from '../../src/lib/og-image';
+import {
+  layoutTitle,
+  measureText,
+  renderOgImage,
+  TITLE_COLUMN,
+} from '../../src/lib/og-image';
+import { REFERENCE_SIZE } from '../../src/lib/og-text';
 
 describe('ogImagePath', () => {
   it('names the card after the page it belongs to', () => {
@@ -54,34 +60,58 @@ describe('ogRouteParam', () => {
   });
 });
 
-describe('titleSize', () => {
-  it('steps down as the title grows, because Thai has nowhere to break', () => {
-    const sizes = ['สั้น', 'x'.repeat(25), 'x'.repeat(40), 'x'.repeat(80)].map(titleSize);
+describe('layoutTitle', () => {
+  /** Every heading a card is made from, as the endpoint reads them. */
+  const titles = locales.flatMap((locale) =>
+    SITE_ROUTES.map((route) => ({ locale, text: route.h1[locale] })),
+  );
 
-    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
-    expect(new Set(sizes).size).toBe(sizes.length);
-  });
+  it('fits every page heading beside the leaf, in both languages', async () => {
+    for (const { locale, text } of titles) {
+      const { lines, fontSize } = await layoutTitle(text, locale);
 
-  it('keeps every real page title on the card at a readable size', () => {
-    for (const route of SITE_ROUTES) {
-      for (const text of [route.h1.th, route.h1.en]) {
-        expect(titleSize(text)).toBeGreaterThanOrEqual(40);
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.length).toBeLessThanOrEqual(TITLE_COLUMN.maxLines);
+
+      for (const line of lines) {
+        const width = ((await measureText(line)) * fontSize) / REFERENCE_SIZE;
+        expect(width).toBeLessThanOrEqual(TITLE_COLUMN.width);
       }
     }
   });
-});
 
-describe('wordmarkFor', () => {
-  it('signs the card with the site name', () => {
-    expect(
-      wordmarkFor({ title: 'เกี่ยวกับเรา', siteName: 'Enactus CMU', locale: 'th' }),
-    ).toBe('Enactus CMU');
+  it('sets every heading at a size from the ladder', async () => {
+    for (const { locale, text } of titles) {
+      const { fontSize } = await layoutTitle(text, locale);
+      expect(TITLE_COLUMN.sizes).toContain(fontSize);
+    }
   });
 
-  it('does not sign the home card, whose title is already the wordmark', () => {
-    expect(
-      wordmarkFor({ title: 'Enactus CMU', siteName: 'Enactus CMU', locale: 'th' }),
-    ).toBeUndefined();
+  it('writes the whole heading, losing no letter to the break', async () => {
+    // Joined with nothing: a Thai break falls where there was no space, so
+    // only the spaces a break replaced may differ.
+    const letters = (text: string): string => text.replace(/\s+/g, '');
+
+    for (const { locale, text } of titles) {
+      const { lines } = await layoutTitle(text, locale);
+
+      expect(letters(lines.join(''))).toBe(letters(text));
+    }
+  });
+
+  it('breaks English at its spaces, so the words come back as they were', async () => {
+    for (const route of SITE_ROUTES) {
+      const { lines } = await layoutTitle(route.h1.en, 'en');
+
+      expect(lines.join(' ').replace(/\s+/g, ' ')).toBe(route.h1.en.replace(/\s+/g, ' '));
+    }
+  });
+
+  it('breaks the longest heading over more than one line', async () => {
+    const longest = titles.reduce((a, b) => (a.text.length >= b.text.length ? a : b));
+    const { lines } = await layoutTitle(longest.text, longest.locale);
+
+    expect(lines.length).toBeGreaterThan(1);
   });
 });
 
@@ -94,7 +124,11 @@ describe('renderOgImage', () => {
 
   it('paints a PNG at the size the head promises', async () => {
     const bytes = new Uint8Array(
-      await renderOgImage({ title: 'เกี่ยวกับเรา', siteName: 'Enactus CMU', locale: 'th' }),
+      await renderOgImage({
+        title: 'เกี่ยวกับ Enactus CMU',
+        wordmark: 'Enactus CMU, มหาวิทยาลัยเชียงใหม่',
+        locale: 'th',
+      }),
     );
 
     expect([...bytes.slice(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -104,12 +138,12 @@ describe('renderOgImage', () => {
   it('paints Thai and English alike', async () => {
     const thai = await renderOgImage({
       title: 'ผลงานและรางวัล',
-      siteName: 'Enactus CMU',
+      wordmark: 'Enactus CMU, มหาวิทยาลัยเชียงใหม่',
       locale: 'th',
     });
     const english = await renderOgImage({
       title: 'Achievements',
-      siteName: 'Enactus CMU',
+      wordmark: 'Enactus CMU, Chiang Mai University',
       locale: 'en',
     });
 

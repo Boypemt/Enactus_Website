@@ -28,19 +28,25 @@ export const getStaticPaths = (async () => {
   const paths: { params: { path: string }; props: CardProps }[] = [];
 
   for (const locale of locales) {
-    const siteName = t(locale, 'site.name');
+    /**
+     * The card shows the page's heading, not the short label the nav and the
+     * <title> use: a card is read on its own, with no site around it to say
+     * what "ร่วมทีม" is about. The wordmark along the bottom says who it is
+     * from and which university they are at.
+     */
+    const wordmark = t(locale, 'og.wordmark');
 
     for (const route of SITE_ROUTES) {
       paths.push({
         params: { path: ogRouteParam(route.path, locale) },
-        props: { title: t(locale, route.titleKey), siteName, locale },
+        props: { title: route.h1[locale], wordmark, locale },
       });
     }
 
     for (const project of await getProjects(locale)) {
       paths.push({
         params: { path: ogRouteParam(`/projects/${project.slug}`, locale) },
-        props: { title: project.title, siteName, locale },
+        props: { title: project.title, wordmark, locale },
       });
     }
   }

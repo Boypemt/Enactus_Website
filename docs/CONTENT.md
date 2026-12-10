@@ -32,6 +32,7 @@ Rules:
 | a11y.newTab | (เปิดหน้าต่างใหม่) | (opens in a new tab) |
 | source.label | ที่มา: | Source: |
 | og.alt | ชื่อหน้านี้บนการ์ดสีเหลืองของ Enactus CMU | This page's title on the yellow Enactus CMU card |
+| og.wordmark | Enactus CMU, มหาวิทยาลัยเชียงใหม่ | Enactus CMU, Chiang Mai University |
 | about.founded | ก่อตั้งปี | Founded in |
 | award.project | โครงการที่เกี่ยวข้อง | Related project |
 | project.back | กลับไปหน้าโครงการ | Back to projects |
@@ -56,9 +57,12 @@ Rules:
 | 404.cta | กลับหน้าแรก | Go to home page |
 
 `og.alt` is the alt text of the share card the build paints for every page
-(`/og/<page>.png`). The card shows the page title on a yellow field with the
-leaf, so the alt says exactly that rather than naming a title it would then
-have to repeat in two places.
+(`/og/<page>.png`), and `og.wordmark` is the line along the bottom of that
+card. The card shows the page's own heading — its h1, not the short label the
+nav uses — because a card is read on its own, with no site around it to say
+what "ร่วมทีม" is about; the wordmark says who it is from and which university
+they are at. The alt describes the card rather than naming the title, which
+would then have to be kept in step in two places.
 
 The rows between `nav.close` and `source.label` are the frame's own words
 rather than page copy: the names of the landmarks a screen reader announces and

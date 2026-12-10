@@ -33,8 +33,16 @@ import {
   LEAF_VIEWBOX_WIDTH,
 } from '../components/ui/LeafFrame.shape';
 import type { Locale } from '../i18n/utils';
+import { localeTags } from '../i18n/utils';
 import { colourToken } from './theme';
 import { OG_HEIGHT, OG_WIDTH } from './og';
+import {
+  fitTitle,
+  measurableParts,
+  REFERENCE_SIZE,
+  wordChunks,
+  type TitleFit,
+} from './og-text';
 
 const require = createRequire(import.meta.url);
 
@@ -85,6 +93,28 @@ const LEAF_WIDTH = 420;
 const TEXT_WIDTH = OG_WIDTH - LEAF_WIDTH - PADDING * 2;
 
 /**
+ * The sizes a title may be set at, largest first, and how many lines it may
+ * take. Three lines of the largest size and the wordmark still leave air
+ * inside the padding; a fourth would crowd the card.
+ */
+const TITLE_SIZES = [76, 68, 60, 52, 46, 40] as const;
+const TITLE_MAX_LINES = 3;
+const TITLE_LINE_HEIGHT = 1.25;
+
+/** The line along the bottom. Smaller than any title size, and never wraps. */
+const WORDMARK_SIZE = 34;
+
+/** The least air between the last line of a title and the wordmark. */
+const WORDMARK_GAP = 36;
+
+/**
+ * The marker the measuring pass puts after each chunk, and the colour it is
+ * painted. satori lays a white backdrop under every element it draws, so the
+ * markers are found by their colour as well as their size.
+ */
+const MARKER = { size: 2, colour: colourToken('leaf') };
+
+/**
  * The leaf, as its own little SVG document for satori to place as an image.
  *
  * It is the hero's leaf on the hero's own background: a forest blade with the
@@ -108,38 +138,124 @@ function leafSvg(): string {
 const LEAF_HEIGHT = Math.round((LEAF_WIDTH * LEAF_VIEWBOX_HEIGHT) / LEAF_VIEWBOX_WIDTH);
 
 /**
- * How big the title is set, by how much of it there is.
+ * How wide each piece of text is, at `REFERENCE_SIZE`, measured by laying it
+ * out with the real font rather than counted in characters.
  *
- * Thai does not put spaces between words, so a long Thai title has nowhere to
- * break and would simply run off the card. Stepping the size down instead
- * keeps every title inside the text column. The thresholds are in characters
- * because that is what the caller has; they were set by rendering the real
- * titles and the longest project name.
+ * satori is asked to lay every chunk out in its own row, each followed by a
+ * two-pixel marker. Where the marker lands is where the text ended, so one
+ * render measures every chunk at once — and a title's width is the sum of its
+ * chunks', which a check against whole lines puts within two parts in a
+ * thousand.
+ *
+ * The widths are cached across cards: the fourteen titles share most of their
+ * words, so after the first card almost nothing needs measuring again.
  */
-export function titleSize(title: string): number {
-  if (title.length <= 18) return 76;
-  if (title.length <= 32) return 60;
-  if (title.length <= 52) return 48;
-  return 40;
-}
+const widths = new Map<string, number>();
 
-export interface OgCard {
-  /** The page's own title, in the page's language. */
-  title: string;
-  /** The wordmark along the bottom: `site.name`, so it is never typed here. */
-  siteName: string;
-  locale: Locale;
+async function measure(chunks: string[]): Promise<void> {
+  const unmeasured = [...new Set(chunks)].filter((chunk) => !widths.has(chunk));
+  if (unmeasured.length === 0) return;
+
+  const svg = await satori(
+    {
+      type: 'div',
+      props: {
+        style: {
+          display: 'flex',
+          flexDirection: 'column',
+          fontFamily: FONT_FAMILY,
+          fontSize: REFERENCE_SIZE,
+        },
+        children: unmeasured.map((chunk) => ({
+          type: 'div',
+          props: {
+            style: { display: 'flex', alignItems: 'flex-start' },
+            children: [
+              {
+                type: 'div',
+                props: { style: { display: 'flex', whiteSpace: 'pre' }, children: chunk },
+              },
+              {
+                type: 'div',
+                props: {
+                  style: {
+                    width: MARKER.size,
+                    height: MARKER.size,
+                    backgroundColor: MARKER.colour,
+                    flexShrink: 0,
+                  },
+                },
+              },
+            ],
+          },
+        })),
+      },
+    },
+    {
+      // Room for any single chunk to lay out without wrapping.
+      width: OG_WIDTH * 20,
+      height: (unmeasured.length + 1) * REFERENCE_SIZE * 2,
+      fonts: loadFonts(),
+    },
+  );
+
+  const marker = new RegExp(
+    `<rect x="(-?[\\d.]+)" y="[\\d.-]+" width="${MARKER.size}" height="${MARKER.size}" fill="${MARKER.colour}"`,
+    'g',
+  );
+  const markers = [...svg.matchAll(marker)];
+  if (markers.length !== unmeasured.length) {
+    throw new Error(
+      `measured ${markers.length} chunks of ${unmeasured.length}: satori's output has changed shape`,
+    );
+  }
+
+  unmeasured.forEach((chunk, index) => {
+    widths.set(chunk, Number(markers[index]?.[1]));
+  });
 }
 
 /**
- * The line along the bottom, or nothing.
- *
- * The home page's title *is* the wordmark, and a card reading "Enactus CMU"
- * twice looks like a mistake. It is the same reason BaseLayout does not write
- * "Enactus CMU — Enactus CMU" in the <title>.
+ * The column a title is set in: everything left of the leaf, and how much of
+ * it a title may use. Exported so a test can check a real title against the
+ * real column rather than against a number copied out of here.
  */
-export function wordmarkFor({ title, siteName }: OgCard): string | undefined {
-  return title === siteName ? undefined : siteName;
+export const TITLE_COLUMN = {
+  width: TEXT_WIDTH,
+  maxLines: TITLE_MAX_LINES,
+  sizes: TITLE_SIZES,
+} as const;
+
+/** The width of one piece of text at `REFERENCE_SIZE`, measured with the font. */
+export async function measureText(text: string): Promise<number> {
+  await measure([text]);
+  return widths.get(text) ?? 0;
+}
+
+/** The title, broken into lines and sized to fit beside the leaf. */
+export async function layoutTitle(title: string, locale: Locale): Promise<TitleFit> {
+  const language = localeTags[locale];
+  await measure(measurableParts(wordChunks(title, language)));
+
+  return fitTitle({
+    text: title,
+    locale: language,
+    widthAt: (chunk) => widths.get(chunk) ?? 0,
+    maxWidth: TITLE_COLUMN.width,
+    maxLines: TITLE_COLUMN.maxLines,
+    sizes: TITLE_COLUMN.sizes,
+  });
+}
+
+export interface OgCard {
+  /** The page's own heading, in the page's language: the h1 it shows. */
+  title: string;
+  /**
+   * The line along the bottom: the team and the university it belongs to,
+   * from the string table, so neither name is typed here.
+   */
+  wordmark: string;
+  locale: Locale;
 }
 
 /**
@@ -149,9 +265,12 @@ export function wordmarkFor({ title, siteName }: OgCard): string | undefined {
  * `new Response(...)` takes without a cast. The copy is a few hundred KB once
  * per card at build time.
  */
-export async function renderOgImage(card: OgCard): Promise<ArrayBuffer> {
-  const { title, locale } = card;
-  const wordmark = wordmarkFor(card);
+export async function renderOgImage({
+  title,
+  wordmark,
+  locale,
+}: OgCard): Promise<ArrayBuffer> {
+  const { lines, fontSize } = await layoutTitle(title, locale);
 
   const svg = await satori(
     {
@@ -168,39 +287,63 @@ export async function renderOgImage(card: OgCard): Promise<ArrayBuffer> {
           {
             type: 'div',
             props: {
-              lang: locale,
               style: {
                 display: 'flex',
-                alignItems: 'center',
+                flexDirection: 'column',
                 padding: PADDING,
-                width: TEXT_WIDTH + PADDING * 2,
-                height: '100%',
-                color: INK,
-                fontSize: titleSize(title),
-                lineHeight: 1.3,
-                letterSpacing: '-0.01em',
+                /*
+                 * satori measures a box by its content, so the padding is
+                 * added to these rather than taken out of them: the column
+                 * is the card less its own margins, and the wordmark sits on
+                 * the last line of it rather than off the bottom edge.
+                 */
+                width: TEXT_WIDTH,
+                height: OG_HEIGHT - PADDING * 2,
               },
-              children: title,
-            },
-          },
-          ...(wordmark === undefined
-            ? []
-            : [
+              children: [
                 {
                   type: 'div',
                   props: {
+                    lang: locale,
                     style: {
-                      position: 'absolute',
-                      left: PADDING,
-                      bottom: PADDING,
                       display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      flexGrow: 1,
+                      color: INK,
+                      fontSize,
+                      lineHeight: TITLE_LINE_HEIGHT,
+                      letterSpacing: '-0.01em',
+                    },
+                    /*
+                     * One div per line. The breaks were decided in og-text.ts
+                     * with ICU's Thai dictionary, so they fall between words;
+                     * letting satori wrap would leave a Thai title either
+                     * unbroken and across the leaf, or broken wherever the
+                     * run happened to end.
+                     */
+                    children: lines.map((line) => ({
+                      type: 'div',
+                      props: { style: { display: 'flex' }, children: line },
+                    })),
+                  },
+                },
+                {
+                  type: 'div',
+                  props: {
+                    lang: locale,
+                    style: {
+                      display: 'flex',
+                      marginTop: WORDMARK_GAP,
                       color: FOREST,
-                      fontSize: 34,
+                      fontSize: WORDMARK_SIZE,
                     },
                     children: wordmark,
                   },
                 },
-              ]),
+              ],
+            },
+          },
           {
             type: 'img',
             props: {
