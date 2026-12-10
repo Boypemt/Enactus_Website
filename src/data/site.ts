@@ -34,8 +34,24 @@ export interface SocialLinks {
 export interface Recruitment {
   /** A Google Form or similar. Empty means "no open round we can link to". */
   formUrl: string;
-  /** What to say instead when there is no form, if the team gives us a line. */
+  /**
+   * What to say instead when there is no form, if the team gives us a line.
+   * Null means the join page uses the approved default from docs/CONTENT.md
+   * ("ติดตามประกาศรับสมัครได้ทางช่องทางของทีม"), which is in the string table.
+   */
   note: Bilingual | null;
+}
+
+/**
+ * What the join page says about who the team is open to.
+ *
+ * `whoCanJoin` is null, and the block is simply absent until it has a value.
+ * docs/CONTENT.md marks the line ⚠️ TEAM and gives a draft only, so printing
+ * the draft would be this site inventing a membership rule on the team's
+ * behalf (CLAUDE.md golden rule 1, docs/CONTENT_GAPS.md item 18).
+ */
+export interface Join {
+  whoCanJoin: Bilingual | null;
 }
 
 /**
@@ -79,6 +95,7 @@ export interface Flags {
 export interface Site {
   social: SocialLinks;
   recruitment: Recruitment;
+  join: Join;
   about: About;
   flags: Flags;
   partners: Partner[];
@@ -86,6 +103,12 @@ export interface Site {
 
 export const site: Site = {
   social: {
+    /**
+     * ⚠️ Not the page called "CMU Enactus": that one belongs to Central
+     * Methodist University in the United States, not to Chiang Mai
+     * University. Whoever fills this in must have the URL from the team
+     * itself (docs/CONTENT.md → Contact, docs/CONTENT_GAPS.md item 4).
+     */
     facebook: '',
     instagram: '',
     line: '',
@@ -95,6 +118,10 @@ export const site: Site = {
   recruitment: {
     formUrl: '',
     note: null,
+  },
+
+  join: {
+    whoCanJoin: null,
   },
 
   about: {

@@ -23,6 +23,10 @@ describe('site data', () => {
     expect(site.recruitment.note).toBeNull();
   });
 
+  it('has no "who can join" line yet, because the team has not confirmed one', () => {
+    expect(site.join.whoCanJoin).toBeNull();
+  });
+
   it('keeps the unconfirmed "how we work" block hidden', () => {
     expect(site.flags.showHowWeWork).toBe(false);
     expect(site.flags.showProjectStatus).toBe(false);
