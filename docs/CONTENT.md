@@ -258,7 +258,11 @@ approved the Thai in the review of PR #14, so both are written down here.
 **How to apply**
 - If `site.recruitment.formUrl` is set: Button "สมัครร่วมทีม / Apply to join" (external).
 - If it is not set: show "ติดตามประกาศรับสมัครได้ทางช่องทางของทีม / Follow our channels for the next recruitment round" followed by the social links (render only the ones that exist).
-- If neither exists: show "ติดต่อทีม" (contact the team) and link to `/contact`.
+- If neither exists: show "สนใจร่วมทีม ติดต่อทีมเพื่อถามรอบรับสมัครได้ /
+  Interested? Contact the team to ask about the next intake." and a button
+  "ติดต่อทีม / Contact the team" linking to `/contact`. The line was approved
+  in the review of PR #14: the button on its own did not say why the reader
+  was being sent to the contact page. It shows in this state only.
 
 **FAQ** (Accordion)
 | Q TH / EN | A TH / EN |

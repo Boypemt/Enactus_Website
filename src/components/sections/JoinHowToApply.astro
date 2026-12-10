@@ -37,7 +37,7 @@ const { tone, cta = joinCta() } = Astro.props;
 const HEADING_ID = 'join-apply-title';
 
 const locale = getLocale(Astro.url);
-const { title, formLabel, followNote, contactLabel } = join.apply;
+const { title, formLabel, followNote, contactNote, contactLabel } = join.apply;
 
 const note = cta.kind === 'channels' ? (cta.note ?? followNote) : null;
 const rows =
@@ -76,9 +76,16 @@ const rows =
     </div>
   )}
 
+  {/* Only in this state. With a form or a set of channels the heading and
+      the button already say what to do, and a line telling the reader to ask
+      about the next round would contradict a form that is open now. */}
   {cta.kind === 'contact' && (
-    <Button href={localizePath(ctaRoute().path, locale)} size="lg">
-      {contactLabel[locale]}
-    </Button>
+    <div>
+      <p class="max-w-prose">{contactNote[locale]}</p>
+
+      <Button href={localizePath(ctaRoute().path, locale)} size="lg" class="mt-6">
+        {contactLabel[locale]}
+      </Button>
+    </div>
   )}
 </Section>

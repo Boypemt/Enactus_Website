@@ -54,6 +54,13 @@ export interface JoinCopy {
      * `site.recruitment.note` overrides it if the team writes their own line.
      */
     followNote: Bilingual;
+    /**
+     * The line above that button, in the same state. The button alone said
+     * "ติดต่อทีม" under "วิธีสมัครร่วมทีม" and left a reader to work out why
+     * they were being sent to the contact page; this says what to ask for.
+     * Approved by the team in the review of PR #14.
+     */
+    contactNote: Bilingual;
     /** On the button to /contact, the last link in the chain. */
     contactLabel: Bilingual;
   };
@@ -102,6 +109,10 @@ export const join: JoinCopy = {
     followNote: {
       th: 'ติดตามประกาศรับสมัครได้ทางช่องทางของทีม',
       en: 'Follow our channels for the next recruitment round',
+    },
+    contactNote: {
+      th: 'สนใจร่วมทีม ติดต่อทีมเพื่อถามรอบรับสมัครได้',
+      en: 'Interested? Contact the team to ask about the next intake.',
     },
     contactLabel: { th: 'ติดต่อทีม', en: 'Contact the team' },
   },

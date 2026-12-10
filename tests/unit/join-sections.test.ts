@@ -159,6 +159,29 @@ describe('how to apply', () => {
     expect(html).not.toContain('target="_blank"');
   });
 
+  it('says why the reader is being sent there, above the button', async () => {
+    for (const locale of ['th', 'en'] as const) {
+      const html = await render(JoinHowToApply, locale, { cta: { kind: 'contact' } });
+      const note = join.apply.contactNote[locale];
+
+      expect(html, locale).toContain(note);
+      expect(
+        html.indexOf(note),
+        `${locale}: the note comes before the button`,
+      ).toBeLessThan(html.indexOf(join.apply.contactLabel[locale]));
+    }
+  });
+
+  it('says it only in that state: a form or channels explain themselves', async () => {
+    const form = { kind: 'form', href: 'https://forms.example.org/join' };
+    const channels = joinCta({ formUrl: '', note: null }, CHANNELS);
+
+    for (const cta of [form, channels]) {
+      const html = await render(JoinHowToApply, 'th', { cta });
+      expect(html, cta.kind).not.toContain(join.apply.contactNote.th);
+    }
+  });
+
   it('keeps the contact fallback in the reader own language', async () => {
     const html = await render(JoinHowToApply, 'en', { cta: { kind: 'contact' } });
 
