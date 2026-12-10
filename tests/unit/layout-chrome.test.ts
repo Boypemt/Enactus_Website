@@ -349,7 +349,7 @@ describe('Footer', () => {
   it('renders no channel block at all while the team has given us none', async () => {
     const html = await renderAt(Footer, 'https://example.com/');
     // Golden rule 1: no filler, no "coming soon" — the block is simply absent.
-    expect(html).not.toContain(th['footer.channels']);
+    expect(html).not.toContain(th['channels.title']);
     expect(html).not.toContain('facebook');
   });
 
@@ -364,7 +364,7 @@ describe('Footer', () => {
   it('shows every partner as a name linking to its own page', async () => {
     const html = await renderAt(Footer, 'https://example.com/');
 
-    expect(html).toContain(th['footer.partners']);
+    expect(html).toContain(th['partners.title']);
     for (const partner of site.partners) {
       expect(html, partner.name.en).toContain(partner.name.th);
       expect(html, partner.name.en).toContain(`href="${partner.url}"`);

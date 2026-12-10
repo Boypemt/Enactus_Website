@@ -42,16 +42,27 @@ Rules:
 | project.status.planned | วางแผนไว้ | Planned |
 | footer.support | ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ และร่วมโครงการรากแก้ว – Enactus ของมูลนิธิรากแก้ว | Supported by the CMU Student Development Division and part of the Rakkaew – Enactus programme run by the Rakkaew Foundation |
 | footer.disclaimer | Enactus และโลโก้ Enactus เป็นเครื่องหมายการค้าของ Enactus | Enactus and the Enactus logo are trademarks of Enactus |
-| footer.partners | องค์กรที่เกี่ยวข้อง | Related organisations |
-| footer.channels | ช่องทางติดต่อทีม | Team channels |
+| partners.title | องค์กรที่เกี่ยวข้อง | Related organisations |
+| channels.title | ช่องทางติดต่อทีม | Team channels |
+| channels.open | เปิด | Open |
+| channels.email | อีเมล | Email |
+| channels.email.action | ส่งอีเมล | Send an email |
+| channels.phone | โทรศัพท์ | Phone |
+| channels.none | ช่องทางติดต่อของทีมกำลังจะเพิ่มเร็ว ๆ นี้ ระหว่างนี้ติดต่อผ่านกองพัฒนานักศึกษา มช. ได้ | Team channels are being added. Meanwhile, contact us through the CMU Student Development Division. |
 | 404.title | ไม่พบหน้านี้ | Page not found |
 | 404.body | ลิงก์อาจเปลี่ยนไปแล้ว ลองกลับไปที่หน้าแรก | The link may have changed. Try the home page. |
 | 404.cta | กลับหน้าแรก | Go to home page |
 
-The rows between `nav.close` and `source.label`, plus `footer.partners` and
-`footer.channels`, are the frame's own words rather than page copy: the names of
-the landmarks a screen reader announces, the two language labels and the headings
-in the footer. They live in `src/i18n/{th,en}.json` with the rest.
+The rows between `nav.close` and `source.label` are the frame's own words
+rather than page copy: the names of the landmarks a screen reader announces and
+the two language labels. They live in `src/i18n/{th,en}.json` with the rest.
+
+The `channels.*` and `partners.*` rows are shared by the footer and the contact
+page, which say the same two things in the same words — one string, so the two
+cannot drift (CLAUDE.md golden rule 2). They were `footer.partners` and
+`footer.channels` until the contact page was built. `channels.open` is a verb
+with a channel's name after it ("เปิด Facebook"); the four rows after it were
+approved in the task prompt `docs/prompts/11-join-contact.md`.
 
 The `about.founded`, `award.project` and `project.*` rows are field labels
 rather than copy from a source: this file named the fields in English only, and
