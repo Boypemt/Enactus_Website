@@ -239,6 +239,16 @@ Result of the World Cup round: ⚠️ TEAM (not public). Do not imply that the t
 | h1 | ร่วมทีม Enactus CMU | Join Enactus CMU |
 | lead | ทีมเปิดรับนักศึกษา มช. ที่อยากลงมือทำโครงการจริงกับชุมชน | For CMU students who want to work on real projects with communities |
 
+**Block headings.** This file named the four blocks in English only; the team
+approved the Thai in the review of PR #14, so both are written down here.
+
+| Block | TH | EN |
+|---|---|---|
+| What you'll do and learn | สิ่งที่จะได้ทำและได้เรียนรู้ | What you'll do and learn |
+| Who can join | ใครสมัครได้ | Who can join |
+| How to apply | วิธีสมัครร่วมทีม | How to apply |
+| FAQ | คำถามที่พบบ่อย | Frequently asked questions |
+
 **What you'll do and learn** (simple list, 4 items):
 - TH: ลงพื้นที่ทำงานกับชุมชนจริง · วางแผนธุรกิจและทดลองขายสินค้า · ทำงานกับเพื่อนต่างคณะ · นำเสนอผลงานบนเวทีระดับประเทศและระดับโลก
 - EN: Work with real communities · Plan a business and test-sell products · Work with students from other faculties · Present on national and international stages

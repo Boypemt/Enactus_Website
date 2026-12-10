@@ -7,9 +7,10 @@
  *
  * Every sentence is from docs/CONTENT.md → Join us. Two things are not:
  *
- * - **The four block headings.** CONTENT.md names the blocks in English only,
- *   as it did for the about page and the project pages, so the Thai is written
- *   out here and needs the team's confirmation (docs/CONTENT_GAPS.md item 19).
+ * - **The four block headings.** CONTENT.md named the blocks in English only,
+ *   as it did for the about page and the project pages. The team approved the
+ *   Thai in the review of PR #14 and it is written down there now, so nothing
+ *   here is unconfirmed (docs/CONTENT_GAPS.md item 19, answered).
  * - **The "who can join" line**, which CONTENT.md marks TEAM. It is not in
  *   this file at all: it is `site.join.whoCanJoin`, which is null, so the
  *   block does not render (item 18). Only its heading is here.
@@ -92,7 +93,7 @@ export const join: JoinCopy = {
   },
 
   whoCanJoin: {
-    title: { th: 'ใครร่วมทีมได้', en: 'Who can join' },
+    title: { th: 'ใครสมัครได้', en: 'Who can join' },
   },
 
   apply: {
