@@ -22,6 +22,17 @@ const render = async (locale: Locale, path = '/about'): Promise<string> => {
   });
 };
 
+const renderWith = async (
+  locale: Locale,
+  props: Record<string, unknown>,
+): Promise<string> => {
+  const container = await AstroContainer.create();
+  return container.renderToString(PageHero, {
+    props,
+    request: new Request(url(locale, '/projects/whywaste')),
+  });
+};
+
 const about = routeFor('/about');
 if (!about) throw new Error('src/data/routes.ts has no row for /about');
 
@@ -79,5 +90,49 @@ describe('PageHero', () => {
 
   it('refuses a path the route table does not have', async () => {
     await expect(render('th', '/nope')).rejects.toThrow(/no row for \/nope/);
+  });
+});
+
+/**
+ * A generated page has no row in the route table: a project's title and
+ * summary are in the content collection.
+ */
+describe('PageHero on a page that is not in the route table', () => {
+  it('shows the title and lead it is given', async () => {
+    const html = await renderWith('th', {
+      title: 'CMU WhyWaste',
+      lead: 'เปลี่ยนใบไม้แห้งให้เป็นจาน',
+    });
+
+    expect(html).toContain('<h1');
+    expect(html).toContain('CMU WhyWaste');
+    expect(html).toContain('เปลี่ยนใบไม้แห้งให้เป็นจาน');
+  });
+
+  it('works with a title and no lead', async () => {
+    const html = await renderWith('th', { title: 'CMU WhyWaste' });
+
+    expect(html).toContain('CMU WhyWaste');
+    expect(html).not.toContain('text-lead');
+  });
+
+  it('refuses to render with neither a path nor a title', async () => {
+    await expect(renderWith('th', {})).rejects.toThrow('path');
+  });
+
+  it('shows the way back when there is one', async () => {
+    const html = await renderWith('th', {
+      title: 'CMU WhyWaste',
+      back: { href: '/projects', label: 'กลับไปหน้าโครงการ' },
+    });
+
+    expect(html).toContain('href="/projects"');
+    expect(html).toContain('กลับไปหน้าโครงการ');
+  });
+
+  it('has no back link unless it is given one', async () => {
+    expect(await renderWith('th', { title: 'CMU WhyWaste' })).not.toContain(
+      'href="/projects"',
+    );
   });
 });

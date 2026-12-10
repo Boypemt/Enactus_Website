@@ -1,0 +1,23 @@
+---
+/**
+ * The same pages in English. The filter is the only difference: a project
+ * with no English file has no English page, rather than a Thai one under an
+ * /en/ URL.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+
+import ProjectPage from '../../../layouts/ProjectPage.astro';
+
+export const getStaticPaths = (async () => {
+  const entries = await getCollection('projects');
+
+  return entries
+    .filter((entry) => entry.data.locale === 'en')
+    .map((entry) => ({ params: { slug: entry.data.slug } }));
+}) satisfies GetStaticPaths;
+
+const { slug } = Astro.params;
+---
+
+<ProjectPage slug={slug} />

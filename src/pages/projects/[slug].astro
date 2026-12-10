@@ -1,0 +1,22 @@
+---
+/**
+ * Every Thai project page, one per file in the collection. Adding a file adds
+ * a page; no code changes.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+
+import ProjectPage from '../../layouts/ProjectPage.astro';
+
+export const getStaticPaths = (async () => {
+  const entries = await getCollection('projects');
+
+  return entries
+    .filter((entry) => entry.data.locale === 'th')
+    .map((entry) => ({ params: { slug: entry.data.slug } }));
+}) satisfies GetStaticPaths;
+
+const { slug } = Astro.params;
+---
+
+<ProjectPage slug={slug} />

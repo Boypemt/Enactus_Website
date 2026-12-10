@@ -17,7 +17,7 @@
  * (CLAUDE.md golden rule 1).
  */
 import type { ImageMetadata } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 import {
   formatDate,
@@ -454,6 +454,21 @@ export async function getProject(
 ): Promise<Project | undefined> {
   const all = await getProjects(locale);
   return all.find((project) => project.slug === slug);
+}
+
+/**
+ * The collection entry behind a project, for a page that needs the file
+ * itself and not only its data — the markdown body is on the entry, and
+ * rendering it is `render(entry)`.
+ */
+export async function getProjectEntry(
+  slug: string,
+  locale: Locale,
+): Promise<CollectionEntry<'projects'> | undefined> {
+  const entries = await getCollection('projects');
+  return entries.find(
+    (entry) => entry.data.slug === slug && entry.data.locale === locale,
+  );
 }
 
 /** The team's milestones, oldest first. */
