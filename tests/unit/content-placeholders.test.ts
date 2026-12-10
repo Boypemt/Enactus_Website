@@ -14,6 +14,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { locales } from '../../src/i18n/utils';
 import { contentDir } from './content-fixtures';
 
 /** Every file under src/content, as a path relative to it. */
@@ -137,15 +138,21 @@ describe('the content files', () => {
     }
   });
 
-  it('is the set of files the collections expect', () => {
-    expect(files.sort()).toEqual([
-      'awards/expo-2025-north.json',
-      'awards/expo-2025-platinum.json',
-      'awards/worldcup-2025.json',
-      'projects/whywaste.en.md',
-      'projects/whywaste.th.md',
-      'sources.json',
-      'timeline.json',
-    ]);
+  it('is named the way the collections expect', () => {
+    // The loaders build an entry id out of the filename, so a name that
+    // does not match is a file no page can reach (src/content.config.ts).
+    const award = /^awards\/[a-z0-9-]+\.json$/;
+    const project = new RegExp(`^projects/[a-z0-9-]+\\.(${locales.join('|')})\\.md$`);
+    const own = ['sources.json', 'timeline.json'];
+
+    for (const file of own) expect(files, file).toContain(file);
+    for (const file of files) {
+      if (own.includes(file)) continue;
+      expect(award.test(file) || project.test(file), file).toBe(true);
+    }
+
+    // And there is at least one of each, so a silent pass means something.
+    expect(files.filter((file) => award.test(file)).length).toBeGreaterThan(0);
+    expect(files.filter((file) => project.test(file)).length).toBeGreaterThan(0);
   });
 });
