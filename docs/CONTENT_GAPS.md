@@ -18,7 +18,7 @@ The site works without these items. When one arrives, add it as data (see `docs/
 | 12 | Answers to the FAQ on time commitment and cost | Join FAQ | No (the rows stay hidden) |
 | 13 | Domain name (e.g. enactuscmu.com or a cmu.ac.th subdomain) | Vercel + `site` in `astro.config` | No (the vercel.app domain works) |
 | 14 | Approval from team lead / advisor to publish the site publicly | — | **Yes** |
-| 15 | Is CMU WhyWaste still running? The `status` of the project is set to `active` because the team competed with it in Sep 2025; CONTENT.md does not say. **It is now shown as a badge on `/projects` and on the project page**, so a wrong value is visible to readers. | `src/content/projects/whywaste.{th,en}.md` → `status` | No |
+| 15 | Is CMU WhyWaste still running? The `status` of the project is set to `active` because the team competed with it in Sep 2025; CONTENT.md does not say. Nothing shows it: the flag `showProjectStatus` is false, so neither the card badge nor the facts-row cell renders. | `src/content/projects/whywaste.{th,en}.md` → `status`, flag `showProjectStatus` | No (hidden until confirmed) |
 
 ## Answered
 

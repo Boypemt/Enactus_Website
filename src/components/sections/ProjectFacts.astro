@@ -10,8 +10,12 @@
  * (DESIGN_SYSTEM.md → Accessibility checklist).
  *
  * The status word comes from the string table, never from the enum: `active`
- * is a value in a file, not something to show a reader.
+ * is a value in a file, not something to show a reader. It is also behind
+ * `site.flags.showProjectStatus`, which is false while nobody has confirmed
+ * whether the project is still running (CONTENT_GAPS.md item 15): the cell is
+ * absent, so the row is three facts wide, not four with a guess in it.
  */
+import { site } from '../../data/site';
 import { getLocale, useT, type StringKey } from '../../i18n/utils';
 import type { Project } from '../../lib/content';
 import Container from '../ui/Container.astro';
@@ -24,9 +28,11 @@ interface Props {
   project: Project;
   /** The page decides, so the bands alternate however many of them render. */
   tone?: SectionTone;
+  /** Defaults to the flag, so the page does not have to know about it. */
+  showStatus?: boolean;
 }
 
-const { project, tone = 'mist' } = Astro.props;
+const { project, tone = 'mist', showStatus = site.flags.showProjectStatus } = Astro.props;
 
 const STATUS_KEYS: Record<Project['status'], StringKey> = {
   active: 'project.status.active',
@@ -37,17 +43,38 @@ const STATUS_KEYS: Record<Project['status'], StringKey> = {
 const locale = getLocale(Astro.url);
 const t = useT(locale);
 
-const facts: { key: StringKey; icon: IconName; value: string }[] = [
+type Fact = { key: StringKey; icon: IconName; value: string };
+
+const facts: Fact[] = [
   { key: 'project.year', icon: 'calendar', value: project.year },
   { key: 'project.community', icon: 'users', value: project.community.name },
   { key: 'project.province', icon: 'map-pin', value: project.community.province },
-  { key: 'project.status', icon: 'leaf', value: t(STATUS_KEYS[project.status]) },
+  ...(showStatus
+    ? [
+        {
+          key: 'project.status',
+          icon: 'leaf',
+          value: t(STATUS_KEYS[project.status]),
+        } as Fact,
+      ]
+    : []),
 ];
+
+/**
+ * Written out, not interpolated: Tailwind reads the source for class names,
+ * so `lg:grid-cols-${n}` would compile to nothing.
+ */
+const COLUMNS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+};
 ---
 
 <Section tone={tone} spacing="md">
   <Container>
-    <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <dl class:list={['grid grid-cols-1 gap-6 sm:grid-cols-2', COLUMNS[facts.length]]}>
       {facts.map((fact) => (
         <div>
           <dt class="text-quiet flex items-center gap-2 text-small">

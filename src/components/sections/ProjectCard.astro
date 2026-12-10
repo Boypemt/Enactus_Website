@@ -12,9 +12,14 @@
  * alone would say nothing (DESIGN_SYSTEM.md → Accessibility checklist) — so
  * the badge is neutral and the word does the work.
  *
+ * The status badge is behind `site.flags.showProjectStatus`, which is false:
+ * nobody has confirmed whether WhyWaste is still running (CONTENT_GAPS.md
+ * item 15), so there is no badge at all rather than a guessed one.
+ *
  * The summary is the project's own `summary`, never a truncated `problem`:
  * cutting a sentence to fit a card is how a fact turns into a half-fact.
  */
+import { site } from '../../data/site';
 import { getLocale, useT, type StringKey } from '../../i18n/utils';
 import { projectPath, type Project } from '../../lib/content';
 import Badge from '../ui/Badge.astro';
@@ -29,11 +34,19 @@ interface Props {
   size?: CardSize;
   /** The level this card's title takes in the page's heading order. */
   titleLevel?: 2 | 3 | 4;
+  /** Defaults to the flag, so the list does not have to know about it. */
+  showStatus?: boolean;
   /** Passed to Card, for the list that places it (a grid cell, say). */
   class?: string;
 }
 
-const { project, size = 'default', titleLevel = 2, class: className } = Astro.props;
+const {
+  project,
+  size = 'default',
+  titleLevel = 2,
+  showStatus = site.flags.showProjectStatus,
+  class: className,
+} = Astro.props;
 
 /** The three status words are in both string tables; the enum names them. */
 const STATUS_KEYS: Record<Project['status'], StringKey> = {
@@ -63,9 +76,11 @@ const photo = project.images?.[0];
     <li>
       <Badge tone="neutral">{project.year}</Badge>
     </li>
-    <li>
-      <Badge tone="neutral">{t(STATUS_KEYS[project.status])}</Badge>
-    </li>
+    {showStatus && (
+      <li>
+        <Badge tone="neutral">{t(STATUS_KEYS[project.status])}</Badge>
+      </li>
+    )}
   </ul>
 
   <p class="max-w-prose">{project.summary}</p>

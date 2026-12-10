@@ -88,16 +88,28 @@ describe('ProjectCard', () => {
     expect(html).toContain(project.summary);
     expect(html).toContain(project.community.name);
     expect(html).toContain(project.year);
-    expect(html).toContain(th['project.status.active']);
   });
 
   it('shows the English project with the English labels', async () => {
     const project = whywaste('en');
-    const html = await render(ProjectCard, 'en', { project });
+    const html = await render(ProjectCard, 'en', { project, showStatus: true });
 
     expect(html).toContain(project.year);
     expect(html).toContain(en['project.status.active']);
     expect(html).not.toContain(th['project.status.active']);
+  });
+
+  /** CONTENT_GAPS.md item 15: the status is a guess, so it is not published. */
+  it('shows no status while the flag is off', async () => {
+    const html = await render(ProjectCard, 'th', { project: whywaste('th') });
+
+    for (const key of [
+      'project.status.active',
+      'project.status.completed',
+      'project.status.planned',
+    ] as const) {
+      expect(html, key).not.toContain(th[key]);
+    }
   });
 
   it('dates the project in the reader’s own era', async () => {
@@ -131,6 +143,7 @@ describe('ProjectCard', () => {
     ] as const) {
       const html = await render(ProjectCard, 'th', {
         project: { ...project, status },
+        showStatus: true,
       });
       expect(html, status).toContain(th[key]);
     }
@@ -214,7 +227,7 @@ describe('ProjectList', () => {
 describe('ProjectFacts', () => {
   it('labels all four facts, in the language of the path', async () => {
     const project = whywaste('th');
-    const html = await render(ProjectFacts, 'th', { project });
+    const html = await render(ProjectFacts, 'th', { project, showStatus: true });
 
     for (const key of [
       'project.year',
@@ -232,26 +245,47 @@ describe('ProjectFacts', () => {
   });
 
   it('uses the English labels under /en/', async () => {
-    const html = await render(ProjectFacts, 'en', { project: whywaste('en') });
+    const html = await render(ProjectFacts, 'en', {
+      project: whywaste('en'),
+      showStatus: true,
+    });
 
     expect(html).toContain(en['project.year']);
     expect(html).toContain(en['project.status.active']);
     expect(html).not.toContain(th['project.year']);
   });
 
+  /** CONTENT_GAPS.md item 15: the status is a guess, so it is not published. */
+  it('leaves the status out while the flag is off', async () => {
+    const html = await render(ProjectFacts, 'th', { project: whywaste('th') });
+
+    expect(html).not.toContain(th['project.status']);
+    expect(html).not.toContain(th['project.status.active']);
+    expect(html).toContain(th['project.year']);
+  });
+
   /** "active" is a value in a file; a reader is shown a word they can read. */
   it('never shows the raw status value', async () => {
-    const html = await render(ProjectFacts, 'th', { project: whywaste('th') });
+    const html = await render(ProjectFacts, 'th', {
+      project: whywaste('th'),
+      showStatus: true,
+    });
 
     expect(html).not.toContain('>active<');
   });
 
   it('pairs every label with its value as a description list', async () => {
-    const html = await render(ProjectFacts, 'th', { project: whywaste('th') });
+    const project = whywaste('th');
+    const html = await render(ProjectFacts, 'th', { project, showStatus: true });
 
     expect(html).toContain('<dl');
     expect(html.split('<dt').length - 1).toBe(4);
     expect(html.split('<dd').length - 1).toBe(4);
+
+    // One fewer pair, and the grid narrows with it, when the status is hidden.
+    const hidden = await render(ProjectFacts, 'th', { project });
+    expect(hidden.split('<dt').length - 1).toBe(3);
+    expect(hidden).toContain('lg:grid-cols-3');
   });
 
   it('takes the tone the page gives it', async () => {

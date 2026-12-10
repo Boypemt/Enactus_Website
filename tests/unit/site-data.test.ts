@@ -25,6 +25,7 @@ describe('site data', () => {
 
   it('keeps the unconfirmed "how we work" block hidden', () => {
     expect(site.flags.showHowWeWork).toBe(false);
+    expect(site.flags.showProjectStatus).toBe(false);
   });
 
   it('renders only the channels that have a value', () => {
