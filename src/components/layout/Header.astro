@@ -12,6 +12,15 @@
  * ⚠️ Trademark (CLAUDE.md golden rule 7): the wordmark is text. It stays text
  * until the team puts the official logo files in src/assets/brand/ and says we
  * may use them (docs/CONTENT_GAPS.md item 1).
+ *
+ * **The desktop nav starts at `lg`, not at `md`.** The row is the wordmark,
+ * five links, the language switch and the contact button, and in English that
+ * needs about 820px: between 768 and 820 it pushed the button off the right
+ * edge and every English page scrolled sideways. The menu is the same design
+ * either way, so the honest fix is to keep the sheet until the row genuinely
+ * fits. `MobileNav` and the `matchMedia` that closes the sheet use the same
+ * breakpoint, and the site check measures 768px on every page so this cannot
+ * come back unnoticed.
  */
 import { HEADER_NAV_ROUTES, ctaRoute } from '../../data/routes';
 import { canonicalPath, getLocale, localizePath, useT } from '../../i18n/utils';
@@ -60,7 +69,7 @@ const LINK_HERE = 'underline decoration-2 underline-offset-4';
     </a>
 
     <div class="flex items-center gap-2">
-      <nav aria-label={t('nav.main')} class="hidden md:block">
+      <nav aria-label={t('nav.main')} class="hidden lg:block">
         <ul class="flex items-center gap-1">
           {HEADER_NAV_ROUTES.map((route) => (
             <li>
@@ -76,7 +85,7 @@ const LINK_HERE = 'underline decoration-2 underline-offset-4';
         </ul>
       </nav>
 
-      <div class="hidden items-center gap-2 md:flex">
+      <div class="hidden items-center gap-2 lg:flex">
         <LanguageSwitcher />
         <Button
           href={localizePath(cta.path, locale)}
@@ -99,7 +108,7 @@ const LINK_HERE = 'underline decoration-2 underline-offset-4';
     so it cannot collide with the named nav landmark either.
   */}
   <noscript>
-    <nav class="border-t border-line md:hidden">
+    <nav class="border-t border-line lg:hidden">
       <Container>
         <ul class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
           {[...HEADER_NAV_ROUTES, cta].map((route) => (

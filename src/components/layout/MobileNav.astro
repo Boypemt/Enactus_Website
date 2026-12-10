@@ -45,7 +45,7 @@ const ROW =
 const ROW_HERE = 'underline decoration-2 underline-offset-4';
 ---
 
-<div class="md:hidden">
+<div class="lg:hidden">
   <Button
     id="menu-toggle"
     variant="ghost"
@@ -161,10 +161,13 @@ const ROW_HERE = 'underline decoration-2 underline-offset-4';
       }
     });
 
-    // The sheet is only for phones. If the window grows past the md
-    // breakpoint while it is open, the CSS hides it — so close it properly,
-    // or the body would stay locked with nothing visible to unlock it.
-    const wide = window.matchMedia('(min-width: 48rem)');
+    // The sheet is for every width below the desktop nav's own breakpoint,
+    // which is lg: the English nav row does not fit between 768 and 820px
+    // (see Header.astro). If the window grows past it while the sheet is
+    // open, the CSS hides it — so close it properly, or the body would stay
+    // locked with nothing visible to unlock it. 64rem, because a media query
+    // reads rem against the browser's initial 16px and not this site's 18px.
+    const wide = window.matchMedia('(min-width: 64rem)');
     wide.addEventListener('change', (event) => {
       if (event.matches && !sheet.hidden) closeSheet();
     });

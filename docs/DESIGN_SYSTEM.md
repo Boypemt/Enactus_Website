@@ -249,6 +249,8 @@ Every component is typed with a `Props` interface, and every variant is listed h
 
 Layout components (`src/components/layout/`): `Header` (sticky, `shadow-lift` after scroll), `MobileNav` (full-screen sheet, focus trapped, Esc closes it), `LanguageSwitcher` (text "TH / EN" that keeps the same page), `Footer`, `SkipLink`.
 
+The header swaps the menu for the full nav row at **`lg` (1024px)**, not at `md`. The row is the wordmark, five links, the language switch and the contact button, and in English it needs about 820px, so between 768 and 820 it overflowed the page sideways. Three places share that breakpoint and must stay together: `Header`'s nav and its `noscript` list, `MobileNav`'s wrapper, and the `matchMedia('(min-width: 64rem)')` that closes the sheet when the window grows.
+
 ## Imagery
 - Use real photos only: the team in the field, the community, leaf plates being made. Natural light, no heavy filters.
 - Before any photo with people goes on the site, the team confirms it is OK to publish (consent).
