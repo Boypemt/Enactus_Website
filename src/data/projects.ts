@@ -6,13 +6,10 @@
  * (CLAUDE.md golden rule 2) and they are the same whichever project is being
  * read. The facts themselves are in the content collection.
  *
- * ⚠️ docs/CONTENT.md names these blocks in English only — the task prompt
- * calls them Problem, Approach, Community, Results, Recognition and Photos —
- * so the Thai headings below are written here and need confirming
- * (docs/CONTENT_GAPS.md item 17). They name a block; they make no claim.
+ * All six are in docs/CONTENT.md under Projects — the team approved them in
+ * the review of PR #10, so nothing here is invented (golden rule 1).
  *
- * "รางวัลและเวที" for Recognition is taken from the achievements page's
- * approved lead in CONTENT.md ("รางวัลและเวทีที่ทีมได้รับเลือก"). It is
+ * "รางวัลและเวที" for Recognition is the achievements page's own wording,
  * deliberately not "รางวัลที่ชนะ": one of the three entries is reaching a
  * stage, not winning it.
  */

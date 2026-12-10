@@ -53,11 +53,10 @@ The rows between `nav.close` and `source.label`, plus `footer.partners` and
 the landmarks a screen reader announces, the two language labels and the headings
 in the footer. They live in `src/i18n/{th,en}.json` with the rest.
 
-⚠️ TEAM: the `about.founded` and `project.*` rows are field labels written for
-the site rather than copy from a source — this file named the fields in English
-only. They label a value and make no claim, but the Thai wording needs
-confirming (`docs/CONTENT_GAPS.md` item 17), along with the six block headings
-on the project page in `src/data/projects.ts`.
+The `about.founded` and `project.*` rows are field labels rather than copy from
+a source: this file named the fields in English only, and the team approved the
+Thai wording in the review of PR #10. The block headings on the project page
+are approved with them, and are listed under Projects below.
 
 ---
 
@@ -172,6 +171,20 @@ Stored as a content collection entry `src/content/projects/whywaste.{th,en}.md`.
 | results | ⚠️ TEAM: leaves collected, plates made, community income. **Hide the block entirely** until there are real numbers with a source. | |
 | awards | Link to the three awards above | |
 | images | ⚠️ TEAM: real photos with consent | |
+
+**Block headings on a project page** (`src/data/projects.ts`). Approved with the
+field labels above, in the review of PR #10.
+| Block | TH | EN |
+|---|---|---|
+| problem | ปัญหา | The problem |
+| approach | วิธีการของเรา | Our approach |
+| community | ชุมชนที่ร่วมงาน | The community |
+| results | ผลลัพธ์ | Results |
+| recognition | รางวัลและเวที | Recognition |
+| photos | ภาพจากโครงการ | Photos |
+
+"รางวัลและเวที" is the achievements lead's own wording, not "รางวัลที่ชนะ": one of
+the three entries is a stage reached, not a prize won.
 
 Schema must allow future projects: `title, slug, year, summary, problem, approach, community{name, district, province}, results?: {value, label, source}[], images?: {src, alt}[], awards?: string[] (award ids), status: 'active' | 'completed' | 'planned'`.
 
