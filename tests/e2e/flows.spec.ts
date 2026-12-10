@@ -32,11 +32,21 @@ function otherLocale(locale: Locale): Locale {
   return locale === 'th' ? 'en' : 'th';
 }
 
-/** Press Tab until the element has focus, so the path there is a real one. */
+/**
+ * Press Tab until the element has focus, so the path there is a real one. An
+ * element that already has focus needs no key press: inside the open sheet the
+ * focus trap means every Tab eventually comes back round, and a helper that
+ * always pressed first would quietly depend on how many links the menu holds.
+ */
 async function tabTo(page: Page, target: Locator, presses = 12): Promise<void> {
+  const hasFocus = (): Promise<boolean> =>
+    target.evaluate((node) => node === document.activeElement);
+
+  if (await hasFocus()) return;
+
   for (let i = 0; i < presses; i += 1) {
     await page.keyboard.press('Tab');
-    if (await target.evaluate((node) => node === document.activeElement)) return;
+    if (await hasFocus()) return;
   }
   throw new Error(`nothing reached that element in ${presses} Tab presses`);
 }
@@ -66,7 +76,9 @@ test.describe('switching language', () => {
       const target = otherLocale(locale);
       const expectedRoute = switchLocalePath(route, target);
       const twin = EXPECTED_PAGES.find((other) => other.route === expectedRoute);
-      expect(twin, `${expectedRoute} is missing from the page table`).toBeDefined();
+      if (!twin) {
+        throw new Error(`${expectedRoute} is missing from the page table`);
+      }
 
       await (await languageLink(page, target)).click();
       await page.waitForLoadState('load');
@@ -81,7 +93,7 @@ test.describe('switching language', () => {
         `switching to ${target} from ${route} must land on ${expectedRoute}`,
       ).toBe(expectedRoute);
       await expect(page.locator('html')).toHaveAttribute('lang', target);
-      await expect(page.locator('h1')).toHaveText(twin?.h1 ?? '');
+      await expect(page.locator('h1')).toHaveText(twin.h1);
     });
   }
 });
