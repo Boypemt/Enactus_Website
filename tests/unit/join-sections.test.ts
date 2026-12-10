@@ -1,10 +1,10 @@
 /**
  * The join page's four bands.
  *
- * The one worth most of the file is "how to apply": it has three states, the
- * data is in the third of them today, and the promise the page makes is that
- * all three end in something the reader can do. `joinCta` is tested on its
- * own in join-cta.test.ts; here the question is what each state renders.
+ * The one worth most of the file is "how to apply": it has three states, and
+ * the promise the page makes is that all three end in something the reader
+ * can do. `joinCta` is tested on its own in join-cta.test.ts; here the
+ * question is what each state renders.
  */
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
@@ -84,16 +84,23 @@ describe('what you will do and learn', () => {
 });
 
 describe('who can join', () => {
-  it('renders nothing at all while the team has not confirmed the line', async () => {
-    expect(site.join.whoCanJoin).toBeNull();
-    expect((await render(JoinWhoCanJoin, 'th')).trim()).toBe('');
+  it('renders nothing at all while the line has not been confirmed', async () => {
+    expect((await render(JoinWhoCanJoin, 'th', { whoCanJoin: null })).trim()).toBe('');
   });
 
   it('shows no heading, no blank and no "to be confirmed"', async () => {
-    const html = await render(JoinWhoCanJoin, 'th');
+    const html = await render(JoinWhoCanJoin, 'th', { whoCanJoin: null });
 
     expect(html).not.toContain(join.whoCanJoin.title.th);
     expect(html.toLowerCase()).not.toContain('todo');
+  });
+
+  it('reads the site data when the page hands it no line', async () => {
+    const html = await render(JoinWhoCanJoin, 'th');
+    const line = site.join.whoCanJoin;
+
+    expect(html.trim() === '').toBe(line === null);
+    if (line !== null) expect(html).toContain(line.th);
   });
 
   it('renders the line and its heading once the team gives us one', async () => {
@@ -197,11 +204,19 @@ describe('how to apply', () => {
     expect(html).toContain('href="/en/contact"');
   });
 
-  it('is in the contact state today, and still offers a way to reach the team', async () => {
+  it('reads the site data when the page hands it no state', async () => {
     const html = await render(JoinHowToApply, 'th');
+    const cta = joinCta();
 
-    expect(joinCta().kind).toBe('contact');
-    expect(html).toContain('href="/contact"');
+    // Whichever of the three the data puts the band in, it ends in a link.
+    expect(html).toMatch(/<a\b/);
+    if (cta.kind === 'form') expect(html).toContain(`href="${cta.href}"`);
+    if (cta.kind === 'channels') {
+      for (const channel of cta.channels) {
+        expect(html, channel.key).toContain(`href="${channel.href}"`);
+      }
+    }
+    if (cta.kind === 'contact') expect(html).toContain('href="/contact"');
   });
 
   it('never shows an empty state: every state has a link out', async () => {
