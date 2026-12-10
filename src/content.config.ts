@@ -80,6 +80,16 @@ const awards = defineCollection({
       id: z.string().min(1),
       /** ISO. Coerced to a Date so sorting and formatYear() both just work. */
       date: z.coerce.date(),
+      /**
+       * Breaks a tie between awards given on the same day: lower first.
+       *
+       * Two awards from one ceremony share a date, and the order they then
+       * fall into is whatever the loader happened to read first — which put
+       * the Platinum award, the one with the grant, under the regional one.
+       * It is only a tie-breaker: the date still decides, and an award
+       * without an `order` sorts after the ones that have it.
+       */
+      order: z.number().int().positive().optional(),
       eventDates: bilingual.optional(),
       event: bilingual,
       place: bilingual,

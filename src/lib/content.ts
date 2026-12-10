@@ -153,6 +153,7 @@ export interface AwardEntry {
   data: {
     id: string;
     date: Date;
+    order?: number | undefined;
     eventDates?: Bilingual | undefined;
     event: Bilingual;
     place: Bilingual;
@@ -170,6 +171,8 @@ export interface Award {
   id: string;
   /** For sorting and for anything that needs the raw value. */
   date: Date;
+  /** Tie-breaker among awards from the same day, lower first. */
+  order?: number;
   /** 2568 in Thai, 2025 in English. */
   year: string;
   /** The span to show, where the event ran over more than one day. */
@@ -197,6 +200,7 @@ export function localiseAward(
     id: entry.id,
     date: d.date,
     year: formatYear(d.date, locale),
+    ...(d.order === undefined ? {} : { order: d.order }),
     event: pick(d.event, locale),
     place: pick(d.place, locale),
     result: pick(d.result, locale),
@@ -209,6 +213,21 @@ export function localiseAward(
   };
 }
 
+/**
+ * Newest first, then by the entry's own `order`.
+ *
+ * The date decides. `order` only breaks a tie, which is what the two awards
+ * from the National Exposition are: one ceremony, one date, and without a
+ * tie-breaker their order was whichever file the loader read first. An award
+ * with no `order` sorts after the ones that have one, so adding the field to
+ * a single entry in a group is enough to lift it.
+ */
+const LAST = Number.MAX_SAFE_INTEGER;
+
+function byDateThenOrder(a: Award, b: Award): number {
+  return b.date.getTime() - a.date.getTime() || (a.order ?? LAST) - (b.order ?? LAST);
+}
+
 /** Newest first: the most recent thing the team did is the one to lead with. */
 export function localiseAwards(
   entries: AwardEntry[],
@@ -217,7 +236,7 @@ export function localiseAwards(
 ): Award[] {
   return entries
     .map((entry) => localiseAward(entry, sources, locale))
-    .sort((a, b) => b.date.getTime() - a.date.getTime());
+    .sort(byDateThenOrder);
 }
 
 /* --------------------------------------------------------------- projects */

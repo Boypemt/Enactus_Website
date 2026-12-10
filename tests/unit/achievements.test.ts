@@ -185,6 +185,20 @@ describe('AchievementsList', () => {
     expect(html.split('<li').length - 1).toBe(3);
   });
 
+  it('lists a day’s awards in the order the entries ask for', async () => {
+    const html = await render(AchievementsList, 'th', { groups: groups('th') });
+    const list = awards('th');
+
+    const at = (id: string): number => {
+      const award = list.find((candidate) => candidate.id === id);
+      if (!award) throw new Error(`no ${id} award`);
+      return html.indexOf(award.result);
+    };
+
+    expect(at('worldcup-2025')).toBeLessThan(at('expo-2025-platinum'));
+    expect(at('expo-2025-platinum')).toBeLessThan(at('expo-2025-north'));
+  });
+
   it('puts the year beside its awards from lg up', async () => {
     const html = await render(AchievementsList, 'th', { groups: groups('th') });
 
