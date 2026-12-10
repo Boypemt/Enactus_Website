@@ -9,7 +9,9 @@
  * reader met three headings before the first full thought; a line is enough
  * of a join between them. The sources sit at the end of the story for the
  * same reason: they are the sources of all of it, not of the last row
- * (CLAUDE.md golden rule 8).
+ * (CLAUDE.md golden rule 8). They are in a `SideHeading` with no heading in
+ * it, so from `lg` up they start where the rows' text starts; under the
+ * heading column the line read as a fourth heading's worth of space.
  *
  * The approach row shows the project file's markdown body when it has one,
  * and the `approach` sentence from the frontmatter when it does not — the
@@ -43,6 +45,7 @@ import type { Citation, Project } from '../../lib/content';
 import Container from '../ui/Container.astro';
 import Icon from '../ui/Icon.astro';
 import Section from '../ui/Section.astro';
+import SideHeading from '../ui/SideHeading.astro';
 import type { SectionTone } from '../ui/Section.variants';
 import SourceList from '../ui/SourceList.astro';
 import ProjectBlock from './ProjectBlock.astro';
@@ -108,7 +111,9 @@ const place = [community.subDistrict, community.district, community.province].fi
       </p>
     </ProjectBlock>
 
-    <SourceList sources={sources} class="mt-12" />
+    <SideHeading class="mt-12">
+      <SourceList sources={sources} />
+    </SideHeading>
   </Container>
 </Section>
 

@@ -402,6 +402,22 @@ describe('the story section', () => {
     expect(bare).not.toContain(th['source.label']);
   });
 
+  /**
+   * The sources line starts where the rows' text starts from lg up, not out
+   * under the headings: it is a side-heading row with no heading in it.
+   */
+  it('aligns the sources with the content column', async () => {
+    const sources = [{ href: 'https://example.com/news', label: 'ข่าว มช.' }];
+    const html = await render(ProjectStory, 'th', { project: whywaste('th'), sources });
+
+    const at = html.indexOf('https://example.com/news');
+    const column = html.lastIndexOf('lg:col-span-2', at);
+    const row = html.lastIndexOf('lg:grid-cols-3', at);
+
+    expect(column).toBeGreaterThan(-1);
+    expect(column).toBeGreaterThan(row);
+  });
+
   it('names the community and reads its place smallest part first', async () => {
     const project = whywaste('th');
     const html = await render(ProjectStory, 'th', { project });
