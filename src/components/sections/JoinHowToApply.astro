@@ -81,7 +81,13 @@ const rows =
       about the next round would contradict a form that is open now. */}
   {cta.kind === 'contact' && (
     <div>
-      <p class="max-w-prose">{contactNote[locale]}</p>
+      {/* ⚠️ Measured at 360px. The base layer's `text-wrap: pretty` broke this
+          line inside รับสมัคร — "ถามรอบรับ / สมัครได้" — which reads as two
+          unrelated words. Balancing it moves the break to the space after
+          ติดต่อทีม and keeps รอบรับสมัคร whole. It is two lines on a phone,
+          which is what balance is for (DESIGN_SYSTEM.md → Thai line breaks),
+          and it changes no word of the approved copy. */}
+      <p class="max-w-prose text-balance">{contactNote[locale]}</p>
 
       <Button href={localizePath(ctaRoute().path, locale)} size="lg" class="mt-6">
         {contactLabel[locale]}

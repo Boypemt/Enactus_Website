@@ -172,6 +172,14 @@ describe('how to apply', () => {
     }
   });
 
+  it('balances that line, so รับสมัคร is not split across two', async () => {
+    const html = await render(JoinHowToApply, 'th', { cta: { kind: 'contact' } });
+
+    // Measured at 360px: pretty broke it as "ถามรอบรับ / สมัครได้".
+    expect(html).toMatch(/<p class="[^"]*text-balance[^"]*">สนใจ/);
+    expect(html).not.toContain('\u2060');
+  });
+
   it('says it only in that state: a form or channels explain themselves', async () => {
     const form = { kind: 'form', href: 'https://forms.example.org/join' };
     const channels = joinCta({ formUrl: '', note: null }, CHANNELS);
