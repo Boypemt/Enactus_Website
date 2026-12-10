@@ -206,6 +206,17 @@ describe('AchievementsList', () => {
     expect(html).toContain('lg:col-span-2');
   });
 
+  /**
+   * Stacked, the year and the first award's date line are one above the
+   * other and neither brings a gap; side by side, a gap under the year would
+   * push the column off the awards' top line.
+   */
+  it('keeps the year off the first award when they are stacked', async () => {
+    const html = await render(AchievementsList, 'th', { groups: groups('th') });
+
+    expect(html).toContain('mb-6 lg:mb-0');
+  });
+
   /** Golden rule 8: every award on the site links to the page that says so. */
   it('links every source of every award', async () => {
     const list = awards('th');
