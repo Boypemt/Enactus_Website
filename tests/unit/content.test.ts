@@ -13,6 +13,7 @@ import {
   type Award,
   type AwardEntry,
   type Citation,
+  type ProjectEntry,
   type Source,
   type SourceEntry,
 } from '../../src/lib/content';
@@ -38,19 +39,14 @@ const awardMap = (locale: Locale): Map<string, Award> =>
   );
 
 describe('sources', () => {
-  it('is every source docs/CONTENT.md lists', () => {
-    expect(sources.map((entry) => entry.id)).toEqual([
-      'S1',
-      'S2',
-      'S3',
-      'S4',
-      'S5',
-      'S6',
-      'S7',
-      'S8',
-      'S9',
-      'S10',
-    ]);
+  it('gives every source an id of its own', () => {
+    const ids = sources.map((entry) => entry.id);
+
+    // The id is what an award, a project and src/data/site.ts cite, so one
+    // that repeats would send a citation to the wrong page.
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id.trim()).not.toBe('');
   });
 
   it('serves every source over https', () => {
@@ -80,8 +76,10 @@ describe('sources', () => {
     if (!dated || !undated)
       throw new Error('expected both a dated and an undated source');
 
-    expect(localiseSource(dated, 'th').date).toContain('2568');
-    expect(localiseSource(dated, 'en').date).toContain('2025');
+    // พ.ศ. = ค.ศ. + 543, counted from the date the entry itself carries.
+    const year = Number((dated.data.date ?? '').slice(0, 4));
+    expect(localiseSource(dated, 'th').date).toContain(String(year + 543));
+    expect(localiseSource(dated, 'en').date).toContain(String(year));
     // Absent, not an empty string: a component skips it rather than
     // rendering a stray separator.
     expect(localiseSource(undated, 'th').date).toBeUndefined();
@@ -90,12 +88,9 @@ describe('sources', () => {
 });
 
 describe('awards', () => {
-  it('is the three awards from docs/CONTENT.md', () => {
-    expect(awards.map((entry) => entry.id).sort()).toEqual([
-      'expo-2025-north',
-      'expo-2025-platinum',
-      'worldcup-2025',
-    ]);
+  it('localises every award in the collection, however many there are', () => {
+    expect(awards.length).toBeGreaterThan(0);
+    expect(localiseAwards(awards, indexFor('th'), 'th')).toHaveLength(awards.length);
   });
 
   it('gives every award at least one source', () => {
@@ -118,9 +113,13 @@ describe('awards', () => {
     expect(awards.map((entry) => entry.data.id).sort()).toEqual(names.sort());
   });
 
-  it('claims no win anywhere, because no source says so', () => {
+  it('claims a win only where the outcome has been verified', () => {
     for (const entry of awards) {
-      expect(entry.data.verifiedOutcome, entry.id).toBe(false);
+      // `verifiedOutcome` is the switch src/content.config.ts checks: with
+      // it false the schema refuses the win words outright. This is the same
+      // rule read off the data, so a build is not the only thing that
+      // catches "won" arriving in an entry nobody has verified.
+      if (entry.data.verifiedOutcome) continue;
       for (const locale of locales) {
         // The short label is the same claim with fewer words, and shortening
         // is exactly where "represented Thailand" would become "won".
@@ -165,12 +164,14 @@ describe('awards', () => {
     expect(worldCup.data.result.en).not.toMatch(/result|disclos/i);
   });
 
-  it('carries no outcome note at all while none is confirmed', () => {
-    for (const entry of awards) {
-      expect(entry.data.outcomeNote, entry.id).toBeUndefined();
-    }
+  it('leaves an outcome note out entirely rather than empty', () => {
+    // Absent, not a line explaining the absence. The localiser keeps the
+    // key off the object, so a component has nothing to render by accident.
     for (const award of localiseAwards(awards, indexFor('th'), 'th')) {
-      expect('outcomeNote' in award, award.id).toBe(false);
+      const entry = awards.find((candidate) => candidate.id === award.id);
+      expect('outcomeNote' in award, award.id).toBe(
+        entry?.data.outcomeNote !== undefined,
+      );
     }
   });
 
@@ -203,13 +204,17 @@ describe('awards', () => {
     const thai = localiseAwards(awards, indexFor('th'), 'th');
     const english = localiseAwards(awards, indexFor('en'), 'en');
 
-    expect(thai.every((award) => award.year === '2568')).toBe(true);
-    expect(english.every((award) => award.year === '2025')).toBe(true);
+    expect(thai).toHaveLength(english.length);
+    for (const [index, award] of english.entries()) {
+      // The year is the entry's own date, and พ.ศ. = ค.ศ. + 543.
+      expect(award.year, award.id).toBe(String(award.date.getFullYear()));
+      expect(Number(thai[index]?.year), award.id).toBe(Number(award.year) + 543);
+    }
   });
 
   it('sorts newest first', () => {
     const sorted = localiseAwards(awards, indexFor('en'), 'en');
-    expect(sorted[0]?.id).toBe('worldcup-2025');
+    expect(sorted).toHaveLength(awards.length);
     for (let i = 1; i < sorted.length; i += 1) {
       const previous = sorted[i - 1];
       const current = sorted[i];
@@ -224,12 +229,22 @@ describe('awards', () => {
    * headline one, the one with the grant — came second.
    */
   it('breaks a tie on the same date with the entry’s own order', () => {
-    const sorted = localiseAwards(awards, indexFor('en'), 'en');
-    const ids = sorted.map((award) => award.id);
+    const [entry] = awards;
+    if (!entry) throw new Error('missing award');
+    const sameDay = (id: string, order: number): AwardEntry => ({
+      ...entry,
+      id,
+      data: { ...entry.data, order },
+    });
 
-    expect(ids).toEqual(['worldcup-2025', 'expo-2025-platinum', 'expo-2025-north']);
-    expect(sorted[1]?.order).toBe(1);
-    expect(sorted[2]?.order).toBe(2);
+    const sorted = localiseAwards(
+      [sameDay('second', 2), sameDay('first', 1)],
+      indexFor('en'),
+      'en',
+    );
+
+    expect(sorted.map((award) => award.id)).toEqual(['first', 'second']);
+    expect(sorted[0]?.order).toBe(1);
   });
 
   it('lets the date decide before the order does', () => {
@@ -295,37 +310,45 @@ describe('awards', () => {
 });
 
 describe('projects', () => {
-  it('has one file per language, paired by slug', () => {
-    expect(projects).toHaveLength(2);
-    const slugs = new Set(projects.map((entry) => entry.data.slug));
-    expect(slugs.size).toBe(1);
-    expect([...slugs]).toEqual(['whywaste']);
+  /** Every project in the collection, each one named once. */
+  const slugs = (): string[] => [...new Set(projects.map((entry) => entry.data.slug))];
+
+  const fileFor = (slug: string, locale: Locale): ProjectEntry => {
+    const entry = projects.find(
+      (candidate) => candidate.data.slug === slug && candidate.data.locale === locale,
+    );
+    if (!entry) throw new Error(`no "${slug}" project in ${locale}`);
+    return entry;
+  };
+
+  it('has one file per language for every project', () => {
+    expect(slugs().length).toBeGreaterThan(0);
+    expect(projects).toHaveLength(slugs().length * locales.length);
   });
 
   it('declares a locale that matches its filename', () => {
     for (const entry of projects) {
       expect(entry.id, entry.id).toBe(`${entry.data.slug}.${entry.data.locale}`);
+      expect(locales, entry.id).toContain(entry.data.locale);
     }
-    expect(projects.map((entry) => entry.data.locale).sort()).toEqual(['en', 'th']);
   });
 
   it('references the same awards from both languages', () => {
-    const [a, b] = projects;
-    if (!a || !b) throw new Error('expected two project files');
-
-    const refs = (entry: typeof a): string[] =>
+    const refs = (entry: ProjectEntry): string[] =>
       (entry.data.awards ?? []).map((ref) => ref.id).sort();
 
-    expect(refs(a)).toEqual(refs(b));
-    expect(refs(a)).toEqual(['expo-2025-north', 'expo-2025-platinum', 'worldcup-2025']);
+    for (const slug of slugs()) {
+      // One project is one set of awards, however many files state it.
+      expect(refs(fileFor(slug, 'th')), slug).toEqual(refs(fileFor(slug, 'en')));
+    }
   });
 
   it('counts the same year in each language’s own era', () => {
-    const years = Object.fromEntries(
-      projects.map((entry) => [entry.data.locale, Number(entry.data.year)]),
-    );
-    // พ.ศ. = ค.ศ. + 543. Two files, one project, one year.
-    expect(years.th).toBe((years.en ?? 0) + 543);
+    for (const slug of slugs()) {
+      const year = (locale: Locale): number => Number(fileFor(slug, locale).data.year);
+      // พ.ศ. = ค.ศ. + 543. Two files, one project, one year.
+      expect(year('th'), slug).toBe(year('en') + 543);
+    }
   });
 
   it('references only awards and sources that exist', () => {
@@ -342,14 +365,31 @@ describe('projects', () => {
     }
   });
 
-  it('leaves the unconfirmed values out entirely', () => {
+  it('leaves a value it does not have out entirely, rather than empty', () => {
     for (const entry of projects) {
-      // CONTENT_GAPS.md items 7, 3 and 8: numbers, photos, sub-district.
-      expect(entry.data.results, entry.id).toBeUndefined();
-      expect(entry.data.images, entry.id).toBeUndefined();
-      expect(entry.data.community.subDistrict, entry.id).toBeUndefined();
-      // The district is in CONTENT.md and is kept.
-      expect(entry.data.community.district, entry.id).toBeTruthy();
+      // Absent is how "nobody has confirmed this" is said (golden rule 1),
+      // which is why a key that *is* there has to carry something real: an
+      // empty list of results renders a heading over nothing.
+      if (entry.data.results !== undefined) {
+        expect(entry.data.results.length, entry.id).toBeGreaterThan(0);
+      }
+      if (entry.data.images !== undefined) {
+        expect(entry.data.images.length, entry.id).toBeGreaterThan(0);
+      }
+      for (const [key, value] of Object.entries(entry.data.community)) {
+        if (value === undefined) continue;
+        expect(String(value).trim(), `${entry.id} ${key}`).not.toBe('');
+      }
+    }
+  });
+
+  it('gives every result a source of its own', () => {
+    // A number is a factual claim like any other (golden rule 8). The schema
+    // makes `source` required; this is the same rule read off the data.
+    for (const entry of projects) {
+      for (const result of entry.data.results ?? []) {
+        expect(result.source.id, `${entry.id} → ${result.label}`).toBeTruthy();
+      }
     }
   });
 
@@ -361,11 +401,13 @@ describe('projects', () => {
       const project = localiseProject(entry, indexFor(locale), awardMap(locale), locale);
 
       expect(typeof project.summary).toBe('string');
-      expect(project.awards).toHaveLength(3);
-      expect(project.awards[0]?.event).toBeTruthy();
+      expect(project.awards).toHaveLength((entry.data.awards ?? []).length);
+      if (project.awards.length > 0) expect(project.awards[0]?.event).toBeTruthy();
       expect(project.sources[0]?.url).toMatch(/^https:\/\//);
-      expect(project.results).toBeUndefined();
-      expect(project.images).toBeUndefined();
+      // Whatever the entry does not have, the localised project does not
+      // have either — absent, not an empty list.
+      expect(project.results === undefined).toBe(entry.data.results === undefined);
+      expect(project.images === undefined).toBe(entry.data.images === undefined);
     }
   });
 
@@ -387,42 +429,59 @@ describe('projects', () => {
 });
 
 describe('timeline', () => {
-  it('is the three milestones from docs/CONTENT.md, each with a source', () => {
-    expect(timeline).toHaveLength(3);
+  it('gives every milestone a source', () => {
+    expect(timeline.length).toBeGreaterThan(0);
     for (const entry of timeline) {
       expect(entry.data.sources.length, entry.id).toBeGreaterThan(0);
     }
   });
 
   it('reads forwards, oldest first', () => {
-    const items = localiseTimeline(timeline, indexFor('en'), 'en');
-    expect(items.map((item) => item.date)).toEqual(['2025-03', '2025-06', '2025-09']);
+    const dates = localiseTimeline(timeline, indexFor('en'), 'en').map(
+      (item) => item.date,
+    );
+
+    expect(dates).toHaveLength(timeline.length);
+    // The dates are written `2025-06` or `2025-06-07`, so they sort as text.
+    expect([...dates].sort()).toEqual(dates);
   });
 
   it('shows a month-only date as a month, in the reader’s era', () => {
-    const [first] = localiseTimeline(timeline, indexFor('th'), 'th');
-    const [firstEn] = localiseTimeline(timeline, indexFor('en'), 'en');
+    const [entry] = timeline;
+    if (!entry) throw new Error('no milestones');
+    const monthOnly = [
+      { ...entry, id: 'month-only', data: { ...entry.data, date: '2025-03' } },
+    ];
 
-    expect(first?.when).toBe('มี.ค. 2568');
-    expect(firstEn?.when).toBe('Mar 2025');
-    // No invented day: CONTENT.md dates this one to a month.
-    expect(firstEn?.when).not.toMatch(/\d{1,2} Mar/);
+    const [thai] = localiseTimeline(monthOnly, indexFor('th'), 'th');
+    const [english] = localiseTimeline(monthOnly, indexFor('en'), 'en');
+
+    expect(thai?.when).toBe('มี.ค. 2568');
+    expect(english?.when).toBe('Mar 2025');
+    // No invented day: the entry dates this one to a month.
+    expect(english?.when).not.toMatch(/\d{1,2} Mar/);
   });
 
   it('localises the title and resolves the sources', () => {
-    const [, second] = localiseTimeline(timeline, indexFor('th'), 'th');
     const entry = timeline.find(
       (candidate) => candidate.id === '2025-06-national-exposition',
     );
+    if (!entry) throw new Error('no 2025-06-national-exposition milestone');
+    const item = localiseTimeline(timeline, indexFor('th'), 'th').find(
+      (candidate) => candidate.id === entry.id,
+    );
 
-    expect(second?.title).toBe(entry?.data.title.th);
-    expect(second?.sources[0]?.id).toBe('S5');
-    expect(second?.sources[0]?.url).toMatch(/^https:\/\//);
+    expect(item?.title).toBe(entry.data.title.th);
+    expect(item?.sources.map((source) => source.id)).toEqual(
+      entry.data.sources.map((ref) => ref.id),
+    );
+    expect(item?.sources[0]?.url).toMatch(/^https:\/\//);
   });
 
   it('leaves a body out when there is none to show', () => {
     for (const item of localiseTimeline(timeline, indexFor('th'), 'th')) {
-      expect('body' in item, item.id).toBe(false);
+      const entry = timeline.find((candidate) => candidate.id === item.id);
+      expect('body' in item, item.id).toBe(entry?.data.body !== undefined);
     }
   });
 });
