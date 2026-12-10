@@ -17,39 +17,96 @@
  * It takes a path rather than strings so a page file stays a path and a
  * layout: the h1 and the lead for every route are in src/data/routes.ts
  * already, and the `<title>` is read from the same row.
+ *
+ * A generated page has no row — a project's title and summary are in the
+ * content collection, not in the route table — so it passes `title` and
+ * `lead` instead. One or the other: a page that passed both would have two
+ * sources for its own name.
+ *
+ * `back` is for a page inside a section: the detail pages sit under a list
+ * and a reader needs the way back up. It is a text link above the h1 rather
+ * than a breadcrumb trail, because the trail would be two items long.
+ *
+ * The `meta` slot is for the few facts that belong to the title rather than
+ * to the page below it — a project's year and place. It is a slot and not a
+ * list of props because what goes there is a component with its own rules
+ * (which facts are confirmed enough to show), and because a hero with
+ * nothing in the slot renders exactly as it did before. Whatever goes in it
+ * inherits the band's ink: the yellow tone owns its text colour.
  */
 import { routeFor } from '../../data/routes';
 import { getLocale } from '../../i18n/utils';
 import Container from '../ui/Container.astro';
+import Icon from '../ui/Icon.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
+import TextLink from '../ui/TextLink.astro';
 
-interface Props {
-  /** The Thai-canonical path, which is the key in src/data/routes.ts. */
-  path: string;
+interface BackLink {
+  href: string;
+  label: string;
 }
 
-const { path } = Astro.props;
+type Props = {
+  /** A link back to the page above this one. */
+  back?: BackLink | undefined;
+} & (
+  | {
+      /** The Thai-canonical path, which is the key in src/data/routes.ts. */
+      path: string;
+      title?: never;
+      lead?: never;
+    }
+  | {
+      path?: never;
+      /** For a generated page: its own h1 and lead. */
+      title: string;
+      lead?: string | undefined;
+    }
+);
+
+const { path, title, lead, back } = Astro.props;
 
 /** One h1 per page, so one id is enough and every page can share it. */
 const HEADING_ID = 'page-title';
 
-const route = routeFor(path);
-if (!route) {
+const route = path === undefined ? undefined : routeFor(path);
+if (path !== undefined && !route) {
   throw new Error(`src/data/routes.ts has no row for ${path}`);
 }
 
 const locale = getLocale(Astro.url);
+
+const heading = route ? route.h1[locale] : title;
+const sentence = route ? route.lead[locale] : lead;
+if (heading === undefined) {
+  throw new Error('PageHero needs either a path from the route table or a title');
+}
 ---
 
 <Section tone="yellow" spacing="md" labelledBy={HEADING_ID}>
   <Container>
+    {back && (
+      <p class="mb-4">
+        <TextLink href={back.href} class="inline-flex items-center gap-2">
+          <Icon name="arrow-left" />
+          {back.label}
+        </TextLink>
+      </p>
+    )}
+
     <SectionHeader
       level={1}
       id={HEADING_ID}
-      title={route.h1[locale]}
-      lead={route.lead[locale]}
+      title={heading}
+      lead={sentence}
       balanceLead
     />
+
+    {Astro.slots.has('meta') && (
+      <div class="mt-6">
+        <slot name="meta" />
+      </div>
+    )}
   </Container>
 </Section>

@@ -1,0 +1,34 @@
+---
+/**
+ * Two columns from `lg` up: a heading on the left in a third of the measure,
+ * its content in the remaining two thirds, both starting on the same line.
+ * Below `lg` there is no grid at all and the two are simply stacked.
+ *
+ * This is the markup behind `Section layout="side-heading"`, pulled out so a
+ * band can hold several of these rows instead of one (CLAUDE.md golden rule
+ * 3): the project page's story band is three rows in one tone, and `Section`
+ * itself still renders exactly one. It brings no measure of its own — a
+ * `Section` puts a `Container` around it, a row sits inside the one its band
+ * already has.
+ */
+import { cx } from '../../lib/cx';
+
+interface Props {
+  /** For the row's own spacing and the line that separates it from the last. */
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class={cx('lg:grid lg:grid-cols-3 lg:items-start lg:gap-12', className)}>
+  <div class="lg:col-span-1">
+    <slot name="heading" />
+  </div>
+  {/* The content's first element carries the gap under the heading in the
+      stacked layout. Side by side there is nothing above it, so that margin
+      would push the column off the heading's top line. */}
+  <div class="lg:col-span-2 lg:[&>:first-child]:mt-0">
+    <slot />
+  </div>
+</div>

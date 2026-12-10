@@ -11,6 +11,7 @@ community:
   name: 'วิสาหกิจชุมชนสร้างป่า สร้างรายได้ บ้านซาง'
   district: 'อำเภอแม่ริม'
   province: 'จังหวัดเชียงใหม่'
+  area: 'อ.แม่ริม จ.เชียงใหม่'
 awards:
   - expo-2025-platinum
   - expo-2025-north

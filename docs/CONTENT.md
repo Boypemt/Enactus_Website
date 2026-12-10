@@ -31,6 +31,14 @@ Rules:
 | a11y.skip | ข้ามไปยังเนื้อหาหลัก | Skip to main content |
 | a11y.newTab | (เปิดหน้าต่างใหม่) | (opens in a new tab) |
 | source.label | ที่มา: | Source: |
+| about.founded | ก่อตั้งปี | Founded in |
+| project.back | กลับไปหน้าโครงการ | Back to projects |
+| project.year | ปี | Year |
+| project.area | พื้นที่ | Area |
+| project.status | สถานะ | Status |
+| project.status.active | กำลังดำเนินงาน | Active |
+| project.status.completed | เสร็จสิ้นแล้ว | Completed |
+| project.status.planned | วางแผนไว้ | Planned |
 | footer.support | ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ และร่วมโครงการรากแก้ว – Enactus ของมูลนิธิรากแก้ว | Supported by the CMU Student Development Division and part of the Rakkaew – Enactus programme run by the Rakkaew Foundation |
 | footer.disclaimer | Enactus และโลโก้ Enactus เป็นเครื่องหมายการค้าของ Enactus | Enactus and the Enactus logo are trademarks of Enactus |
 | footer.partners | องค์กรที่เกี่ยวข้อง | Related organisations |
@@ -43,6 +51,11 @@ The rows between `nav.close` and `source.label`, plus `footer.partners` and
 `footer.channels`, are the frame's own words rather than page copy: the names of
 the landmarks a screen reader announces, the two language labels and the headings
 in the footer. They live in `src/i18n/{th,en}.json` with the rest.
+
+The `about.founded` and `project.*` rows are field labels rather than copy from
+a source: this file named the fields in English only, and the team approved the
+Thai wording in the review of PR #10. The block headings on the project page
+are approved with them, and are listed under Projects below.
 
 ---
 
@@ -158,7 +171,27 @@ Stored as a content collection entry `src/content/projects/whywaste.{th,en}.md`.
 | awards | Link to the three awards above | |
 | images | ⚠️ TEAM: real photos with consent | |
 
-Schema must allow future projects: `title, slug, year, summary, problem, approach, community{name, district, province}, results?: {value, label, source}[], images?: {src, alt}[], awards?: string[] (award ids), status: 'active' | 'completed' | 'planned'`.
+**Block headings on a project page** (`src/data/projects.ts`). Approved with the
+field labels above, in the review of PR #10.
+| Block | TH | EN |
+|---|---|---|
+| problem | ปัญหา | The problem |
+| approach | วิธีการของเรา | Our approach |
+| community | ชุมชนที่ร่วมงาน | The community |
+| results | ผลลัพธ์ | Results |
+| recognition | รางวัลและเวที | Recognition |
+| photos | ภาพจากโครงการ | Photos |
+
+"รางวัลและเวที" is the achievements lead's own wording, not "รางวัลที่ชนะ": one of
+the three entries is a stage reached, not a prize won.
+
+The facts row shows the place in short form, from the entry's
+`community.area`: "อ.แม่ริม จ.เชียงใหม่" / "Mae Rim, Chiang Mai", approved in
+the review of PR #10. It is the same place as `community.district` and
+`community.province`, written the way a reader says it; the community row in
+the story keeps the full name and the full place.
+
+Schema must allow future projects: `title, slug, year, summary, problem, approach, community{name, subDistrict?, district?, province, area?}, results?: {value, label, source}[], images?: {src, alt}[], awards?: string[] (award ids), status: 'active' | 'completed' | 'planned'`.
 
 ---
 

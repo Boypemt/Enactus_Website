@@ -1,0 +1,47 @@
+---
+/**
+ * What the project has actually produced, in numbers.
+ *
+ * It renders nothing at all until the team sends real figures with a source:
+ * no heading, no empty grid, no "coming soon" (CLAUDE.md golden rule 1). CMU
+ * WhyWaste has none today — leaves collected, plates made and community
+ * income are all open (docs/CONTENT_GAPS.md item 7) — so this block is absent
+ * from the live page rather than blank on it.
+ *
+ * Every figure carries its own source, because `Stat` will not render one
+ * without it: the type makes a number without somewhere to check it a
+ * compile error rather than a review note.
+ */
+import { projectBlocks } from '../../data/projects';
+import { getLocale } from '../../i18n/utils';
+import { sourceLabel, type ProjectResult } from '../../lib/content';
+import type { SectionTone } from '../ui/Section.variants';
+import Stat from '../ui/Stat.astro';
+import ProjectBlock from './ProjectBlock.astro';
+
+interface Props {
+  /** Absent, not empty, until there are figures to show. */
+  results?: ProjectResult[] | undefined;
+  tone?: SectionTone;
+}
+
+const { results, tone = 'mist' } = Astro.props;
+
+const locale = getLocale(Astro.url);
+---
+
+{results && results.length > 0 && (
+  <ProjectBlock id="project-results" title={projectBlocks.results[locale]} tone={tone}>
+    <ul class="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-2">
+      {results.map((result) => (
+        <li>
+          <Stat
+            value={result.value}
+            label={result.label}
+            source={{ href: result.source.url, label: sourceLabel(result.source) }}
+          />
+        </li>
+      ))}
+    </ul>
+  </ProjectBlock>
+)}

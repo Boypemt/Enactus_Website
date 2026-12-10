@@ -1,0 +1,89 @@
+---
+/**
+ * The facts a reader wants before reading anything: when, where, and whether
+ * the project is still running — one compact line under the project's own
+ * summary, in the page hero.
+ *
+ * It lives in the hero because that is what it is: part of the title block,
+ * not a band of its own. As a band it was four cells of grid between the
+ * summary and the story, and a reader met a full stop before the first
+ * sentence of the project.
+ *
+ * It takes no colour of its own. The hero's band is yellow and owns its ink;
+ * `text-quiet` resolves to ink there (global.css), so the label is told apart
+ * from the value by weight rather than by a grey that would fail on yellow.
+ *
+ * It is short on purpose. The community's name was in this row and again in
+ * the story below it, and a province beside a district read as two facts
+ * where there is one place — so the row gives the place as the one short line
+ * a reader would say it in ("อ.แม่ริม จ.เชียงใหม่"), from the entry's own
+ * `community.area`, and the story keeps the full name and the full place. A
+ * project whose file has no short form shows no place at all rather than a
+ * long one (CLAUDE.md golden rule 1).
+ *
+ * It is a <dl>, because that is what it is — labelled values, each one read
+ * as "ปี: 2568" rather than as two loose words. The icon beside each label is
+ * decorative: the label itself says what the value is, so an icon that failed
+ * to load or a reader who cannot see it loses nothing (DESIGN_SYSTEM.md →
+ * Accessibility checklist).
+ *
+ * The status word comes from the string table, never from the enum: `active`
+ * is a value in a file, not something to show a reader. It is also behind
+ * `site.flags.showProjectStatus`, which is false while nobody has confirmed
+ * whether the project is still running (CONTENT_GAPS.md item 15): the fact is
+ * absent rather than guessed at.
+ */
+import { site } from '../../data/site';
+import { getLocale, useT, type StringKey } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import Icon from '../ui/Icon.astro';
+import type { IconName } from '../ui/icons';
+
+interface Props {
+  project: Project;
+  /** Defaults to the flag, so the page does not have to know about it. */
+  showStatus?: boolean;
+}
+
+const { project, showStatus = site.flags.showProjectStatus } = Astro.props;
+
+const STATUS_KEYS: Record<Project['status'], StringKey> = {
+  active: 'project.status.active',
+  completed: 'project.status.completed',
+  planned: 'project.status.planned',
+};
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+type Fact = { key: StringKey; icon: IconName; value: string };
+
+const { area } = project.community;
+
+const facts: Fact[] = [
+  { key: 'project.year', icon: 'calendar', value: project.year },
+  ...(area === undefined
+    ? []
+    : [{ key: 'project.area', icon: 'map-pin', value: area } as Fact]),
+  ...(showStatus
+    ? [
+        {
+          key: 'project.status',
+          icon: 'leaf',
+          value: t(STATUS_KEYS[project.status]),
+        } as Fact,
+      ]
+    : []),
+];
+---
+
+{/* Wraps to as many lines as a 360px screen needs, always from the left. */}
+<dl class="flex flex-wrap items-center gap-x-8 gap-y-2">
+  {facts.map((fact) => (
+    <div class="flex items-center gap-2">
+      <Icon name={fact.icon} />
+      <dt class="text-quiet text-small">{t(fact.key)}</dt>
+      <dd class="ml-0 font-heading font-semibold">{fact.value}</dd>
+    </div>
+  ))}
+</dl>

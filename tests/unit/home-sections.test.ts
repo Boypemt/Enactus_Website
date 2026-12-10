@@ -24,14 +24,13 @@ import type { Locale } from '../../src/i18n/utils';
 import th from '../../src/i18n/th.json';
 import {
   localiseAwards,
-  localiseProject,
   sourceIndex,
   sourceLabel,
   type Award,
   type Project,
   type Source,
 } from '../../src/lib/content';
-import { awardEntries, projectEntries, sourceEntries } from './content-fixtures';
+import { awardEntries, projectFor, sourceEntries } from './content-fixtures';
 
 const url = (locale: Locale, path = '/'): string =>
   locale === 'th' ? `https://example.com${path}` : `https://example.com/en${path}`;
@@ -321,19 +320,8 @@ describe('the audience paths', () => {
 });
 
 describe('the featured project', () => {
-  const featured = (locale: Locale): Project => {
-    const index = sourceIndex(sourceEntries(), locale);
-    const awards = new Map(
-      localiseAwards(awardEntries(), index, locale).map((award) => [award.id, award]),
-    );
-    const entry = projectEntries().find(
-      (candidate) =>
-        candidate.data.slug === home.featuredProject.slug &&
-        candidate.data.locale === locale,
-    );
-    if (!entry) throw new Error(`no ${home.featuredProject.slug} project in ${locale}`);
-    return localiseProject(entry, index, awards, locale);
-  };
+  const featured = (locale: Locale): Project =>
+    projectFor(home.featuredProject.slug, locale);
 
   it('tells the project in the language of the path', async () => {
     const project = featured('th');

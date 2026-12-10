@@ -13,17 +13,16 @@
  * needs a name in the heading outline, so it reuses the nav label for the
  * achievements page rather than inventing a line of copy.
  *
- * Every row carries its own sources. That is golden rule 8: a claim that the
- * team won something is checkable here, not three pages away. They are one
- * "ที่มา:" line with the pages listed after it, not one labelled line each —
- * an award cited by two news pages is still one award.
+ * What a row says — year, result, event, sources — is `AwardRow`, shared with
+ * the recognition block on a project page, so the two bands cannot state the
+ * same award differently. This component owns only the band and the rule
+ * between the rows.
  */
 import { getLocale, useT } from '../../i18n/utils';
-import { sourceCitations, type Award } from '../../lib/content';
-import Badge from '../ui/Badge.astro';
+import type { Award } from '../../lib/content';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
-import SourceList from '../ui/SourceList.astro';
+import AwardRow from './AwardRow.astro';
 
 interface Props {
   /** Already localised and newest first, as `getAwards()` returns them. */
@@ -56,10 +55,7 @@ const last = awards.length - 1;
               index < last && 'md:pr-6',
             ]}
           >
-            <Badge tone="neutral">{award.year}</Badge>
-            <p class="font-heading font-semibold">{award.result}</p>
-            <p class="text-small text-quiet">{award.event}</p>
-            <SourceList sources={sourceCitations(award.sources)} />
+            <AwardRow award={award} />
           </li>
         ))}
       </ul>

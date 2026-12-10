@@ -12,11 +12,15 @@
  * heading goes in the named `heading` slot and everything else in the default
  * one. Below `lg` the grid does not exist and the two slots are simply one
  * after the other, which is the stacked layout exactly as it was.
+ *
+ * The two columns themselves are `SideHeading`, so a band that needs several
+ * such rows in one tone uses the same markup this one does.
  */
 import type { HTMLAttributes } from 'astro/types';
 
 import { cx } from '../../lib/cx';
 import Container from './Container.astro';
+import SideHeading from './SideHeading.astro';
 import {
   sectionSpacing,
   sectionTones,
@@ -57,17 +61,10 @@ const sideHeading = layout === 'side-heading';
 >
   {sideHeading ? (
     <Container>
-      <div class="lg:grid lg:grid-cols-3 lg:items-start lg:gap-12">
-        <div class="lg:col-span-1">
-          <slot name="heading" />
-        </div>
-        {/* The content's first element carries the gap under the heading in
-            the stacked layout. Side by side there is nothing above it, so
-            that margin would push the column off the heading's top line. */}
-        <div class="lg:col-span-2 lg:[&>:first-child]:mt-0">
-          <slot />
-        </div>
-      </div>
+      <SideHeading>
+        <slot name="heading" slot="heading" />
+        <slot />
+      </SideHeading>
     </Container>
   ) : (
     <slot />

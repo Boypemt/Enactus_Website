@@ -1,0 +1,60 @@
+---
+/**
+ * One headed block on a project page: the heading in a column of its own from
+ * `lg` up, the content beside it.
+ *
+ * Every text block on the page is this shape — problem, approach, community,
+ * results, recognition, photos — so it is written once here rather than six
+ * times with the same four lines (CLAUDE.md golden rule 3).
+ *
+ * Two kinds of block, one component:
+ *
+ * - `band` (the default) is a `Section` of its own, named as a landmark by
+ *   its heading. Results, recognition and photos are each their own band.
+ * - `row` is the same block without the band around it, for the story
+ *   section, which holds three of them in one tone separated by a line. The
+ *   band it sits in brings the `Container`; `class` carries that spacing.
+ *   A row is not a landmark: three nested regions inside one band would
+ *   announce more structure than there is, and the headings already give a
+ *   screen reader the outline.
+ *
+ * The tone comes from the page: which blocks render depends on the project,
+ * so only the page can keep the bands alternating.
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Section from '../ui/Section.astro';
+import type { SectionTone } from '../ui/Section.variants';
+import SideHeading from '../ui/SideHeading.astro';
+
+interface Props {
+  title: string;
+  /** The heading's own id — it names the band, and anchors a link to it. */
+  id: string;
+  /** `row` for one of several blocks sharing a band. */
+  as?: 'band' | 'row';
+  /** Ignored by a row: its band owns the background. */
+  tone?: SectionTone;
+  /** A row's spacing and its dividing line, from the band that lists it. */
+  class?: string;
+}
+
+const { title, id, as = 'band', tone = 'paper', class: className } = Astro.props;
+---
+
+{as === 'row' ? (
+  <SideHeading class={className}>
+    <SectionHeader slot="heading" id={id} title={title} />
+    <slot />
+  </SideHeading>
+) : (
+  <Section
+    tone={tone}
+    spacing="lg"
+    layout="side-heading"
+    labelledBy={id}
+    class={className}
+  >
+    <SectionHeader slot="heading" id={id} title={title} />
+    <slot />
+  </Section>
+)}

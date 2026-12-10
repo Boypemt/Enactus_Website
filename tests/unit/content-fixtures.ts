@@ -15,11 +15,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type {
-  AwardEntry,
-  ProjectEntry,
-  SourceEntry,
-  TimelineEntry,
+import type { Locale } from '../../src/i18n/utils';
+import {
+  localiseAwards,
+  localiseProject,
+  sourceIndex,
+  type AwardEntry,
+  type Project,
+  type ProjectEntry,
+  type SourceEntry,
+  type TimelineEntry,
 } from '../../src/lib/content';
 
 export const contentDir = path.join(process.cwd(), 'src/content');
@@ -76,6 +81,26 @@ export function timelineEntries(): TimelineEntry[] {
       sources: toRefs(entry.data.sources),
     } as TimelineEntry['data'],
   }));
+}
+
+/**
+ * One project, localised through the real localisers, the way a page gets it.
+ *
+ * Four of the test files need a `Project` to render, and building one means
+ * resolving its sources and its awards first. That is the same twelve lines
+ * every time, so it lives here.
+ */
+export function projectFor(slug: string, locale: Locale): Project {
+  const index = sourceIndex(sourceEntries(), locale);
+  const awards = new Map(
+    localiseAwards(awardEntries(), index, locale).map((award) => [award.id, award]),
+  );
+  const entry = projectEntries().find(
+    (candidate) => candidate.data.slug === slug && candidate.data.locale === locale,
+  );
+  if (!entry) throw new Error(`no "${slug}" project in ${locale}`);
+
+  return localiseProject(entry, index, awards, locale);
 }
 
 export function projectFiles(): string[] {
@@ -185,6 +210,7 @@ export function projectEntries(): ProjectEntry[] {
           ...(community.subDistrict === undefined
             ? {}
             : { subDistrict: community.subDistrict }),
+          ...(community.area === undefined ? {} : { area: community.area }),
         },
         ...(awards.length === 0 ? {} : { awards: toRefs(awards) }),
         sources: toRefs(sources),

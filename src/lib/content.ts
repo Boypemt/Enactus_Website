@@ -17,9 +17,15 @@
  * (CLAUDE.md golden rule 1).
  */
 import type { ImageMetadata } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
-import { formatDate, formatMonthYear, formatYear, type Locale } from '../i18n/utils';
+import {
+  formatDate,
+  formatMonthYear,
+  formatYear,
+  localizePath,
+  type Locale,
+} from '../i18n/utils';
 
 /** A field written in both languages. */
 export interface Bilingual {
@@ -240,6 +246,7 @@ export interface ProjectEntry {
       subDistrict?: string | undefined;
       district?: string | undefined;
       province: string;
+      area?: string | undefined;
     };
     results?: { value: string; label: string; source: Ref }[] | undefined;
     images?: { src: ImageSrc; alt: string }[] | undefined;
@@ -268,6 +275,8 @@ export interface Project {
     subDistrict?: string;
     district?: string;
     province: string;
+    /** The short written place, e.g. "อ.แม่ริม จ.เชียงใหม่", for the facts row. */
+    area?: string;
   };
   /** Absent until the team gives real numbers with a source. */
   results?: ProjectResult[];
@@ -309,6 +318,7 @@ export function localiseProject(
       ...(d.community.subDistrict === undefined
         ? {}
         : { subDistrict: d.community.subDistrict }),
+      ...(d.community.area === undefined ? {} : { area: d.community.area }),
     },
     ...(d.results === undefined
       ? {}
@@ -383,6 +393,14 @@ export function localiseTimeline(
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * Where a project's page lives, in the reader's language. One place, so the
+ * list, the card and getStaticPaths cannot disagree about the URL.
+ */
+export function projectPath(slug: string, locale: Locale): string {
+  return localizePath(`/projects/${slug}`, locale);
+}
+
 /* ------------------------------------------------- what a page actually calls */
 
 async function sources(locale: Locale): Promise<Map<string, Source>> {
@@ -404,7 +422,19 @@ export async function getAwards(locale: Locale): Promise<Award[]> {
   return localiseAwards(await getCollection('awards'), await sources(locale), locale);
 }
 
-/** Every project written in this language. */
+/**
+ * Newest first, then by title.
+ *
+ * `year` is the year as this language counts it — 2568 in Thai, 2025 in
+ * English — so the numbers differ between the two tables but the order they
+ * put a list in is the same. Title breaks a tie so the list cannot reshuffle
+ * between builds when two projects share a year.
+ */
+function byNewest(a: Project, b: Project): number {
+  return b.year.localeCompare(a.year) || a.title.localeCompare(b.title);
+}
+
+/** Every project written in this language, newest first. */
 export async function getProjects(locale: Locale): Promise<Project[]> {
   const index = await sources(locale);
   const awards = new Map(
@@ -417,7 +447,8 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
 
   return entries
     .filter((entry) => entry.data.locale === locale)
-    .map((entry) => localiseProject(entry, index, awards, locale));
+    .map((entry) => localiseProject(entry, index, awards, locale))
+    .sort(byNewest);
 }
 
 /** One project, or undefined when this language does not have it. */
@@ -427,6 +458,21 @@ export async function getProject(
 ): Promise<Project | undefined> {
   const all = await getProjects(locale);
   return all.find((project) => project.slug === slug);
+}
+
+/**
+ * The collection entry behind a project, for a page that needs the file
+ * itself and not only its data — the markdown body is on the entry, and
+ * rendering it is `render(entry)`.
+ */
+export async function getProjectEntry(
+  slug: string,
+  locale: Locale,
+): Promise<CollectionEntry<'projects'> | undefined> {
+  const entries = await getCollection('projects');
+  return entries.find(
+    (entry) => entry.data.slug === slug && entry.data.locale === locale,
+  );
 }
 
 /** The team's milestones, oldest first. */

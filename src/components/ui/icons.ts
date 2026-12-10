@@ -12,6 +12,7 @@
  * the site unless the team supplies the official files. Social channels get
  * the generic `link` icon and their name in text.
  */
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import Award from '@lucide/astro/icons/award';
 import Calendar from '@lucide/astro/icons/calendar';
@@ -32,6 +33,7 @@ import Users from '@lucide/astro/icons/users';
 import X from '@lucide/astro/icons/x';
 
 export const icons = {
+  'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
   award: Award,
   calendar: Calendar,

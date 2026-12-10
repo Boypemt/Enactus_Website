@@ -11,6 +11,7 @@ community:
   name: '"Sang Pa Sang Rai Dai" community enterprise, Ban Sang'
   district: 'Mae Rim District'
   province: 'Chiang Mai'
+  area: 'Mae Rim, Chiang Mai'
 awards:
   - expo-2025-platinum
   - expo-2025-north

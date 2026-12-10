@@ -1,7 +1,6 @@
 {
   "site.name": "Enactus CMU",
   "site.tagline": "ทีมนักศึกษามหาวิทยาลัยเชียงใหม่ ที่ใช้ธุรกิจแก้ปัญหาชุมชนและสิ่งแวดล้อม",
-
   "nav.home": "หน้าแรก",
   "nav.about": "เกี่ยวกับเรา",
   "nav.projects": "โครงการ",
@@ -13,24 +12,25 @@
   "nav.main": "เมนูหลัก",
   "nav.footer": "ลิงก์ทั้งหมดในเว็บไซต์",
   "nav.language": "เลือกภาษา",
-
   "lang.th": "TH",
   "lang.th.full": "ภาษาไทย",
   "lang.en": "EN",
   "lang.en.full": "ภาษาอังกฤษ",
-
   "a11y.skip": "ข้ามไปยังเนื้อหาหลัก",
   "a11y.newTab": "(เปิดหน้าต่างใหม่)",
-
   "about.founded": "ก่อตั้งปี",
-
   "source.label": "ที่มา:",
-
+  "project.back": "กลับไปหน้าโครงการ",
+  "project.year": "ปี",
+  "project.area": "พื้นที่",
+  "project.status": "สถานะ",
+  "project.status.active": "กำลังดำเนินงาน",
+  "project.status.completed": "เสร็จสิ้นแล้ว",
+  "project.status.planned": "วางแผนไว้",
   "footer.support": "ทีมได้รับการสนับสนุนจากกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ และร่วมโครงการรากแก้ว – Enactus ของมูลนิธิรากแก้ว",
   "footer.disclaimer": "Enactus และโลโก้ Enactus เป็นเครื่องหมายการค้าของ Enactus",
   "footer.partners": "องค์กรที่เกี่ยวข้อง",
   "footer.channels": "ช่องทางติดต่อทีม",
-
   "404.title": "ไม่พบหน้านี้",
   "404.body": "ลิงก์อาจเปลี่ยนไปแล้ว ลองกลับไปที่หน้าแรก",
   "404.cta": "กลับหน้าแรก"

@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
 import Card from '../../src/components/ui/Card.astro';
-import { cardTones } from '../../src/components/ui/Card.variants';
+import { cardBody, cardSizes, cardTones } from '../../src/components/ui/Card.variants';
 
 const container = await AstroContainer.create();
 
@@ -39,6 +39,39 @@ describe('Card', () => {
 
     expect(withMedia).toContain('<img');
     expect(await render()).not.toContain('<img');
+  });
+});
+
+describe('Card — sizes', () => {
+  it('stacks by default, at both sizes, because a phone has one column', async () => {
+    for (const size of cardSizes.keys) {
+      expect(await render({ size }), String(size)).toContain('flex-col');
+    }
+  });
+
+  it('puts the media beside the text from md up, only at the feature size', async () => {
+    const feature = await render(
+      { size: 'feature' },
+      { default: '<p>x</p>', media: '<img alt="จาน" src="/a.jpg">' },
+    );
+    const plain = await render(
+      {},
+      { default: '<p>x</p>', media: '<img alt="จาน" src="/a.jpg">' },
+    );
+
+    expect(feature).toContain('md:flex-row');
+    expect(feature).toContain('md:w-1/2');
+    expect(plain).not.toContain('md:flex-row');
+    expect(plain).not.toContain('md:w-1/2');
+  });
+
+  it('gives the feature card more room around its text', async () => {
+    expect(await render({ size: 'feature' })).toContain(cardBody('feature'));
+    expect(await render()).toContain('p-5');
+  });
+
+  it('is the default size when none is asked for', async () => {
+    expect(await render()).toBe(await render({ size: 'default' }));
   });
 });
 

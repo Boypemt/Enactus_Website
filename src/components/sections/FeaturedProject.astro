@@ -4,16 +4,9 @@
  * community it is with, and what it has won. Photo first, because a photo of
  * leaf plates says more than any sentence here.
  *
- * **Without a photo** — which is where the site is today (docs/CONTENT_GAPS.md
- * item 3) — the media box is a forest panel with the empty leaf centred in it.
- *
- * It used to draw the midrib curve on its own, on the reasoning that the leaf
- * is the hero's signature and belongs to one band per page. On review that
- * read as a broken image: a single yellow line across a dark rectangle says
- * "this failed to load", not "this is a placeholder". A whole leaf, stem and
- * all, is legibly deliberate, which is what the panel is for. It is the same
- * LeafFrame, on `surface="dark"` so the blade does not vanish into the
- * forest panel behind it.
+ * **Without a photo** the media box is MediaBox's forest panel, the same one
+ * the projects list shows, so the two pages answer "no photo yet" the same
+ * way.
  *
  * The awards are badges carrying each award's `shortLabel`, falling back to
  * the full `result` for an award that has none. A badge beside a project
@@ -36,9 +29,8 @@ import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import Heading from '../ui/Heading.astro';
 import Icon from '../ui/Icon.astro';
-import LeafFrame from '../ui/LeafFrame.astro';
+import MediaBox from '../ui/MediaBox.astro';
 import Section from '../ui/Section.astro';
-import SmartImage from '../ui/SmartImage.astro';
 
 interface Props {
   /** The featured project in this language, or undefined when there is none. */
@@ -59,15 +51,7 @@ const photo = project?.images?.[0];
   <Section tone="mist" spacing="lg" labelledBy={HEADING_ID}>
     <Container>
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:gap-12">
-        <div class="aspect-video w-full overflow-hidden rounded-media md:w-1/2">
-          {photo ? (
-            <SmartImage src={photo.src} alt={photo.alt} ratio="fill" />
-          ) : (
-            <div class="h-full w-full bg-forest p-6">
-              <LeafFrame size="fit" surface="dark" />
-            </div>
-          )}
-        </div>
+        <MediaBox image={photo} class="w-full rounded-media md:w-1/2" />
 
         <div class="min-w-0 md:flex-1">
           <Heading level={2} id={HEADING_ID}>

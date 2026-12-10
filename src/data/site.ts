@@ -68,6 +68,12 @@ export interface About {
 export interface Flags {
   /** The four-step "how we work with communities" (CONTENT_GAPS.md item 11). */
   showHowWeWork: boolean;
+  /**
+   * The project's `status` word, on the card and in the facts row
+   * (CONTENT_GAPS.md item 15). Nobody has confirmed whether WhyWaste is still
+   * running, so the value in the entry is a guess and stays unpublished.
+   */
+  showProjectStatus: boolean;
 }
 
 export interface Site {
@@ -97,6 +103,7 @@ export const site: Site = {
 
   flags: {
     showHowWeWork: false,
+    showProjectStatus: false,
   },
 
   partners: [

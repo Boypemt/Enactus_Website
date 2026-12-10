@@ -1,0 +1,47 @@
+---
+/**
+ * Photos of the project, if there are any.
+ *
+ * Absent until the team sends real photos with everyone's consent
+ * (docs/CONTENT_GAPS.md item 3): no block, no placeholder grid. The one
+ * stand-in the site shows is `MediaBox`'s leaf panel at the top of a card,
+ * and a gallery of leaf panels would be filler.
+ *
+ * Two columns on a phone, three from `md`. Every photo carries alt text in
+ * the language of the file it came from, which the schema requires, and every
+ * one of them is lazy: a gallery is below the fold by definition.
+ */
+import { projectBlocks } from '../../data/projects';
+import { getLocale } from '../../i18n/utils';
+import type { ImageSrc } from '../../lib/content';
+import type { SectionTone } from '../ui/Section.variants';
+import SmartImage from '../ui/SmartImage.astro';
+import ProjectBlock from './ProjectBlock.astro';
+
+interface Props {
+  /** Absent, not empty, until there are photos to show. */
+  images?: { src: ImageSrc; alt: string }[] | undefined;
+  tone?: SectionTone;
+}
+
+const { images, tone = 'mist' } = Astro.props;
+
+const locale = getLocale(Astro.url);
+---
+
+{images && images.length > 0 && (
+  <ProjectBlock id="project-photos" title={projectBlocks.photos[locale]} tone={tone}>
+    <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3">
+      {images.map((image) => (
+        <li>
+          <SmartImage
+            src={image.src}
+            alt={image.alt}
+            ratio="square"
+            class="rounded-media"
+          />
+        </li>
+      ))}
+    </ul>
+  </ProjectBlock>
+)}

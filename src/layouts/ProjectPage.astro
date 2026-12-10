@@ -1,0 +1,99 @@
+---
+/**
+ * One project's page, in whichever language the path says.
+ *
+ * The two route files hold a `getStaticPaths` and a slug; everything else is
+ * here, so `/projects/whywaste` and `/en/projects/whywaste` cannot drift
+ * apart. A project that has no file in this language is a build error rather
+ * than a half-page: the route only exists because a file does.
+ *
+ * It is the only file on the page that talks to the collections. Every block
+ * below takes plain localised data, so each one is a renderer a test can hand
+ * whatever it wants to see.
+ *
+ * **The bands alternate, and three of them are optional.** Results, photos
+ * and recognition each render only if the project has them, so a fixed tone
+ * per block would put two paper bands side by side on a project with no
+ * results. The page lists the bands it will actually render and takes the
+ * tones from that list, which is the only place that knows.
+ *
+ * The story — problem, approach, community — is one of those bands, not
+ * three: it reads as one story, and it carries the project's own sources at
+ * its end. The year and the place are not a band at all: they belong to the
+ * title, so they sit in the hero's `meta` slot.
+ *
+ * The first band is paper, as it is on /about, so an inner page always opens
+ * the same way under its yellow hero.
+ */
+import { render } from 'astro:content';
+
+import ContactCta from '../components/sections/ContactCta.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import ProjectFacts from '../components/sections/ProjectFacts.astro';
+import ProjectGallery from '../components/sections/ProjectGallery.astro';
+import ProjectRecognition from '../components/sections/ProjectRecognition.astro';
+import ProjectResults from '../components/sections/ProjectResults.astro';
+import ProjectStory from '../components/sections/ProjectStory.astro';
+import { getLocale, localizePath, useT } from '../i18n/utils';
+import { alternatingTones } from '../lib/bands';
+import { getProject, getProjectEntry, sourceCitations } from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  /** The project's slug, from the route. */
+  slug: string;
+}
+
+const { slug } = Astro.props;
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const project = await getProject(slug, locale);
+const entry = await getProjectEntry(slug, locale);
+if (!project || !entry) {
+  throw new Error(`there is no "${slug}" project written in ${locale}`);
+}
+
+/** A file with prose in it; most have frontmatter only. */
+const { Content } = await render(entry);
+const Body = entry.body?.trim() ? Content : undefined;
+
+/**
+ * The bands this project actually has, in order. Tones alternate along it,
+ * so no two neighbours share a background whichever blocks are missing.
+ */
+const bands = [
+  'story',
+  ...(project.results ? (['results'] as const) : []),
+  ...(project.awards.length > 0 ? (['recognition'] as const) : []),
+  ...(project.images ? (['photos'] as const) : []),
+];
+
+const toneOf = alternatingTones(bands, 'paper');
+---
+
+<BaseLayout title={project.title} description={project.summary}>
+  <PageHero
+    title={project.title}
+    lead={project.summary}
+    back={{ href: localizePath('/projects', locale), label: t('project.back') }}
+  >
+    <ProjectFacts slot="meta" project={project} />
+  </PageHero>
+
+  <ProjectStory
+    project={project}
+    Body={Body}
+    sources={sourceCitations(project.sources)}
+    tone={toneOf('story')}
+  />
+
+  <ProjectResults results={project.results} tone={toneOf('results')} />
+
+  <ProjectRecognition awards={project.awards} tone={toneOf('recognition')} />
+
+  <ProjectGallery images={project.images} tone={toneOf('photos')} />
+
+  <ContactCta id="project-cta" />
+</BaseLayout>
