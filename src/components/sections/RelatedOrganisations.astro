@@ -66,8 +66,20 @@ const t = useT(locale);
             ]}
           >
             {/* An h3 for the page's outline, at lead size because on the
-                page it is a link in a list and not a section title. */}
-            <Heading level={3} size="lead">
+                page it is a link in a list and not a section title.
+
+                `text-pretty` overrides the `text-wrap: balance` the base
+                layer gives every heading. ⚠️ Measured at 360px, both names:
+                balance split the Foundation's own name — "มูลนิธิรากแก้ว
+                (โครงการราก / แก้ว – ..." — which is the break the footer
+                warns about, because ราก and แก้ว are both words on their own
+                and together they are the name. With pretty it breaks after
+                รากแก้ว instead, and the division's name breaks between
+                มหาวิทยาลัย and เชียงใหม่, which is a word boundary. Balance
+                is right for the footer's body text and wrong here; the two
+                are measured separately (DESIGN_SYSTEM.md → Thai line
+                breaks). */}
+            <Heading level={3} size="lead" class="text-pretty">
               {partner.url ? (
                 <TextLink href={partner.url} external>
                   {partner.name[locale]}

@@ -200,6 +200,18 @@ describe('the related organisations band', () => {
     expect(html).not.toContain('<h1');
   });
 
+  it('breaks the names at word boundaries, not inside รากแก้ว', async () => {
+    const html = await render(RelatedOrganisations, 'th');
+
+    // Measured at 360px: the base layer's `text-wrap: balance` split the
+    // Foundation's own name as "โครงการราก / แก้ว". `text-pretty` breaks
+    // after รากแก้ว instead (DESIGN_SYSTEM.md → Thai line breaks).
+    expect(html).toMatch(/<h3 class="[^"]*text-pretty/);
+    // Never a joiner, and never a nowrap that would overflow a phone.
+    expect(html).not.toContain('\u2060');
+    expect(html).not.toContain('whitespace-nowrap');
+  });
+
   it('sets the names at lead size: on the page they are links, not titles', async () => {
     const html = await render(RelatedOrganisations, 'th');
 
