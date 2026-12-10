@@ -103,6 +103,69 @@ describe('BaseLayout', () => {
     );
   });
 
+  it('describes the card with the page title, description and site name', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about');
+
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain('<meta property="og:site_name" content="Enactus CMU">');
+    expect(html).toContain(
+      '<meta property="og:title" content="เกี่ยวกับเรา — Enactus CMU">',
+    );
+    expect(html).toContain('<meta property="og:description" content="คำอธิบายหน้านี้">');
+    expect(html).toContain(
+      '<meta property="og:url" content="https://enactus-cmu.example/about">',
+    );
+  });
+
+  it('names the page language and the one it is not, the way Facebook writes them', async () => {
+    const thai = await renderAt('https://enactus-cmu.example/about');
+    expect(thai).toContain('<meta property="og:locale" content="th_TH">');
+    expect(thai).toContain('<meta property="og:locale:alternate" content="en_US">');
+
+    const english = await renderAt('https://enactus-cmu.example/en/about');
+    expect(english).toContain('<meta property="og:locale" content="en_US">');
+    expect(english).toContain('<meta property="og:locale:alternate" content="th_TH">');
+  });
+
+  it('publishes the card size, which a scraper lays out from before it fetches', async () => {
+    const html = await renderAt('https://enactus-cmu.example/about', {
+      ...PROPS,
+      image: '/share.png',
+    });
+
+    expect(html).toContain('<meta property="og:image:width" content="1200">');
+    expect(html).toContain('<meta property="og:image:height" content="630">');
+  });
+
+  it('describes the image when the page says what it shows', async () => {
+    const plain = await renderAt('https://enactus-cmu.example/about', {
+      ...PROPS,
+      image: '/share.png',
+    });
+    expect(plain).not.toContain('og:image:alt');
+
+    const described = await renderAt('https://enactus-cmu.example/about', {
+      ...PROPS,
+      image: '/share.png',
+      imageAlt: 'การ์ดของหน้าเกี่ยวกับเรา',
+    });
+    expect(described).toContain(
+      '<meta property="og:image:alt" content="การ์ดของหน้าเกี่ยวกับเรา">',
+    );
+  });
+
+  it('asks for the big card only when there is an image to fill it', async () => {
+    expect(await renderAt('https://enactus-cmu.example/about')).toContain(
+      '<meta name="twitter:card" content="summary">',
+    );
+
+    const shared = await renderAt('https://enactus-cmu.example/about', {
+      ...PROPS,
+      image: '/share.png',
+    });
+    expect(shared).toContain('<meta name="twitter:card" content="summary_large_image">');
+  });
+
   it('renders the page into a <main id="main"> for the skip link to land on', async () => {
     const html = await renderAt('https://enactus-cmu.example/about');
     expect(html).toContain('<main id="main"');

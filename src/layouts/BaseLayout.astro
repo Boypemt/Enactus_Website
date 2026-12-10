@@ -20,6 +20,8 @@ import {
   getLocale,
   localizePath,
   locales,
+  ogLocale,
+  otherLocales,
   useT,
 } from '../i18n/utils';
 import { THEME_COLOR } from '../lib/theme';
@@ -29,13 +31,15 @@ interface Props {
   title: string;
   /** One sentence for search results and link previews. */
   description: string;
-  /** A share image, absolute or site-relative. Omitted until task 12. */
+  /** A share image, absolute or site-relative. 1200x630, PNG or JPEG. */
   image?: string | undefined;
+  /** What the share image shows, for a reader whose client describes it. */
+  imageAlt?: string | undefined;
   /** Keeps the page out of search results, e.g. the internal styleguide. */
   noindex?: boolean;
 }
 
-const { title, description, image, noindex = false } = Astro.props;
+const { title, description, image, imageAlt, noindex = false } = Astro.props;
 
 const locale = getLocale(Astro.url);
 const t = useT(locale);
@@ -71,6 +75,14 @@ const alternates = [
   { hreflang: 'x-default', href: absolute(localizePath(path, defaultLocale)) },
 ];
 
+/**
+ * Share cards are 1200x630: the size Facebook, LINE and X all crop to, and
+ * the size the build renders. The numbers are published in the head because a
+ * scraper that has not fetched the image yet lays the card out from them.
+ */
+const SHARE_IMAGE_WIDTH = '1200';
+const SHARE_IMAGE_HEIGHT = '630';
+
 const shareImage = image === undefined ? undefined : absolute(image);
 ---
 
@@ -93,13 +105,35 @@ const shareImage = image === undefined ? undefined : absolute(image);
     <meta name="theme-color" content={THEME_COLOR} />
     <meta name="generator" content={Astro.generator} />
 
+    {/*
+      The share card. og: is what Facebook and LINE read; the twitter: tags are
+      what X reads, and it falls back to the og: ones for everything it is not
+      given, so only the card type has to be repeated here.
+
+      og:locale:alternate tells a reader's app that the other language exists,
+      which is the same promise the hreflang links above make to a crawler.
+    */}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={documentTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={locale === 'th' ? 'th_TH' : 'en_US'} />
-    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta property="og:locale" content={ogLocale(locale)} />
+
+    {otherLocales(locale).map((other) => (
+      <meta property="og:locale:alternate" content={ogLocale(other)} />
+    ))}
+
+    {shareImage && (
+      <Fragment>
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:width" content={SHARE_IMAGE_WIDTH} />
+        <meta property="og:image:height" content={SHARE_IMAGE_HEIGHT} />
+        {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+      </Fragment>
+    )}
+
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
 
     <slot name="head" />
   </head>

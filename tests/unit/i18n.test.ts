@@ -12,8 +12,11 @@ import {
   isLocale,
   languageLabelKey,
   languageNameKey,
+  localeTags,
   locales,
   localizePath,
+  ogLocale,
+  otherLocales,
   switchLocalePath,
   t,
   useT,
@@ -267,5 +270,28 @@ describe('formatDate and formatMonthYear', () => {
   it('throws rather than printing "Invalid Date"', () => {
     expect(() => formatDate('not a date', 'th')).toThrow();
     expect(() => formatMonthYear('nonsense', 'en')).toThrow();
+  });
+});
+
+describe('language tags', () => {
+  it('gives every locale a tag that starts with its own code', () => {
+    for (const locale of locales) {
+      expect(localeTags[locale]).toMatch(new RegExp(`^${locale}-[A-Z]{2}$`));
+    }
+  });
+
+  it('writes og:locale with an underscore, as Facebook reads it', () => {
+    expect(ogLocale('th')).toBe('th_TH');
+    expect(ogLocale('en')).toBe('en_US');
+  });
+
+  it('lists the other language, and never the page its own', () => {
+    expect(otherLocales('th')).toEqual(['en']);
+    expect(otherLocales('en')).toEqual(['th']);
+
+    for (const locale of locales) {
+      expect(otherLocales(locale)).not.toContain(locale);
+      expect(otherLocales(locale)).toHaveLength(locales.length - 1);
+    }
   });
 });

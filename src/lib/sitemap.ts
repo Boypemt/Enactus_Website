@@ -3,7 +3,7 @@
  * tested. The config holds the wiring; the decision about which pages a search
  * engine is invited to is here.
  */
-import { locales, type Locale } from '../i18n/utils';
+import { locales, localeTags } from '../i18n/utils';
 
 /**
  * Pages that exist for the team, not for readers. These are also `noindex`:
@@ -15,14 +15,11 @@ import { locales, type Locale } from '../i18n/utils';
 export const PRIVATE_PAGES = ['/styleguide'];
 
 /**
- * The hreflang tag each language is published under. Astro's i18n config needs
- * the path segment (`th`); a sitemap and a search engine want the full BCP-47
- * tag, because `th` alone does not say which country's Thai this is.
+ * The hreflang tag each language is published under. It is the same table the
+ * head's og:locale reads, in src/i18n/utils.ts, because a page cannot be
+ * `th-TH` to a sitemap and something else to a share card.
  */
-export const LOCALE_TAGS: Record<Locale, string> = {
-  th: 'th-TH',
-  en: 'en-US',
-};
+export const LOCALE_TAGS = localeTags;
 
 /** Astro hands the filter a full URL, not a path. */
 export function isPublicPage(url: string): boolean {

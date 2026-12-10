@@ -26,6 +26,30 @@ export type Locale = (typeof locales)[number];
 /** Thai is the site's default, served at `/`. */
 export const defaultLocale: Locale = 'th';
 
+/**
+ * The full BCP-47 tag each language is published under. `th` alone does not
+ * say which country's Thai this is, and the three places that have to name a
+ * language to a machine — the sitemap's hreflang, `og:locale` and the web
+ * manifest — all want the long form.
+ *
+ * `og:locale` writes it with an underscore (`th_TH`), which is why that one
+ * goes through `ogLocale()` rather than being written out a second time.
+ */
+export const localeTags: Record<Locale, string> = {
+  th: 'th-TH',
+  en: 'en-US',
+};
+
+/** The same tag in the shape Facebook's og:locale wants. */
+export function ogLocale(locale: Locale): string {
+  return localeTags[locale].replace('-', '_');
+}
+
+/** Every language except the one given: what og:locale:alternate lists. */
+export function otherLocales(locale: Locale): Locale[] {
+  return locales.filter((candidate) => candidate !== locale);
+}
+
 /** Every key in the table. Adding one to th.json requires it in en.json too. */
 export type StringKey = keyof typeof th;
 
