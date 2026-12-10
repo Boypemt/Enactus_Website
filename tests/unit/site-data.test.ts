@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import th from '../../src/i18n/th.json';
@@ -68,12 +71,39 @@ describe('site data', () => {
     // Not sa.cmu.ac.th, which docs/CONTENT.md gave and which has no DNS
     // record at all: the footer linked it on every page.
     expect(cmu.url).toBe('https://sdd.oop.cmu.ac.th');
-    expect(cmu.email).toBe('');
-    expect(cmu.phone).toBe('');
+    // Printed by the university on its own page for the division, and by the
+    // division on its contact page: +66 5394 3039 / 053-943039.
+    expect(cmu.email).toBe('sddcmu@gmail.com');
+    expect(cmu.phone).toBe('053-943039');
 
     expect(rakkaew.url).toBe('https://www.rakkaew.org/');
     expect(rakkaew.email).toBe('contact@rakkaew.org');
     expect(rakkaew.phone).toBe('082-542-9462');
+  });
+
+  it('cites a page for every contact detail it publishes', () => {
+    for (const partner of site.partners) {
+      const hasDetails = partner.email !== '' || partner.phone !== '';
+      expect(hasDetails, partner.name.en).toBe(true);
+      // A number nobody can check is a number this site does not print.
+      expect(partner.sourceIds.length, partner.name.en).toBeGreaterThan(0);
+    }
+  });
+
+  it('names only sources that exist in src/content/sources.json', () => {
+    const ids = new Set(
+      (
+        JSON.parse(
+          fs.readFileSync(path.join(process.cwd(), 'src/content/sources.json'), 'utf8'),
+        ) as { id: string }[]
+      ).map((source) => source.id),
+    );
+
+    for (const partner of site.partners) {
+      for (const id of partner.sourceIds) {
+        expect(ids, `${partner.name.en} cites ${id}`).toContain(id);
+      }
+    }
   });
 });
 

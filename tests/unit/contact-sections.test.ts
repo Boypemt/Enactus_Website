@@ -118,19 +118,67 @@ describe('the related organisations band', () => {
     expect(html).toContain('082-542-9462');
   });
 
-  it('invents nothing for the organisation that gave us no details', async () => {
-    const html = await render(RelatedOrganisations, 'th', {
-      partners: [site.partners[0]],
-    });
+  it('gives the Student Development Division the contact CMU publishes', async () => {
+    const html = await render(RelatedOrganisations, 'th');
 
-    expect(html).toContain(site.partners[0].name.th);
+    expect(html).toContain('href="mailto:sddcmu@gmail.com"');
+    expect(html).toContain('href="tel:053943039"');
+    expect(html).toContain('053-943039');
+  });
+
+  it('invents nothing for an organisation that published no details', async () => {
+    const partners: Partner[] = [
+      {
+        name: { th: 'องค์กร', en: 'An organisation' },
+        url: 'https://example.org',
+        email: '',
+        phone: '',
+        sourceIds: [],
+      },
+    ];
+    const html = await render(RelatedOrganisations, 'th', { partners });
+
+    expect(html).toContain('องค์กร');
     expect(html).not.toContain('mailto:');
     expect(html).not.toContain('tel:');
   });
 
+  it('shows where each number and address came from', async () => {
+    const sources = [
+      [{ href: 'https://example.org/cmu', label: 'มช.' }],
+      [{ href: 'https://example.org/rakkaew', label: 'รากแก้ว' }],
+    ];
+    const html = await render(RelatedOrganisations, 'th', { sources });
+
+    expect(html.match(new RegExp(th['source.label'], 'g')) ?? []).toHaveLength(2);
+    expect(html).toContain('https://example.org/cmu');
+    expect(html).toContain('https://example.org/rakkaew');
+  });
+
+  it('shows no source line for a partner that has none', async () => {
+    const partners: Partner[] = [
+      {
+        name: { th: 'องค์กร', en: 'An organisation' },
+        url: 'https://example.org',
+        email: '',
+        phone: '',
+        sourceIds: [],
+      },
+    ];
+    const html = await render(RelatedOrganisations, 'th', { partners, sources: [[]] });
+
+    expect(html).not.toContain(th['source.label']);
+  });
+
   it('shows a name without a link where there is no page for it', async () => {
     const partners: Partner[] = [
-      { name: { th: 'องค์กร', en: 'An organisation' }, url: '', email: '', phone: '' },
+      {
+        name: { th: 'องค์กร', en: 'An organisation' },
+        url: '',
+        email: '',
+        phone: '',
+        sourceIds: [],
+      },
     ];
     const html = await render(RelatedOrganisations, 'th', { partners });
 
@@ -154,6 +202,45 @@ describe('the related organisations band', () => {
 
   it('renders nothing with no partners at all', async () => {
     expect((await render(RelatedOrganisations, 'th', { partners: [] })).trim()).toBe('');
+  });
+});
+
+describe('the contact page as a whole', () => {
+  /**
+   * The page itself cannot be rendered under Vitest — it resolves the sources
+   * behind the partners' phone numbers, and the content store only exists in
+   * a build — so the promise it makes is pinned on its two bands instead.
+   * The site check renders the real page for its h1, title and axe pass.
+   */
+  it('builds no form: v1 has no backend to post one to', async () => {
+    for (const band of [ContactChannels, RelatedOrganisations]) {
+      const html = await render(band, 'th');
+
+      expect(html).not.toContain('<form');
+      expect(html).not.toContain('<input');
+      expect(html).not.toContain('<textarea');
+      expect(html).not.toContain('<button');
+    }
+  });
+
+  it('opens with no heading above h2, so the page hero keeps the only h1', async () => {
+    for (const band of [ContactChannels, RelatedOrganisations]) {
+      const html = await render(band, 'th');
+
+      expect(html).not.toContain('<h1');
+      expect(html.match(/<h2/g) ?? []).toHaveLength(1);
+    }
+  });
+
+  it('shows no English copy on the Thai page, and no filler', async () => {
+    for (const band of [ContactChannels, RelatedOrganisations]) {
+      const html = await render(band, 'th');
+
+      expect(html.toLowerCase()).not.toContain('lorem');
+      expect(html).not.toContain('TODO');
+      expect(html).not.toContain(en['channels.title']);
+      expect(html).not.toContain(en['partners.title']);
+    }
   });
 });
 

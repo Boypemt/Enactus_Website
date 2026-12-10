@@ -63,8 +63,17 @@ export interface Partner {
   name: Bilingual;
   /** The organisation's own page, when docs/CONTENT.md gives one. */
   url: string;
+  /** A plain address, without `mailto:`. Empty where none is published. */
   email: string;
+  /** As the organisation prints it. Empty where none is published. */
   phone: string;
+  /**
+   * Ids in src/content/sources.json: the pages the address and the number
+   * are printed on. A phone number is a factual claim like any other and
+   * carries where it came from (CLAUDE.md golden rule 8). An organisation
+   * with no details to show needs no source, so the list may be empty.
+   */
+  sourceIds: string[];
 }
 
 /**
@@ -147,8 +156,20 @@ export const site: Site = {
        * (https://www.cmu.ac.th/th/Organization/student_development_division).
        */
       url: 'https://sdd.oop.cmu.ac.th',
-      email: '',
-      phone: '',
+      /**
+       * Both are printed by the university itself, on its page for the
+       * division (S9): "เบอร์โทร : +66 5394 3039" and "อีเมล sddcmu@gmail.com".
+       * The number is written here in the local form the division's own
+       * contact page prints, "053-943039" (S10), because that is the form a
+       * reader in Thailand dials. The two pages are the same number.
+       *
+       * The division's site also shows 0-5394-3033 in a second block and in
+       * its footer. That is a different number from the one the university
+       * publishes, and nothing says which desk it reaches, so it is not here.
+       */
+      email: 'sddcmu@gmail.com',
+      phone: '053-943039',
+      sourceIds: ['S9', 'S10'],
     },
     {
       name: {
@@ -158,6 +179,7 @@ export const site: Site = {
       url: 'https://www.rakkaew.org/',
       email: 'contact@rakkaew.org',
       phone: '082-542-9462',
+      sourceIds: ['S8'],
     },
   ],
 };

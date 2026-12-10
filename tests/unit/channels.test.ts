@@ -91,11 +91,23 @@ describe('phoneRow', () => {
 
 describe('partnerRows', () => {
   it('gives a partner only the details docs/CONTENT.md has for them', () => {
-    const [cmu, rakkaew] = site.partners;
+    for (const partner of site.partners) {
+      const keys = partnerRows(partner, 'th').map((row) => row.key);
+      expect(keys, partner.name.en).toEqual(['email', 'phone']);
+    }
+  });
 
-    // The Student Development Division has neither an address nor a number.
-    expect(partnerRows(cmu, 'th')).toEqual([]);
-    expect(partnerRows(rakkaew, 'th').map((row) => row.key)).toEqual(['email', 'phone']);
+  it('leaves out a detail an organisation has not published', () => {
+    const partner = {
+      name: { th: 'องค์กร', en: 'An organisation' },
+      url: 'https://example.org',
+      email: 'hello@example.org',
+      phone: '',
+      sourceIds: [],
+    };
+
+    expect(partnerRows(partner, 'th').map((row) => row.key)).toEqual(['email']);
+    expect(partnerRows({ ...partner, email: '' }, 'th')).toEqual([]);
   });
 
   it('builds links a phone can act on', () => {
@@ -103,6 +115,7 @@ describe('partnerRows', () => {
 
     expect(email.href).toBe('mailto:contact@rakkaew.org');
     expect(phone.href).toBe('tel:0825429462');
+    expect(partnerRows(site.partners[0], 'en')[1].href).toBe('tel:053943039');
     expect(email.label).toBe(en['channels.email']);
     expect(phone.label).toBe(en['channels.phone']);
   });

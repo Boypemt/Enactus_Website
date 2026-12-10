@@ -12,6 +12,10 @@
  * asked for: the channels band has a sentence for its empty state, and the
  * partners are two rows of data that have been verified.
  *
+ * It resolves each partner's sources, because the addresses and numbers in
+ * the partners band are claims and carry the page they are printed on — and
+ * reading the sources collection is a page's job, not a component's.
+ *
  * There is no call-to-action band at the end. This page *is* the call to
  * action; a band under it asking the reader to get in touch would be the page
  * pointing at itself.
@@ -20,7 +24,9 @@ import ContactChannels from '../components/sections/ContactChannels.astro';
 import PageHero from '../components/sections/PageHero.astro';
 import RelatedOrganisations from '../components/sections/RelatedOrganisations.astro';
 import { routeFor } from '../data/routes';
+import { site } from '../data/site';
 import { getLocale, useT } from '../i18n/utils';
+import { getSources, sourceCitations } from '../lib/content';
 import BaseLayout from './BaseLayout.astro';
 
 /** The Thai-canonical path, which is the key in src/data/routes.ts. */
@@ -33,11 +39,18 @@ const route = routeFor(PATH);
 if (!route) {
   throw new Error(`src/data/routes.ts has no row for ${PATH}`);
 }
+
+/** One list of citations per partner, in the order the band renders them. */
+const partnerSources = await Promise.all(
+  site.partners.map(async (partner) =>
+    sourceCitations(await getSources(partner.sourceIds, locale)),
+  ),
+);
 ---
 
 <BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
   <PageHero path={PATH} />
 
   <ContactChannels tone="mist" />
-  <RelatedOrganisations tone="paper" />
+  <RelatedOrganisations tone="paper" sources={partnerSources} />
 </BaseLayout>

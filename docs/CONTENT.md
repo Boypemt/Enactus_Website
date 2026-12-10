@@ -279,10 +279,17 @@ approved the Thai in the review of PR #14, so both are written down here.
 - Warning for whoever fills the data: the Facebook page "CMU Enactus" belongs to Central Methodist University (USA). Do not use it.
 
 **Related organisations** (always shown):
-- กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division: link `https://sdd.oop.cmu.ac.th`
-  — checked in the review of PR #14. The `https://sa.cmu.ac.th` this file gave
-  before does not resolve at all; the division's own site is the one the
+- กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ / CMU Student Development Division:
+  link `https://sdd.oop.cmu.ac.th` · sddcmu@gmail.com · 053-943039 [S9] [S10]
+  — looked up in the review of PR #14. The `https://sa.cmu.ac.th` this file
+  gave before does not resolve at all; the division's own site is the one the
   university links from its page for the division.
+  The university prints the number as "+66 5394 3039" [S9] and the division's
+  own contact page prints the same number as "053-943039" [S10], which is the
+  form shown on the site because it is the form a reader in Thailand dials.
+  The division's site also shows 0-5394-3033 in a second block and in its
+  footer; it is a different number with nothing saying which desk it reaches,
+  so it is not used.
 - มูลนิธิรากแก้ว (โครงการรากแก้ว – Enactus ระดับประเทศ) / Rakkaew Foundation (national programme): link `https://www.rakkaew.org/` · contact@rakkaew.org · 082-542-9462 [S8]
 
 ---
@@ -296,3 +303,5 @@ approved the Thai in the review of PR #14, so both are written down here.
 - [S6] CMU news, 10 Sep 2025: https://www.cmu.ac.th/th/60years/article/53086498-bbe9-4eaf-9186-b17b99d9e68d
 - [S7] CMU news, 26 Sep 2025 (World Cup opening): https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff
 - [S8] Rakkaew — National Exposition 2026 page (contact): https://www.rakkaew.org/enactus-thailand-national-exposition-2026/
+- [S9] CMU — Student Development Division, contact: https://www.cmu.ac.th/th/Organization/student_development_division/contact
+- [S10] CMU Student Development Division — contact: https://sdd.oop.cmu.ac.th/contact

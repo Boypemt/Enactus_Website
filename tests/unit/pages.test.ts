@@ -5,9 +5,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 
 import { SITE_ROUTES } from '../../src/data/routes';
-import { localizePath, type Locale } from '../../src/i18n/utils';
-import ContactPage from '../../src/layouts/ContactPage.astro';
-
+import type { Locale } from '../../src/i18n/utils';
 import NotFoundTh from '../../src/pages/404.astro';
 import NotFoundEn from '../../src/pages/en/404.astro';
 import en from '../../src/i18n/en.json';
@@ -24,27 +22,17 @@ const render = async (
 };
 
 /**
- * A page file holds nothing but its layout, so rendering the layout at the
- * right URL is the page the build produces.
+ * No page is rendered whole here. Every one of the six reads a content
+ * collection — the contact page resolves the sources behind the partner
+ * organisations' phone numbers — and Astro's content store does not exist
+ * under Vitest, so a page would throw on the first id it looked up.
  *
- * Only the contact page is rendered whole here. Every other page reads a
- * content collection, and Astro's content store does not exist under Vitest
- * — their bands are tested one at a time with localised data instead (see
- * home-sections, about-sections, project-sections, achievements and
- * join-sections). What this file can still check for all of them is that the
- * page file exists and points at a real layout, and the site check renders
- * every route for its title, its description and its one h1.
+ * Their bands are tested one at a time with localised data instead (see
+ * home-sections, about-sections, project-sections, achievements,
+ * join-sections and contact-sections). What this file checks is what is true
+ * of the page files themselves, and the site check renders every route in a
+ * browser for its title, its description, its one h1 and its accessibility.
  */
-const renderPage = async (
-  Component: Parameters<AstroContainer['renderToString']>[0],
-  routePath: string,
-  locale: Locale,
-): Promise<string> => {
-  const container = await AstroContainer.create();
-  return container.renderToString(Component, {
-    request: new Request(`https://example.com${localizePath(routePath, locale)}`),
-  });
-};
 
 /** The file that serves one route in one language. */
 const pageFile = (routePath: string, locale: Locale): string => {
@@ -137,56 +125,5 @@ describe('the page files', () => {
 
       expect(layoutOf('en'), route.path).toBe(layoutOf('th'));
     }
-  });
-});
-
-describe('the contact page', () => {
-  it('shows the h1 and the lead from docs/CONTENT.md, in each language', async () => {
-    const route = SITE_ROUTES.find((row) => row.path === '/contact');
-    if (!route) throw new Error('src/data/routes.ts has no /contact row');
-
-    for (const locale of ['th', 'en'] as const) {
-      const html = await renderPage(ContactPage, '/contact', locale);
-
-      expect(html.match(/<h1/g), locale).toHaveLength(1);
-      expect(html, locale).toContain(route.h1[locale]);
-      expect(html, locale).toContain(
-        `<meta name="description" content="${route.lead[locale]}">`,
-      );
-      expect(html, locale).toContain(`<html lang="${locale}"`);
-    }
-  });
-
-  it('titles the page and keeps it indexable', async () => {
-    const html = await renderPage(ContactPage, '/contact', 'th');
-
-    expect(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1]?.trim()).toContain(
-      th['nav.contact'],
-    );
-    expect(html).not.toContain('noindex');
-  });
-
-  it('shows no lorem, no TODO and no English copy on the Thai page', async () => {
-    const html = await renderPage(ContactPage, '/contact', 'th');
-
-    expect(html.toLowerCase()).not.toContain('lorem');
-    expect(html).not.toContain('TODO');
-    expect(html).not.toContain(en['channels.title']);
-  });
-
-  it('keeps the header, the footer and the skip link', async () => {
-    const html = await renderPage(ContactPage, '/contact', 'th');
-
-    expect(html).toContain('<header');
-    expect(html).toContain('<footer');
-    expect(html).toContain('href="#main"');
-  });
-
-  it('builds no form: v1 has no backend to post one to', async () => {
-    const html = await renderPage(ContactPage, '/contact', 'th');
-
-    expect(html).not.toContain('<form');
-    expect(html).not.toContain('<input');
-    expect(html).not.toContain('<textarea');
   });
 });

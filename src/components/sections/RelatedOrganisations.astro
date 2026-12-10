@@ -7,11 +7,11 @@
  * They are **names and links, never logos**: nobody has given written
  * permission to show another organisation's mark (CLAUDE.md golden rule 7).
  *
- * Each one shows only the details docs/CONTENT.md has for it. The division
- * has a page and nothing else, so it is a name and a link; the Foundation has
- * an address and a number too, so it gets the same `ContactChannel` rows the
- * team's own channels will get. Nothing is filled in by guessing which
- * address or number an organisation "probably" has (golden rule 1).
+ * Each one shows only the details that are printed on a page somebody can
+ * open, and each shows **where they came from**: an address and a phone
+ * number are factual claims like any other, so the row carries its sources
+ * (golden rule 8). Nothing is filled in by guessing which address or number
+ * an organisation "probably" has (golden rule 1).
  *
  * This band is why the empty state above it can send a reader somewhere: it
  * is the door that is open today. It is also deliberately *below* the team's
@@ -21,9 +21,11 @@
 import { site, type Partner } from '../../data/site';
 import { getLocale, useT } from '../../i18n/utils';
 import { partnerRows } from '../../lib/channels';
+import type { Citation } from '../../lib/content';
 import Heading from '../ui/Heading.astro';
 import Section from '../ui/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
+import SourceList from '../ui/SourceList.astro';
 import TextLink from '../ui/TextLink.astro';
 import type { SectionTone } from '../ui/Section.variants';
 import ContactChannel from './ContactChannel.astro';
@@ -32,9 +34,15 @@ interface Props {
   tone: SectionTone;
   /** Defaults to the site data. */
   partners?: Partner[];
+  /**
+   * The citations for each partner's details, by the partner's index — the
+   * page resolves the ids, because turning an id into a source is a job for
+   * whoever can read the collection.
+   */
+  sources?: Citation[][];
 }
 
-const { tone, partners = site.partners } = Astro.props;
+const { tone, partners = site.partners, sources = [] } = Astro.props;
 
 const HEADING_ID = 'contact-partners-title';
 
@@ -76,6 +84,8 @@ const t = useT(locale);
                 ))}
               </ul>
             )}
+
+            <SourceList class="mt-4" sources={sources[index] ?? []} />
           </li>
         );
       })}

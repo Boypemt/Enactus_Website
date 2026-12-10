@@ -5,7 +5,10 @@
       "th": "Enactus – เราคือใคร",
       "en": "Enactus — Who we are"
     },
-    "publisher": { "th": "Enactus", "en": "Enactus" },
+    "publisher": {
+      "th": "Enactus",
+      "en": "Enactus"
+    },
     "url": "https://enactus.org/who-we-are/"
   },
   {
@@ -14,7 +17,10 @@
       "th": "Enactus – หน้าแรก",
       "en": "Enactus — home"
     },
-    "publisher": { "th": "Enactus", "en": "Enactus" },
+    "publisher": {
+      "th": "Enactus",
+      "en": "Enactus"
+    },
     "url": "https://enactus.org/"
   },
   {
@@ -23,7 +29,10 @@
       "th": "มูลนิธิรากแก้ว – โครงการของเรา",
       "en": "Rakkaew Foundation — Our project"
     },
-    "publisher": { "th": "มูลนิธิรากแก้ว", "en": "Rakkaew Foundation" },
+    "publisher": {
+      "th": "มูลนิธิรากแก้ว",
+      "en": "Rakkaew Foundation"
+    },
     "url": "https://www.rakkaew.org/our-project/"
   },
   {
@@ -32,7 +41,10 @@
       "th": "มูลนิธิรากแก้ว – เกี่ยวกับมูลนิธิและข่าว",
       "en": "Rakkaew Foundation — about and news"
     },
-    "publisher": { "th": "มูลนิธิรากแก้ว", "en": "Rakkaew Foundation" },
+    "publisher": {
+      "th": "มูลนิธิรากแก้ว",
+      "en": "Rakkaew Foundation"
+    },
     "url": "https://www.rakkaew.org/rakkaew_foundation/"
   },
   {
@@ -54,7 +66,10 @@
       "th": "ข่าว มช. 10 ก.ย. 2568",
       "en": "CMU news, 10 Sep 2025"
     },
-    "publisher": { "th": "มหาวิทยาลัยเชียงใหม่", "en": "Chiang Mai University" },
+    "publisher": {
+      "th": "มหาวิทยาลัยเชียงใหม่",
+      "en": "Chiang Mai University"
+    },
     "url": "https://www.cmu.ac.th/th/60years/article/53086498-bbe9-4eaf-9186-b17b99d9e68d",
     "date": "2025-09-10"
   },
@@ -64,7 +79,10 @@
       "th": "ข่าว มช. 26 ก.ย. 2568 – พิธีเปิด Enactus World Cup 2025",
       "en": "CMU news, 26 Sep 2025 — Enactus World Cup 2025 opening"
     },
-    "publisher": { "th": "มหาวิทยาลัยเชียงใหม่", "en": "Chiang Mai University" },
+    "publisher": {
+      "th": "มหาวิทยาลัยเชียงใหม่",
+      "en": "Chiang Mai University"
+    },
     "url": "https://www.cmu.ac.th/th/article/9b37ccea-8da0-429c-a6b8-4ee8c9eb92ff",
     "date": "2025-09-26"
   },
@@ -74,7 +92,34 @@
       "th": "มูลนิธิรากแก้ว – Enactus Thailand National Exposition 2026",
       "en": "Rakkaew Foundation — Enactus Thailand National Exposition 2026"
     },
-    "publisher": { "th": "มูลนิธิรากแก้ว", "en": "Rakkaew Foundation" },
+    "publisher": {
+      "th": "มูลนิธิรากแก้ว",
+      "en": "Rakkaew Foundation"
+    },
     "url": "https://www.rakkaew.org/enactus-thailand-national-exposition-2026/"
+  },
+  {
+    "id": "S9",
+    "title": {
+      "th": "กองพัฒนานักศึกษา มช. – ติดต่อ",
+      "en": "CMU Student Development Division — contact"
+    },
+    "publisher": {
+      "th": "มหาวิทยาลัยเชียงใหม่",
+      "en": "Chiang Mai University"
+    },
+    "url": "https://www.cmu.ac.th/th/Organization/student_development_division/contact"
+  },
+  {
+    "id": "S10",
+    "title": {
+      "th": "ติดต่อกองพัฒนานักศึกษา มช.",
+      "en": "Contact the CMU Student Development Division"
+    },
+    "publisher": {
+      "th": "กองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่",
+      "en": "CMU Student Development Division"
+    },
+    "url": "https://sdd.oop.cmu.ac.th/contact"
   }
 ]
