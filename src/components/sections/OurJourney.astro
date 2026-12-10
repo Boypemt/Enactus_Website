@@ -37,7 +37,7 @@ const { title } = about.journey;
   <Section tone="mist" spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
     <SectionHeader slot="heading" id={HEADING_ID} title={title[locale]} />
 
-    <Timeline class="mt-8">
+    <Timeline>
       {events.map((event) => (
         <TimelineItem
           date={event.when}

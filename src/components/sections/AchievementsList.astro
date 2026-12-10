@@ -50,18 +50,11 @@ const AFTER_FIRST = 'mt-12 border-t border-line pt-12';
     <Container>
       {groups.map((group, index) => (
         <SideHeading class={index > 0 ? AFTER_FIRST : undefined}>
-          {/* Stacked, the year sits straight on the first award's date line:
-              the heading column and the content column are neighbours in the
-              grid from lg up, and one above the other below it, where neither
-              brings a gap of its own. The margin is dropped again at lg,
-              where the two are side by side and a gap under the year would
-              only push the column off the awards' top line. */}
-          <SectionHeader
-            slot="heading"
-            id={`awards-${group.year}`}
-            title={group.year}
-            class="mb-6 lg:mb-0"
-          />
+          {/* The gap between the year and the first award, where the two are
+              stacked, is SideHeading's own — the same figure the project page
+              and the about page get, and none at lg, where the year sits
+              beside the awards on their top line. */}
+          <SectionHeader slot="heading" id={`awards-${group.year}`} title={group.year} />
 
           <ul class="m-0 flex list-none flex-col gap-0 p-0">
             {group.awards.map((award, position) => (

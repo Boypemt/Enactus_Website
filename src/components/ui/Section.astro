@@ -14,7 +14,9 @@
  * after the other, which is the stacked layout exactly as it was.
  *
  * The two columns themselves are `SideHeading`, so a band that needs several
- * such rows in one tone uses the same markup this one does.
+ * such rows in one tone uses the same markup this one does — including the gap
+ * under the heading in the stacked layout, which `SideHeading` owns. A caller's
+ * first element must not add a top margin of its own.
  */
 import type { HTMLAttributes } from 'astro/types';
 

@@ -26,6 +26,7 @@ import {
   type TimelineItem,
 } from '../../src/lib/content';
 import { sourceEntries, timelineEntries } from './content-fixtures';
+import { STACKED_GAP, sideHeadingRows, TOP_MARGIN } from './side-heading-rows';
 
 const url = (locale: Locale): string =>
   locale === 'th' ? 'https://example.com/about' : 'https://example.com/en/about';
@@ -318,5 +319,58 @@ describe('our journey', () => {
   it('renders nothing at all when there are no events', async () => {
     const html = await render(OurJourney, 'th', { events: [] });
     expect(html.trim()).toBe('');
+  });
+});
+
+/**
+ * Every band on this page is the side-heading layout, so the air between a
+ * heading and its content below `lg` is one figure for the whole page — and
+ * the same one the project page and the achievements page get, because it
+ * belongs to `SideHeading` rather than to each band's first element. It used
+ * to be an `mt-5` here and an `mt-8` there, which is how the page came to be
+ * 22.5px in three bands and 36px in the fourth.
+ */
+describe('the about page bands, as one layout', () => {
+  const bands = (): {
+    name: string;
+    band: Renderable;
+    props: Record<string, unknown>;
+  }[] => [
+    {
+      name: 'our team',
+      band: OurTeam,
+      props: { sources: sourcesFor(about.ourTeam.sourceIds, 'th') },
+    },
+    {
+      name: 'Enactus worldwide',
+      band: EnactusWorldwide,
+      props: { sources: sourcesFor(about.worldwide.sourceIds, 'th') },
+    },
+    {
+      name: 'Enactus in Thailand',
+      band: EnactusThailand,
+      props: { sources: sourcesFor(about.thailand.sourceIds, 'th') },
+    },
+    {
+      name: 'our journey',
+      band: OurJourney,
+      props: {
+        events: localiseTimeline(
+          timelineEntries(),
+          sourceIndex(sourceEntries(), 'th'),
+          'th',
+        ),
+      },
+    },
+  ];
+
+  it('takes the gap under the heading from the layout, and adds none', async () => {
+    for (const { name, band, props } of bands()) {
+      const rows = sideHeadingRows(await render(band, 'th', props));
+
+      expect(rows, name).toHaveLength(1);
+      expect(rows[0]?.content, name).toContain(STACKED_GAP);
+      expect(rows[0]?.firstTag, name).not.toMatch(TOP_MARGIN);
+    }
   });
 });

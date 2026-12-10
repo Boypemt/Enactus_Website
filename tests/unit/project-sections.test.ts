@@ -19,6 +19,7 @@ import th from '../../src/i18n/th.json';
 import { projectBlocks } from '../../src/data/projects';
 import type { Project } from '../../src/lib/content';
 import { projectFor } from './content-fixtures';
+import { STACKED_GAP, sideHeadingRows, TOP_MARGIN } from './side-heading-rows';
 import ProjectBody from './fixtures/ProjectBody.astro';
 import leaf from './fixtures/leaf.png';
 
@@ -418,6 +419,31 @@ describe('the story section', () => {
     expect(column).toBeGreaterThan(row);
   });
 
+  /**
+   * The gap under a stacked heading is `SideHeading`'s, the same figure the
+   * about page and the achievements page get: this page had none at all
+   * before, because the rows never added a margin of their own the way the
+   * about page's bands did. The sources row has no heading, so it gets no
+   * gap either — it is one block, placed by its own class.
+   */
+  it('takes the gap under each heading from the layout, and adds none', async () => {
+    const sources = [{ href: 'https://example.com/news', label: 'ข่าว มช.' }];
+    const rows = sideHeadingRows(
+      await render(ProjectStory, 'th', { project: whywaste('th'), sources }),
+    );
+
+    expect(rows).toHaveLength(4);
+
+    for (const row of rows.slice(0, 3)) {
+      expect(row.heading).not.toBe('');
+      expect(row.content).toContain(STACKED_GAP);
+      expect(row.firstTag).not.toMatch(TOP_MARGIN);
+    }
+
+    expect(rows[3]?.heading).toBe('');
+    expect(rows[3]?.content).toBe('lg:col-span-2');
+  });
+
   it('names the community and reads its place smallest part first', async () => {
     const project = whywaste('th');
     const html = await render(ProjectStory, 'th', { project });
@@ -477,6 +503,16 @@ describe('the optional blocks', () => {
     expect(html).toContain('1,200');
     expect(html).toContain('กิโลกรัมใบไม้');
     expect(html.split(`href="${source.url}"`).length - 1).toBe(2);
+  });
+
+  /** A block that is a band of its own gets the same gap as a story row. */
+  it('gives a band the same gap under its heading as a row', async () => {
+    const results = [{ value: '1,200', label: 'กิโลกรัมใบไม้', source }];
+    const rows = sideHeadingRows(await render(ProjectResults, 'th', { results }));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.content).toContain(STACKED_GAP);
+    expect(rows[0]?.firstTag).not.toMatch(TOP_MARGIN);
   });
 
   it('shows no gallery at all until there are photos', async () => {

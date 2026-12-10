@@ -5,6 +5,9 @@ import Container from '../../src/components/ui/Container.astro';
 import { containerSizes } from '../../src/components/ui/Container.variants';
 import Section from '../../src/components/ui/Section.astro';
 import { sectionSpacing, sectionTones } from '../../src/components/ui/Section.variants';
+import SideHeading from '../../src/components/ui/SideHeading.astro';
+
+import { STACKED_GAP, sideHeadingRows } from './side-heading-rows';
 
 const render = async (
   Component: Parameters<AstroContainer['renderToString']>[0],
@@ -134,5 +137,61 @@ describe('Section, laid out with the heading to the side', () => {
 
     expect(html).not.toContain('lg:grid-cols-3');
     expect(html).not.toContain('max-w-6xl');
+  });
+});
+
+describe('SideHeading', () => {
+  const row = async (slots: Record<string, string>): Promise<string> => {
+    const container = await AstroContainer.create();
+    return container.renderToString(SideHeading, { slots });
+  };
+
+  const HEADING = '<h2>ทีมของเรา</h2>';
+  const CONTENT = '<p>เนื้อหา</p>';
+
+  /**
+   * The point of the component owning it: the gap under a stacked heading is
+   * one figure for every page that uses the layout, instead of a margin each
+   * band put on its own first element — which drifted to 22.5px in three of
+   * the about page's bands and 36px in the fourth, 27px on the achievements
+   * list, and nothing at all on the project page.
+   */
+  it('puts the gap under a stacked heading on the content column', async () => {
+    const [content] = sideHeadingRows(await row({ heading: HEADING, default: CONTENT }));
+
+    expect(content?.content).toContain(STACKED_GAP);
+  });
+
+  /** Side by side, a gap above the content would drop it off the top line. */
+  it('drops the gap again at lg, where the two columns are neighbours', async () => {
+    const html = await row({ heading: HEADING, default: CONTENT });
+
+    expect(html).toContain('lg:mt-0');
+  });
+
+  /**
+   * A row with no heading is one block, not two: the project story's sources
+   * and the achievements note are both that shape, placed by the row's own
+   * class.
+   */
+  it('leaves a row with no heading alone', async () => {
+    const [content] = sideHeadingRows(await row({ default: CONTENT }));
+
+    expect(content?.content).toBe('lg:col-span-2');
+  });
+
+  /** Which is what keeps such a row in the content column from lg up. */
+  it('keeps the heading column even when it is empty', async () => {
+    expect(await row({ default: CONTENT })).toContain('<div class="lg:col-span-1">');
+  });
+
+  it('takes the row class for its own spacing and dividing line', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SideHeading, {
+      props: { class: 'mt-12 border-t border-line pt-12' },
+      slots: { heading: HEADING, default: CONTENT },
+    });
+
+    expect(html).toMatch(/class="lg:grid[^"]*mt-12 border-t border-line pt-12"/);
   });
 });

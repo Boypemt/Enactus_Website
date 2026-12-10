@@ -20,6 +20,7 @@ import { badgeTones } from '../../src/components/ui/Badge.variants';
 import { groupAwardsByYear } from '../../src/lib/awards';
 import { localiseAwards, sourceIndex, type Award } from '../../src/lib/content';
 import { awardEntries, sourceEntries } from './content-fixtures';
+import { STACKED_GAP, sideHeadingRows, TOP_MARGIN } from './side-heading-rows';
 
 const container = await AstroContainer.create();
 
@@ -207,14 +208,25 @@ describe('AchievementsList', () => {
   });
 
   /**
-   * Stacked, the year and the first award's date line are one above the
-   * other and neither brings a gap; side by side, a gap under the year would
-   * push the column off the awards' top line.
+   * The gap between the year and the first award, stacked, is SideHeading's
+   * own — the same figure the about page and the project page get — and the
+   * list adds nothing of its own on top of it. Side by side there is no gap:
+   * one above the awards would push the column off their top line.
    */
-  it('keeps the year off the first award when they are stacked', async () => {
-    const html = await render(AchievementsList, 'th', { groups: groups('th') });
+  it('takes the gap under the year from the layout, and adds none', async () => {
+    const html = await render(AchievementsList, 'th', {
+      groups: groups('th'),
+      note: { text: achievements.note.text.th, sources: [] },
+    });
+    const [year, note] = sideHeadingRows(html);
 
-    expect(html).toContain('mb-6 lg:mb-0');
+    expect(year?.content).toContain(STACKED_GAP);
+    expect(year?.firstTag).not.toMatch(TOP_MARGIN);
+    expect(html).not.toContain('mb-6');
+
+    // The note is a content column on its own: no heading, so no gap.
+    expect(note?.heading).toBe('');
+    expect(note?.content).toBe('lg:col-span-2');
   });
 
   /** Golden rule 8: every award on the site links to the page that says so. */

@@ -10,6 +10,27 @@
  * itself still renders exactly one. It brings no measure of its own — a
  * `Section` puts a `Container` around it, a row sits inside the one its band
  * already has.
+ *
+ * **The gap under a stacked heading belongs here.** Below `lg` the heading is
+ * simply the block above the content, and the air between them is a fact about
+ * this layout, not about whatever the content happens to be — so the content
+ * column carries it and every page that uses the component gets the same
+ * figure. It was a margin on each caller's first element before, which drifted
+ * exactly as that arrangement invites: 22.5px in three of the about page's
+ * bands and 36px in the fourth, 27px on the achievements list, and nothing at
+ * all on the project page, where no caller had thought to add one. Side by
+ * side at `lg` it goes away: the two columns start on one line, and a gap
+ * above the content would drop it off the heading's top line.
+ *
+ * Because of that, **a caller's first element must not carry a top margin.**
+ * It would stack with this one below `lg` and push the column off the heading's
+ * line at `lg`. Spacing between the content's own blocks starts at its second
+ * element.
+ *
+ * A row with nothing in the `heading` slot gets no gap: it is one block, not
+ * two, and the row's own `class` places it. The project story's sources and the
+ * achievements note are both that shape — a content column on its own, so that
+ * from `lg` up they start where the rows above them start.
  */
 import { cx } from '../../lib/cx';
 
@@ -19,16 +40,26 @@ interface Props {
 }
 
 const { class: className } = Astro.props;
+
+/**
+ * Whether there *is* a heading is what decides the gap, and
+ * `Astro.slots.has('heading')` does not answer it: `Section` forwards its own
+ * `heading` slot on to here either way, so the slot is always defined for this
+ * component, even on a band that was given no heading. What the slot renders
+ * to is the honest answer, so it is rendered once here to ask the question,
+ * and then placed below as a slot in the ordinary way.
+ */
+const hasHeading =
+  Astro.slots.has('heading') && (await Astro.slots.render('heading')).trim() !== '';
 ---
 
 <div class={cx('lg:grid lg:grid-cols-3 lg:items-start lg:gap-12', className)}>
+  {/* Always a column, even with nothing in it: it is what keeps the content in
+      the grid's second and third columns at `lg`. */}
   <div class="lg:col-span-1">
     <slot name="heading" />
   </div>
-  {/* The content's first element carries the gap under the heading in the
-      stacked layout. Side by side there is nothing above it, so that margin
-      would push the column off the heading's top line. */}
-  <div class="lg:col-span-2 lg:[&>:first-child]:mt-0">
+  <div class={cx(hasHeading && 'mt-6 lg:mt-0', 'lg:col-span-2')}>
     <slot />
   </div>
 </div>
