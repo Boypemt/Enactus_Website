@@ -1,0 +1,85 @@
+---
+/**
+ * Every award the team has, in year groups: the year in a column of its own
+ * from `lg` up, the awards it holds beside it.
+ *
+ * One band, not one per year, for the same reason the project story is one
+ * band: this is a single list read top to bottom, and a change of background
+ * between 2568 and 2567 would read as two unrelated pages. A line separates
+ * the groups, and a lighter one each award inside a group.
+ *
+ * The groups are a `<ul>` per year: a reader with a screen reader is told how
+ * many awards that year holds before hearing the first one.
+ *
+ * The note under the list is the one line the page says in its own voice
+ * (src/data/achievements.ts). It sits in the content column rather than the
+ * full measure, so it starts where the awards start, and it carries its own
+ * source: it is a claim like any other, and it is deliberately not an award.
+ */
+import type { AwardYear } from '../../lib/awards';
+import type { Citation } from '../../lib/content';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SideHeading from '../ui/SideHeading.astro';
+import SourceList from '../ui/SourceList.astro';
+import AwardRow from './AwardRow.astro';
+
+/** The project an award was given for, already localised by the page. */
+export interface AwardProject {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  groups: AwardYear[];
+  /** By project id, so a row can link to the project it was won with. */
+  projects?: Map<string, AwardProject>;
+  /** The page's closing note, with the pages behind it. */
+  note?: { text: string; sources: Citation[] } | undefined;
+}
+
+const { groups, projects = new Map<string, AwardProject>(), note } = Astro.props;
+
+/** The line that joins one group to the last, and the air around it. */
+const AFTER_FIRST = 'mt-12 border-t border-line pt-12';
+---
+
+{groups.length > 0 && (
+  <Section tone="paper" spacing="lg">
+    <Container>
+      {groups.map((group, index) => (
+        <SideHeading class={index > 0 ? AFTER_FIRST : undefined}>
+          <SectionHeader slot="heading" id={`awards-${group.year}`} title={group.year} />
+
+          <ul class="m-0 flex list-none flex-col gap-0 p-0">
+            {group.awards.map((award, position) => (
+              <li
+                class:list={[
+                  'flex flex-col items-start gap-3 py-8 first:pt-0 last:pb-0',
+                  position > 0 && 'border-t border-line',
+                ]}
+              >
+                <AwardRow
+                  award={award}
+                  detail
+                  project={award.projectId ? projects.get(award.projectId) : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        </SideHeading>
+      ))}
+
+      {/* The note sits further from the last award than the awards sit from
+          each other, so the eye reads it as the page talking rather than as a
+          fourth award with its heading missing. */}
+      {note && (
+        <SideHeading class="mt-16">
+          <p class="text-quiet max-w-prose text-small">{note.text}</p>
+          <SourceList sources={note.sources} class="mt-2" />
+        </SideHeading>
+      )}
+    </Container>
+  </Section>
+)}

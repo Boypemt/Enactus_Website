@@ -1,0 +1,67 @@
+---
+/**
+ * The achievements page, in whichever language the path says.
+ *
+ * Same shape as the about page: the two route files hold a path, the bands
+ * are decided once here, and this is the only file on the page that talks to
+ * the collections. `AchievementsList` takes plain localised data, so a test
+ * can hand it any list of awards it wants to see.
+ *
+ * The project titles are read here rather than in the row: an award knows the
+ * id of the project it was won with, and turning that into a title and a path
+ * is the page's job, not a component's.
+ */
+import AchievementsList from '../components/sections/AchievementsList.astro';
+import ContactCta from '../components/sections/ContactCta.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import { achievements } from '../data/achievements';
+import { routeFor } from '../data/routes';
+import { getLocale, useT } from '../i18n/utils';
+import { groupAwardsByYear } from '../lib/awards';
+import {
+  getAwards,
+  getProjects,
+  getSources,
+  projectPath,
+  sourceCitations,
+} from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+/** The Thai-canonical path, which is the key in src/data/routes.ts. */
+const PATH = '/achievements';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const route = routeFor(PATH);
+if (!route) {
+  throw new Error(`src/data/routes.ts has no row for ${PATH}`);
+}
+
+const [awards, projects, noteSources] = await Promise.all([
+  getAwards(locale),
+  getProjects(locale),
+  getSources(achievements.note.sourceIds, locale),
+]);
+
+const groups = groupAwardsByYear(awards);
+
+const projectLinks = new Map(
+  projects.map((project) => [
+    project.slug,
+    { title: project.title, href: projectPath(project.slug, locale) },
+  ]),
+);
+---
+
+<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+  <PageHero path={PATH} />
+
+  <AchievementsList
+    groups={groups}
+    projects={projectLinks}
+    note={{ text: achievements.note.text[locale], sources: sourceCitations(noteSources) }}
+  />
+
+  <ContactCta id="achievements-cta" />
+</BaseLayout>
