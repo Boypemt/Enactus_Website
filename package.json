@@ -23,6 +23,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
     "@fontsource/sarabun": "^5.3.1",
     "@lucide/astro": "^1.88.0",
