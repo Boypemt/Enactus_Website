@@ -223,11 +223,18 @@ describe('BaseLayout', () => {
     });
   });
 
-  it('claims no social accounts while the team has given us none', async () => {
+  it('names the accounts the team has, and claims none while there are none', async () => {
     const [schema] = schemasOf(await renderAt('https://enactus-cmu.example/'));
+    const channels = socialChannels();
 
-    expect(socialChannels()).toHaveLength(0);
-    expect(schema).not.toHaveProperty('sameAs');
+    if (channels.length === 0) {
+      // Absent rather than empty: `sameAs: []` is still a claim about
+      // accounts, and there are none to claim (golden rule 1). Both states
+      // are tested from an explicit input in jsonld.test.ts.
+      expect(schema).not.toHaveProperty('sameAs');
+    } else {
+      expect(schema?.sameAs).toEqual(channels.map((channel) => channel.href));
+    }
   });
 
   it('gives an inner page a trail, not another Organization', async () => {
