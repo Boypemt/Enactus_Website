@@ -62,7 +62,11 @@ describe('the team channels band', () => {
     // The sentence names the CMU Student Development Division, which is the
     // band below this one, with its page.
     expect(html).toContain('กองพัฒนานักศึกษา');
+    // It says what to do now. No "coming soon" in either language, and no
+    // promise about when a channel will appear (golden rule 1).
     expect(html.toLowerCase()).not.toContain('coming soon');
+    expect(html).not.toMatch(/เร็ว\s*ๆ\s*นี้/);
+    expect(html.toLowerCase()).not.toContain('being added');
   });
 
   it('shows a row per channel once the team gives us some', async () => {

@@ -37,7 +37,7 @@
   "channels.email.action": "Send an email",
   "channels.phone": "Phone",
   "channels.phone.action": "Call",
-  "channels.none": "Team channels are being added. Meanwhile, contact us through the CMU Student Development Division.",
+  "channels.none": "For now, contact the team through the CMU Student Development Division.",
   "404.title": "Page not found",
   "404.body": "The link may have changed. Try the home page.",
   "404.cta": "Go to home page"

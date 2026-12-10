@@ -49,7 +49,7 @@ Rules:
 | channels.email.action | ส่งอีเมล | Send an email |
 | channels.phone | โทรศัพท์ | Phone |
 | channels.phone.action | โทร | Call |
-| channels.none | ช่องทางติดต่อของทีมกำลังจะเพิ่มเร็ว ๆ นี้ ระหว่างนี้ติดต่อผ่านกองพัฒนานักศึกษา มช. ได้ | Team channels are being added. Meanwhile, contact us through the CMU Student Development Division. |
+| channels.none | ตอนนี้ติดต่อทีมผ่านกองพัฒนานักศึกษา มหาวิทยาลัยเชียงใหม่ | For now, contact the team through the CMU Student Development Division. |
 | 404.title | ไม่พบหน้านี้ | Page not found |
 | 404.body | ลิงก์อาจเปลี่ยนไปแล้ว ลองกลับไปที่หน้าแรก | The link may have changed. Try the home page. |
 | 404.cta | กลับหน้าแรก | Go to home page |
