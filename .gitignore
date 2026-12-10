@@ -15,6 +15,9 @@ coverage/
 /site-check/
 /playwright-report/
 /test-results/
+# Lighthouse CI: the reports it uploads, and the run folder it keeps.
+/lighthouse-report/
+/.lighthouseci/
 
 # logs
 npm-debug.log*

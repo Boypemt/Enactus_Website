@@ -19,6 +19,7 @@
     "test:run": "vitest run",
     "site:check": "node ./scripts/site-check.mjs",
     "site:check:url": "node ./scripts/site-check.mjs",
+    "lighthouse": "lhci autorun",
     "astro": "astro",
     "prepare": "husky"
   },
@@ -39,6 +40,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "astro-eslint-parser": "^3.2.0",

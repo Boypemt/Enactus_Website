@@ -30,6 +30,8 @@ export default defineConfig([
     'playwright-report/**',
     'test-results/**',
     'site-check/**',
+    'lighthouse-report/**',
+    '.lighthouseci/**',
   ]),
 
   eslint.configs.recommended,
