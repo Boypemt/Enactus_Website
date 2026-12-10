@@ -276,6 +276,27 @@ tests/
   e2e/           Playwright + axe
 ```
 
+## Editing content without writing code
+
+Most of what the team will want to change — a contact channel, a photo, an
+award, a project — is a data file, not code, and can be edited from
+github.com with no toolchain at all.
+[**docs/EDITING_CONTENT.md**](docs/EDITING_CONTENT.md) is the Thai guide for
+that: the web-editor round trip, which file holds what, copy-paste templates
+for eleven jobs, and the real error messages with what each one means.
+
+Point a non-technical teammate at that file rather than at this README. If
+they would rather not touch a file, the **Content update** issue form
+(`.github/ISSUE_TEMPLATE/content-update.yml`) collects the change, the source
+link and the photos with their alt text.
+
+One thing worth knowing before you review such a pull request: several test
+files record today's "nothing is confirmed yet" state — nine assertions pin
+the empty contact channels alone — so the first real value in each of those
+slots turns the unit tests red while being entirely correct. The guide tells
+the reader to expect it and not to delete the test; the table in its error 9
+says which files to update.
+
 ## Documentation
 
 Read these before changing anything:
@@ -289,6 +310,8 @@ Read these before changing anything:
   sources
 - [docs/CONTENT_GAPS.md](docs/CONTENT_GAPS.md) — what the team still needs to
   supply
+- [docs/EDITING_CONTENT.md](docs/EDITING_CONTENT.md) — the Thai guide for the
+  team: how to change content from github.com without writing code
 - [docs/ROADMAP.md](docs/ROADMAP.md) — the order the work is done in, one task
   per pull request
 - [docs/RESEARCH.md](docs/RESEARCH.md) — background notes

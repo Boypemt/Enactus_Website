@@ -1,0 +1,87 @@
+name: Content update
+description: ขอให้เพิ่มหรือแก้เนื้อหาบนเว็บไซต์ / Ask for a content change
+title: '[เนื้อหา] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        กรอกเท่าที่รู้ ไม่ต้องกรอกครบทุกช่องก็ส่งได้
+
+        ถ้าอยากลองแก้ไฟล์เองเลย มีคู่มือภาษาไทยทีละขั้นอยู่ที่
+        [docs/EDITING_CONTENT.md](https://github.com/Boypemt/Enactus_Website/blob/main/docs/EDITING_CONTENT.md)
+        (ลิงก์เต็ม เพราะลิงก์แบบย่อใช้ไม่ได้ในหน้าเปิด issue)
+
+  - type: dropdown
+    id: page
+    attributes:
+      label: หน้าไหน (Which page)
+      description: เลือกได้มากกว่าหนึ่งหน้า
+      multiple: true
+      options:
+        - หน้าแรก (Home)
+        - เกี่ยวกับเรา (About)
+        - โครงการ (Projects)
+        - ผลงานและรางวัล (Achievements)
+        - ร่วมทีม (Join)
+        - ติดต่อเรา (Contact)
+        - ส่วนที่อยู่ทุกหน้า เช่น เมนู ท้ายหน้า (Header / footer)
+        - ไม่แน่ใจ (Not sure)
+    validations:
+      required: true
+
+  - type: textarea
+    id: change
+    attributes:
+      label: อยากเปลี่ยนเป็นอะไร (The change)
+      description: |
+        เขียนข้อความที่ต้องการให้ขึ้นบนเว็บมาเลยก็ได้ ถ้ามีทั้งภาษาไทยและภาษาอังกฤษจะดีที่สุด
+        เพราะทุกข้อความบนเว็บต้องมีสองภาษา ถ้ามีแต่ภาษาไทยก็ส่งมาก่อนได้
+      placeholder: |
+        ตอนนี้หน้าติดต่อเราเขียนว่า "…"
+        อยากให้เปลี่ยนเป็น "…"
+        ภาษาอังกฤษ: "…"
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: ลิงก์ที่มา (Source link)
+      description: |
+        **จำเป็นถ้าการเปลี่ยนนี้มีตัวเลข วันที่ รางวัล หรือข้อเท็จจริง**
+        วางลิงก์หน้าข่าวหรือหน้าประกาศที่พิมพ์ข้อมูลนั้นไว้ ขึ้นต้นด้วย https://
+        ทุกตัวเลขบนเว็บนี้มีลิงก์ให้คนอ่านกดตรวจได้ ตัวเลขที่ไม่มีที่มาจะไม่ถูกนำขึ้นเว็บ
+      placeholder: https://
+    validations:
+      required: false
+
+  - type: textarea
+    id: photos
+    attributes:
+      label: รูปภาพ (Photos)
+      description: |
+        ลากไฟล์รูปมาวางในกล่องนี้ได้เลย แล้วเขียนใต้รูปว่า **ในรูปใครกำลังทำอะไรอยู่ที่ไหน**
+        หนึ่งประโยค (คำบรรยายนี้จำเป็นสำหรับคนที่ใช้โปรแกรมอ่านหน้าจอ)
+        ถ้ามีหลายรูป เขียนคำบรรยายของแต่ละรูปให้ครบ
+      placeholder: |
+        รูปที่ 1: สมาชิกทีมและคนในชุมชนบ้านซางกำลังอัดใบไม้เป็นจาน
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: ตรวจก่อนส่ง (Before you send)
+      description: ติ๊กข้อที่ตรงกับงานนี้ ข้อที่ไม่เกี่ยวข้ามได้
+      options:
+        - label: ตัวเลข วันที่ ชื่อ และคำพูดทุกอย่างมีที่มาจริง ไม่ได้ประมาณหรือเดา
+        - label: ถ้ามีรูปที่เห็นหน้าคน ได้ถามทุกคนในรูปแล้วว่าเผยแพร่ได้
+        - label: ถ้าเป็นรางวัล ข้อความที่เขียนตรงกับที่ข่าวบอก ไม่ได้เขียนว่า "ชนะ" เองถ้าข่าวไม่ได้บอก
+
+  - type: textarea
+    id: anything
+    attributes:
+      label: อย่างอื่นที่อยากบอก (Anything else)
+      description: เช่น ต้องใช้ภายในวันไหน หรือใครเป็นคนยืนยันข้อมูลนี้
+    validations:
+      required: false
