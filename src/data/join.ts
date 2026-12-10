@@ -62,7 +62,7 @@ export interface JoinCopy {
 export const join: JoinCopy = {
   learn: {
     title: {
-      th: 'สิ่งที่จะได้ลงมือทำและได้เรียนรู้',
+      th: 'สิ่งที่จะได้ทำและได้เรียนรู้',
       en: "What you'll do and learn",
     },
     items: [
