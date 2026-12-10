@@ -4,11 +4,20 @@ import { defineConfig, devices } from '@playwright/test';
  * Site check (task 02b). One command crawls every page and reports every
  * problem, so nobody has to click through the site after each PR.
  *
+ * Three widths crawl the site — a phone, a tablet at 768 and a desktop at
+ * 1280 — and a fourth project sweeps a few widths on the home page alone.
+ * The tablet exists because the English header overflowed between 768 and
+ * 820px and neither of the other two widths was close enough to see it.
+ *
  * Base URL:
  *   - BASE_URL is used when it is set, so the same suite can run against a
  *     Vercel preview deployment.
  *   - Otherwise Playwright builds and previews the site itself on port 4321.
  */
+/** The whole-site crawl, run once per width, and the home-page width sweep. */
+const CRAWL = /site-check\.spec\.ts$/;
+const SWEEP = /width-sweep\.spec\.ts$/;
+
 const baseURL = process.env.BASE_URL ?? 'http://localhost:4321';
 const usingExternalUrl = Boolean(process.env.BASE_URL);
 
@@ -36,7 +45,7 @@ export default defineConfig({
   // parallel is fine, but retrying would double-write the report.
   fullyParallel: true,
   retries: 0,
-  workers: 2,
+  workers: 3,
   forbidOnly: Boolean(process.env.CI),
 
   // A whole-site crawl is slow by nature.
@@ -60,14 +69,34 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile',
+      testMatch: CRAWL,
       use: { ...devices['Pixel 5'] },
     },
     {
+      // 768px: the width an iPad reports in portrait, and the one the header
+      // used to break just above. Every page is measured here now.
+      name: 'tablet',
+      testMatch: CRAWL,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 768, height: 1024 },
+      },
+    },
+    {
       name: 'desktop',
+      testMatch: CRAWL,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
       },
+    },
+    {
+      // The sweep sets its own viewport per test, so the device here only
+      // decides the browser. It writes no report of its own: a page that
+      // does not fit is a failing test, not a finding to grade.
+      name: 'widths',
+      testMatch: SWEEP,
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
 
