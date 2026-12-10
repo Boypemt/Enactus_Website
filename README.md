@@ -49,20 +49,34 @@ The dev server prints a local URL, usually <http://localhost:4321>.
 | `npm run lint`         | ESLint: Astro, accessibility, TypeScript and the tokens-only rule |
 | `npm run format`       | Rewrite files with Prettier                                       |
 | `npm run format:check` | Fail if anything is unformatted                                   |
-| `npm run site:check`   | Crawl every page and report every problem (see below)             |
+| `npm run site:check`   | Run the end-to-end suite against a fresh build (see below)        |
+| `npm run lighthouse`   | Check the performance and accessibility budgets (see below)       |
 
-## Site check
+## End-to-end checks
 
-One command visits **every page on the site**, checks it, and writes a report
-plus screenshots. Nobody has to click through the pages after a change.
+One command runs the whole Playwright suite — the crawl, the per-page smoke
+tests, the keyboard flows and the width sweep — against a fresh build, and
+writes a report plus screenshots. Nobody has to click through the pages after a
+change.
 
 ```sh
 npm run site:check                                        # build, preview and check locally
 npm run site:check:url -- https://your-deploy.vercel.app  # check a deployment
 ```
 
-It crawls the site three times — as a phone (Pixel 5, 393px), as a tablet
-(768x1024) and as a desktop (1280x800) — and on each page it checks:
+To run one part of it, pass Playwright's own arguments through:
+
+```sh
+npm run site:check -- smoke flows          # the smoke and flow tests only
+npm run site:check -- --project=mobile     # one width only
+npm run site:check -- --ui                 # pick tests to run, and watch them
+```
+
+### What it checks
+
+**The crawl** visits every page on the site three times — as a phone (Pixel 5,
+393px), as a tablet (768x1024) and as a desktop (1280x800). On each page it
+checks:
 
 - the HTTP status, and that `/this-page-does-not-exist` really answers 404
 - no `console.error` and no uncaught JavaScript errors
@@ -81,10 +95,32 @@ It never stops at the first problem, and it does not hard-code any routes: it
 starts at `/` and `/en/`, then follows every same-origin link it finds, so a new
 page is checked as soon as something links to it.
 
-A fourth project, `widths`, sweeps the home page in both languages at 320, 768,
-820 and 1024px. Those are the edges a fixed crawl width steps over: the English
-header once overflowed only between 768 and about 820px, where no project
-landed. A page that does not fit there fails the run rather than filing a
+**The smoke tests** take the other half of the question. A crawl can only see
+that _an_ `h1` exists; these check that the right words are in it, on every
+page in both languages, reading the expected heading from the same data the
+page renders — `src/data/routes.ts` for the fixed pages and the project
+collection's own frontmatter for the generated ones. A heading that went
+missing, or an English route showing the Thai string, passes a crawl and fails
+here.
+
+**The flow tests** press the keys a visitor presses, on the phone and on the
+desktop:
+
+- switching language stays on the same page, in the other language — never
+  back to the home page
+- the phone menu opens with the keyboard, keeps focus inside the sheet, closes
+  on Escape or from its close button, and gives focus back to the button that
+  opened it
+- the skip link is the first thing Tab reaches, is big enough to tap once it is
+  visible, and moves focus to `<main>` rather than only scrolling to it
+
+The phone menu tests are skipped above the `lg` breakpoint, where the header
+shows the nav itself and there is no menu button.
+
+**The width sweep** (the `widths` project) sweeps the home page in both
+languages at 320, 768, 820 and 1024px. Those are the edges a fixed crawl width
+steps over: the English header once overflowed only between 768 and about
+820px, where no project landed. A page that does not fit there fails the run rather than filing a
 finding.
 
 ### Where the output goes
@@ -106,8 +142,10 @@ so that it always looks at a fresh build rather than whatever was left running.
 
 ### In CI
 
-- Every pull request runs the check against a fresh local build and uploads
-  `site-check/` as an artifact named **site-check**, including when it fails.
+- Every pull request runs the suite against a fresh local build in the **e2e**
+  job, and uploads `site-check/` as an artifact named **site-check** and
+  Playwright's own HTML report as **playwright-report**, including when the run
+  fails.
 - When a Vercel Preview finishes deploying, `site-check-preview.yml` runs the
   same check against the real preview URL and uploads **site-check-preview**.
 
@@ -165,6 +203,59 @@ npm run site:check:url -- https://your-deploy.vercel.app
 
 Without protection on, no secret is needed.
 
+## Lighthouse budgets
+
+Scores and page weight are a promise in [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md),
+so they are checked rather than hoped for.
+[Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) runs five
+pages — home, about, the WhyWaste project, join and contact — three times
+each, as a phone on a throttled connection:
+
+```sh
+npm run build      # Lighthouse serves dist/; it does not build for you
+npm run lighthouse
+```
+
+The run fails if any page misses one of these:
+
+| Budget            | Value             |
+| ----------------- | ----------------- |
+| Performance       | ≥ 0.90            |
+| Accessibility     | ≥ 0.95            |
+| Best practices    | ≥ 0.95            |
+| SEO               | ≥ 0.95            |
+| Total page weight | ≤ 1,310,720 bytes |
+
+The four scores are the ones the brief asks for. The weight budget is 1.25 MiB
+rather than 1 MiB because the brief allows two things: under 1 MB on first load
+**excluding** the hero photo, and up to 250 KB for that photo. Lighthouse
+weighs everything a page loads and cannot leave one image out, so the budget is
+the sum of the two. The team has not supplied the hero photo yet, so today's
+pages are far below it.
+
+The emulated screen is 360px wide, not Lighthouse's default 412px, because 360
+is the width the design system is built for.
+
+Reports land in `lighthouse-report/`, which is gitignored: one HTML page and
+one JSON file per URL. In CI the **lighthouse** job runs the same command and
+uploads them as an artifact named **lighthouse-report**.
+
+Lighthouse needs a Chrome or Chromium of its own, and it launches it with
+`--no-sandbox` so the same command works inside a container. Locally it finds
+the Chrome you have installed; to use the same browser CI uses, point it at
+Playwright's:
+
+```sh
+# bash
+CHROME_PATH=$(node -e "console.log(require('playwright-core').chromium.executablePath())") npm run lighthouse
+```
+
+```powershell
+# PowerShell
+$env:CHROME_PATH = (node -e "console.log(require('playwright-core').chromium.executablePath())")
+npm run lighthouse
+```
+
 ## Project layout
 
 ```text
@@ -219,7 +310,8 @@ later tasks listed in `docs/ROADMAP.md`.
 
 Every commit is checked locally by Husky (ESLint and Prettier on staged files,
 commitlint on the message) and every pull request by GitHub Actions, which also
-runs the [site check](#site-check). See [CONTRIBUTING.md](CONTRIBUTING.md).
+runs the [end-to-end checks](#end-to-end-checks)
+and the [Lighthouse budgets](#lighthouse-budgets). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Trademark
 
