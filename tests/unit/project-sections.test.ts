@@ -309,23 +309,22 @@ describe('ProjectFacts', () => {
     expect(html).toContain('<dl');
     expect(html.split('<dt').length - 1).toBe(3);
     expect(html.split('<dd').length - 1).toBe(3);
-    expect(html).toContain('lg:grid-cols-3');
 
-    // One fewer pair, and the grid narrows with it, when the status is hidden.
+    // One fewer pair when the status is hidden.
     const hidden = await render(ProjectFacts, 'th', { project });
     expect(hidden.split('<dt').length - 1).toBe(2);
-    expect(hidden).toContain('lg:grid-cols-2');
   });
 
-  it('takes the tone the page gives it', async () => {
-    const project = whywaste('th');
+  /**
+   * It sits in the hero now, so it brings no band and no colour of its own:
+   * the yellow band owns both.
+   */
+  it('is a line inside another band, not a band of its own', async () => {
+    const html = await render(ProjectFacts, 'th', { project: whywaste('th') });
 
-    expect(await render(ProjectFacts, 'th', { project, tone: 'paper' })).toContain(
-      'bg-paper',
-    );
-    expect(await render(ProjectFacts, 'th', { project, tone: 'mist' })).toContain(
-      'bg-mist',
-    );
+    expect(html).not.toContain('<section');
+    expect(html).not.toContain('bg-');
+    expect(html).toContain('flex-wrap');
   });
 });
 

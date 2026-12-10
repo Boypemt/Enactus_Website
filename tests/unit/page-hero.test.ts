@@ -25,10 +25,12 @@ const render = async (locale: Locale, path = '/about'): Promise<string> => {
 const renderWith = async (
   locale: Locale,
   props: Record<string, unknown>,
+  slots?: Record<string, string>,
 ): Promise<string> => {
   const container = await AstroContainer.create();
   return container.renderToString(PageHero, {
     props,
+    ...(slots === undefined ? {} : { slots }),
     request: new Request(url(locale, '/projects/whywaste')),
   });
 };
@@ -134,5 +136,24 @@ describe('PageHero on a page that is not in the route table', () => {
     expect(await renderWith('th', { title: 'CMU WhyWaste' })).not.toContain(
       'href="/projects"',
     );
+  });
+
+  /** The project page's facts line sits under the lead, inside the hero. */
+  it('shows what the meta slot is given, under the lead', async () => {
+    const html = await renderWith(
+      'th',
+      { title: 'CMU WhyWaste', lead: 'เปลี่ยนใบไม้แห้งให้เป็นจาน' },
+      { meta: '<p>ปี 2568</p>' },
+    );
+
+    expect(html).toContain('ปี 2568');
+    expect(html.indexOf('เปลี่ยนใบไม้แห้งให้เป็นจาน')).toBeLessThan(html.indexOf('ปี 2568'));
+  });
+
+  /** Nothing in the slot, nothing in the markup: no empty box under the lead. */
+  it('adds nothing when the slot is empty', async () => {
+    const bare = await renderWith('th', { title: 'CMU WhyWaste' });
+
+    expect(bare).not.toContain('mt-6');
   });
 });

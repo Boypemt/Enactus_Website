@@ -19,7 +19,11 @@
  *
  * The story — problem, approach, community — is one of those bands, not
  * three: it reads as one story, and it carries the project's own sources at
- * its end.
+ * its end. The year and the place are not a band at all: they belong to the
+ * title, so they sit in the hero's `meta` slot.
+ *
+ * The first band is paper, as it is on /about, so an inner page always opens
+ * the same way under its yellow hero.
  */
 import { render } from 'astro:content';
 
@@ -60,14 +64,13 @@ const Body = entry.body?.trim() ? Content : undefined;
  * so no two neighbours share a background whichever blocks are missing.
  */
 const bands = [
-  'facts',
   'story',
   ...(project.results ? (['results'] as const) : []),
   ...(project.awards.length > 0 ? (['recognition'] as const) : []),
   ...(project.images ? (['photos'] as const) : []),
 ];
 
-const toneOf = alternatingTones(bands);
+const toneOf = alternatingTones(bands, 'paper');
 ---
 
 <BaseLayout title={project.title} description={project.summary}>
@@ -75,9 +78,9 @@ const toneOf = alternatingTones(bands);
     title={project.title}
     lead={project.summary}
     back={{ href: localizePath('/projects', locale), label: t('project.back') }}
-  />
-
-  <ProjectFacts project={project} tone={toneOf('facts')} />
+  >
+    <ProjectFacts slot="meta" project={project} />
+  </PageHero>
 
   <ProjectStory
     project={project}

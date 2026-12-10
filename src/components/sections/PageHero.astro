@@ -26,6 +26,13 @@
  * `back` is for a page inside a section: the detail pages sit under a list
  * and a reader needs the way back up. It is a text link above the h1 rather
  * than a breadcrumb trail, because the trail would be two items long.
+ *
+ * The `meta` slot is for the few facts that belong to the title rather than
+ * to the page below it — a project's year and place. It is a slot and not a
+ * list of props because what goes there is a component with its own rules
+ * (which facts are confirmed enough to show), and because a hero with
+ * nothing in the slot renders exactly as it did before. Whatever goes in it
+ * inherits the band's ink: the yellow tone owns its text colour.
  */
 import { routeFor } from '../../data/routes';
 import { getLocale } from '../../i18n/utils';
@@ -95,5 +102,11 @@ if (heading === undefined) {
       lead={sentence}
       balanceLead
     />
+
+    {Astro.slots.has('meta') && (
+      <div class="mt-6">
+        <slot name="meta" />
+      </div>
+    )}
   </Container>
 </Section>
