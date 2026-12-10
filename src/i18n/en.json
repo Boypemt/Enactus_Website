@@ -1,6 +1,12 @@
 {
   "site.name": "Enactus CMU",
   "site.tagline": "A Chiang Mai University student team using business to solve community and environmental problems",
+  "meta.home": "Enactus CMU is a student team at Chiang Mai University working with communities in the North to turn local problems into income they run themselves.",
+  "meta.about": "Meet the multidisciplinary Chiang Mai University student team that runs community projects as part of the Enactus network, and see how the team works.",
+  "meta.projects": "Every project Enactus CMU runs with communities: what problem each one works on, who the team works with, and how the community carries it on.",
+  "meta.achievements": "Awards and stages Enactus CMU has reached, by year. Every entry links to the news page it came from, so you can check the source for yourself.",
+  "meta.join": "For Chiang Mai University students who want to work on real community projects: what you would do, who can apply, and how to reach the team.",
+  "meta.contact": "How communities, students and organisations can reach Enactus CMU, with the organisations that support the team and how to contact them too.",
   "nav.home": "Home",
   "nav.about": "About",
   "nav.projects": "Projects",

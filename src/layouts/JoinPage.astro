@@ -60,7 +60,7 @@ const bands = [
 const toneOf = alternatingTones(bands);
 ---
 
-<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+<BaseLayout title={t(route.titleKey)} description={t(route.descriptionKey)}>
   <PageHero path={PATH} />
 
   <JoinLearn tone={toneOf('learn')} />

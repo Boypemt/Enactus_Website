@@ -43,7 +43,7 @@ const sources = await getSources(home.whatIsEnactus.sourceIds, locale);
 const project = await getProject(home.featuredProject.slug, locale);
 ---
 
-<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+<BaseLayout title={t(route.titleKey)} description={t(route.descriptionKey)}>
   <Hero />
   <AwardsStrip awards={awards} />
   <WhatIsEnactus sources={sources} />

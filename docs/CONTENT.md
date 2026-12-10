@@ -304,6 +304,33 @@ approved the Thai in the review of PR #14, so both are written down here.
 
 ---
 
+## Meta descriptions
+
+One sentence or two per page, for a search result and a link preview. They are
+written for that job rather than reused from the page's lead: a lead is written
+to be read under the h1 and is usually too short to fill a result. Every one is
+between 120 and 155 characters, which `tests/unit/i18n.test.ts` enforces —
+shorter looks thin, longer gets cut off mid-sentence, and on a Thai page that
+cut can land inside a word, because Thai writes no spaces between words.
+
+They say only what the page itself says. The keys live in
+`src/i18n/{th,en}.json` and the row for each page is in `src/data/routes.ts`.
+
+| key | ไทย | English |
+| --- | --- | --- |
+| meta.home | Enactus CMU คือทีมนักศึกษาหลายคณะของมหาวิทยาลัยเชียงใหม่ ที่ทำงานร่วมกับชุมชนในภาคเหนือ เปลี่ยนปัญหาในพื้นที่ให้เป็นสินค้าและรายได้ที่ชุมชนดูแลต่อเองได้ | Enactus CMU is a student team at Chiang Mai University working with communities in the North to turn local problems into income they run themselves. |
+| meta.about | ทำความรู้จักทีมนักศึกษาหลายคณะของมหาวิทยาลัยเชียงใหม่ ที่ทำโครงการร่วมกับชุมชนภายใต้เครือข่าย Enactus อ่านว่าทีมทำงานอย่างไรและทำงานร่วมกับใครบ้าง | Meet the multidisciplinary Chiang Mai University student team that runs community projects as part of the Enactus network, and see how the team works. |
+| meta.projects | รวมโครงการที่ทีม Enactus CMU ทำร่วมกับชุมชน อ่านได้ว่าแต่ละโครงการแก้ปัญหาอะไร ทำงานร่วมกับใคร และชุมชนดูแลงานต่อเองอย่างไร | Every project Enactus CMU runs with communities: what problem each one works on, who the team works with, and how the community carries it on. |
+| meta.achievements | รางวัลและเวทีที่ทีม Enactus CMU ได้รับเลือก เรียงตามปี ทุกรายการมีลิงก์ไปยังข่าวต้นทาง เพื่อให้ตรวจสอบที่มาของข้อมูลได้ด้วยตัวเอง | Awards and stages Enactus CMU has reached, by year. Every entry links to the news page it came from, so you can check the source for yourself. |
+| meta.join | ทีม Enactus CMU รับนักศึกษามหาวิทยาลัยเชียงใหม่ที่อยากลงมือทำโครงการจริงกับชุมชน อ่านว่าจะได้ทำอะไร ใครสมัครได้ และต้องสมัครอย่างไร | For Chiang Mai University students who want to work on real community projects: what you would do, who can apply, and how to reach the team. |
+| meta.contact | ช่องทางติดต่อทีม Enactus CMU สำหรับชุมชน นักศึกษา และองค์กรที่สนใจร่วมงาน พร้อมองค์กรที่สนับสนุนทีมและช่องทางติดต่อขององค์กรเหล่านั้น | How communities, students and organisations can reach Enactus CMU, with the organisations that support the team and how to contact them too. |
+
+The project pages take their description from the project's own `summary` in
+the content collection, and the 404 page from `404.body`: both are already
+written, and neither page is one a search result should lead with.
+
+---
+
 ## Sources
 - [S1] Enactus — Who we are: https://enactus.org/who-we-are/
 - [S2] Enactus — home: https://enactus.org/
