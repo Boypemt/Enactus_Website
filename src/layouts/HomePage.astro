@@ -4,9 +4,9 @@
  *
  * It lives here rather than in src/pages/index.astro because there are two
  * home pages — `/` and `/en/` — and one of them would otherwise be a copy of
- * the other, which is how the two languages drift apart. The page files hold
- * nothing, the way they do for StubPage, and this file decides the order of
- * the bands once.
+ * the other, which is how the two languages drift apart. Every page on the
+ * site is built this way — the two page files hold nothing but this import —
+ * and this file decides the order of the bands once.
  *
  * It is also the only file on the page that talks to the content collections:
  * the three sections that show collection data are handed it as plain

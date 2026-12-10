@@ -1,0 +1,43 @@
+---
+/**
+ * The contact page, in whichever language the path says.
+ *
+ * Two bands and no form. docs/PROJECT_BRIEF.md puts a contact backend out of
+ * scope for v1, and a form that posted nowhere would be worse than no form:
+ * somebody would type a message to the team and nothing would happen. So the
+ * page is links — the channels the team gives us, and the organisations that
+ * can pass a message on while it has none.
+ *
+ * Both bands always render, so the two tones are written here rather than
+ * asked for: the channels band has a sentence for its empty state, and the
+ * partners are two rows of data that have been verified.
+ *
+ * There is no call-to-action band at the end. This page *is* the call to
+ * action; a band under it asking the reader to get in touch would be the page
+ * pointing at itself.
+ */
+import ContactChannels from '../components/sections/ContactChannels.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import RelatedOrganisations from '../components/sections/RelatedOrganisations.astro';
+import { routeFor } from '../data/routes';
+import { getLocale, useT } from '../i18n/utils';
+import BaseLayout from './BaseLayout.astro';
+
+/** The Thai-canonical path, which is the key in src/data/routes.ts. */
+const PATH = '/contact';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const route = routeFor(PATH);
+if (!route) {
+  throw new Error(`src/data/routes.ts has no row for ${PATH}`);
+}
+---
+
+<BaseLayout title={t(route.titleKey)} description={route.lead[locale]}>
+  <PageHero path={PATH} />
+
+  <ContactChannels tone="mist" />
+  <RelatedOrganisations tone="paper" />
+</BaseLayout>

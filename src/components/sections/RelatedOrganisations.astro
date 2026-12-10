@@ -1,0 +1,84 @@
+---
+/**
+ * The two organisations behind the team: the CMU Student Development
+ * Division, which supports it, and the Rakkaew Foundation, which runs the
+ * national Rakkaew – Enactus programme.
+ *
+ * They are **names and links, never logos**: nobody has given written
+ * permission to show another organisation's mark (CLAUDE.md golden rule 7).
+ *
+ * Each one shows only the details docs/CONTENT.md has for it. The division
+ * has a page and nothing else, so it is a name and a link; the Foundation has
+ * an address and a number too, so it gets the same `ContactChannel` rows the
+ * team's own channels will get. Nothing is filled in by guessing which
+ * address or number an organisation "probably" has (golden rule 1).
+ *
+ * This band is why the empty state above it can send a reader somewhere: it
+ * is the door that is open today. It is also deliberately *below* the team's
+ * own channels — someone looking for these students should reach the students
+ * first, and the Foundation's number is the national programme's switchboard.
+ */
+import { site, type Partner } from '../../data/site';
+import { getLocale, useT } from '../../i18n/utils';
+import { partnerRows } from '../../lib/channels';
+import Heading from '../ui/Heading.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SectionTone } from '../ui/Section.variants';
+import ContactChannel from './ContactChannel.astro';
+
+interface Props {
+  tone: SectionTone;
+  /** Defaults to the site data. */
+  partners?: Partner[];
+}
+
+const { tone, partners = site.partners } = Astro.props;
+
+const HEADING_ID = 'contact-partners-title';
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+---
+
+{partners.length > 0 && (
+  <Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+    <SectionHeader slot="heading" id={HEADING_ID} title={t('partners.title')} />
+
+    {/* No top margin: the gap above it is SideHeading's own. */}
+    <ul class="m-0 flex list-none flex-col gap-0 p-0">
+      {partners.map((partner, index) => {
+        const rows = partnerRows(partner, locale);
+        return (
+          <li
+            class:list={[
+              'py-8 first:pt-0 last:pb-0',
+              index > 0 && 'border-t border-line',
+            ]}
+          >
+            <Heading level={3} size="h3">
+              {partner.url ? (
+                <TextLink href={partner.url} external>
+                  {partner.name[locale]}
+                </TextLink>
+              ) : (
+                partner.name[locale]
+              )}
+            </Heading>
+
+            {rows.length > 0 && (
+              <ul class="mt-5 flex list-none flex-col gap-5 p-0">
+                {rows.map((row) => (
+                  <li>
+                    <ContactChannel {row} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </Section>
+)}

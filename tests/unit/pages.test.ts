@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SITE_ROUTES } from '../../src/data/routes';
 import { localizePath, type Locale } from '../../src/i18n/utils';
-import StubPage from '../../src/layouts/StubPage.astro';
+import ContactPage from '../../src/layouts/ContactPage.astro';
 
 import NotFoundTh from '../../src/pages/404.astro';
 import NotFoundEn from '../../src/pages/en/404.astro';
@@ -24,15 +24,33 @@ const render = async (
 };
 
 /**
- * The twelve page files hold nothing but a path, so rendering StubPage at the
- * right URL is the same page the build produces, without twelve imports.
+ * A page file holds nothing but its layout, so rendering the layout at the
+ * right URL is the page the build produces.
+ *
+ * Only the contact page is rendered whole here. Every other page reads a
+ * content collection, and Astro's content store does not exist under Vitest
+ * — their bands are tested one at a time with localised data instead (see
+ * home-sections, about-sections, project-sections, achievements and
+ * join-sections). What this file can still check for all of them is that the
+ * page file exists and points at a real layout, and the site check renders
+ * every route for its title, its description and its one h1.
  */
-const renderStub = async (routePath: string, locale: Locale): Promise<string> => {
+const renderPage = async (
+  Component: Parameters<AstroContainer['renderToString']>[0],
+  routePath: string,
+  locale: Locale,
+): Promise<string> => {
   const container = await AstroContainer.create();
-  return container.renderToString(StubPage, {
-    props: { path: routePath },
+  return container.renderToString(Component, {
     request: new Request(`https://example.com${localizePath(routePath, locale)}`),
   });
+};
+
+/** The file that serves one route in one language. */
+const pageFile = (routePath: string, locale: Locale): string => {
+  const name = routePath === '/' ? 'index' : routePath.slice(1);
+  const dir = locale === 'th' ? '' : 'en/';
+  return path.join(repoRoot, `src/pages/${dir}${name}.astro`);
 };
 
 describe('the 404 pages', () => {
@@ -85,81 +103,90 @@ describe('the 404 pages', () => {
   });
 });
 
-describe('the stub pages', () => {
-  it('exists for every route in both languages', async () => {
+describe('the page files', () => {
+  it('exists for every route in both languages', () => {
     for (const route of SITE_ROUTES) {
-      const name = route.path === '/' ? 'index' : route.path.slice(1);
-      for (const dir of ['', 'en/']) {
-        const file = path.join(repoRoot, `src/pages/${dir}${name}.astro`);
+      for (const locale of ['th', 'en'] as const) {
+        const file = pageFile(route.path, locale);
         expect(fs.existsSync(file), file).toBe(true);
       }
     }
   });
 
-  it('shows the h1 from docs/CONTENT.md, and only that', async () => {
+  it('holds nothing but its layout, so the two languages cannot drift', () => {
     for (const route of SITE_ROUTES) {
-      const html = await renderStub(route.path, 'th');
-      expect(html.match(/<h1/g), route.path).toHaveLength(1);
-      expect(html, route.path).toContain(route.h1.th);
+      for (const locale of ['th', 'en'] as const) {
+        const file = pageFile(route.path, locale);
+        const source = fs.readFileSync(file, 'utf8');
+
+        // One import of a layout, and one tag using it. No copy, no markup.
+        expect(source, file).toMatch(/import \w+ from '[./]+layouts\/\w+\.astro';/);
+        expect(source, file).not.toMatch(/<(section|div|p|h[1-6])\b/);
+        // The last page built took StubPage with it (docs/ROADMAP.md 11).
+        expect(source, file).not.toContain('StubPage');
+      }
     }
   });
 
-  it('shows the English h1 under /en/', async () => {
+  it('serves the same layout at both paths of a route', () => {
     for (const route of SITE_ROUTES) {
-      const html = await renderStub(route.path, 'en');
-      expect(html, route.path).toContain(route.h1.en);
-      expect(html, route.path).toContain('<html lang="en"');
+      const layoutOf = (locale: Locale): string | undefined =>
+        /layouts\/(\w+)\.astro/.exec(
+          fs.readFileSync(pageFile(route.path, locale), 'utf8'),
+        )?.[1];
+
+      expect(layoutOf('en'), route.path).toBe(layoutOf('th'));
     }
   });
+});
 
-  it('titles every page distinctly within a language', async () => {
+describe('the contact page', () => {
+  it('shows the h1 and the lead from docs/CONTENT.md, in each language', async () => {
+    const route = SITE_ROUTES.find((row) => row.path === '/contact');
+    if (!route) throw new Error('src/data/routes.ts has no /contact row');
+
     for (const locale of ['th', 'en'] as const) {
-      const titles = await Promise.all(
-        SITE_ROUTES.map(async (route) => {
-          const html = await renderStub(route.path, locale);
-          return /<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? '';
-        }),
-      );
+      const html = await renderPage(ContactPage, '/contact', locale);
 
-      expect(
-        titles.every((title) => title !== ''),
-        locale,
-      ).toBe(true);
-      expect(new Set(titles).size, locale).toBe(titles.length);
+      expect(html.match(/<h1/g), locale).toHaveLength(1);
+      expect(html, locale).toContain(route.h1[locale]);
+      expect(html, locale).toContain(
+        `<meta name="description" content="${route.lead[locale]}">`,
+      );
+      expect(html, locale).toContain(`<html lang="${locale}"`);
     }
   });
 
-  it('describes every page with its lead, so no page has an empty description', async () => {
-    for (const route of SITE_ROUTES) {
-      const html = await renderStub(route.path, 'th');
-      expect(html, route.path).toContain(
-        `<meta name="description" content="${route.lead.th}">`,
-      );
-    }
-  });
+  it('titles the page and keeps it indexable', async () => {
+    const html = await renderPage(ContactPage, '/contact', 'th');
 
-  it('is indexable: a stub is a real page, not a placeholder to hide', async () => {
-    const html = await renderStub('/about', 'th');
+    expect(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1]?.trim()).toContain(
+      th['nav.contact'],
+    );
     expect(html).not.toContain('noindex');
   });
 
-  it('shows no filler: no "coming soon", no lorem, no TODO', async () => {
-    for (const route of SITE_ROUTES) {
-      const html = await renderStub(route.path, 'th');
-      expect(html.toLowerCase(), route.path).not.toContain('lorem');
-      expect(html, route.path).not.toContain('TODO');
-      expect(html, route.path).not.toContain('เร็ว ๆ นี้');
-      expect(html.toLowerCase(), route.path).not.toContain('coming soon');
-    }
+  it('shows no lorem, no TODO and no English copy on the Thai page', async () => {
+    const html = await renderPage(ContactPage, '/contact', 'th');
+
+    expect(html.toLowerCase()).not.toContain('lorem');
+    expect(html).not.toContain('TODO');
+    expect(html).not.toContain(en['channels.title']);
   });
 
-  it('refuses a path that is not in src/data/routes.ts', async () => {
-    const container = await AstroContainer.create();
-    await expect(
-      container.renderToString(StubPage, {
-        props: { path: '/nowhere' },
-        request: new Request('https://example.com/nowhere'),
-      }),
-    ).rejects.toThrow('/nowhere');
+  it('keeps the header, the footer and the skip link', async () => {
+    const html = await renderPage(ContactPage, '/contact', 'th');
+
+    expect(html).toContain('<header');
+    expect(html).toContain('<footer');
+    expect(html).toContain('href="#main"');
+  });
+
+  it('builds no form: v1 has no backend to post one to', async () => {
+    const html = await renderPage(ContactPage, '/contact', 'th');
+
+    expect(html).not.toContain('<form');
+    expect(html).not.toContain('<input');
+    expect(html).not.toContain('<textarea');
   });
 });

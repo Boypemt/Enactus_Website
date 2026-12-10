@@ -1,0 +1,59 @@
+---
+/**
+ * The team's own ways in — or, while there are none, the one sentence that
+ * still tells a reader what to do.
+ *
+ * No channel is verified yet (docs/CONTENT.md → Contact, docs/CONTENT_GAPS.md
+ * item 4), so today this band is that sentence: the channels are being added,
+ * and in the meantime the CMU Student Development Division can pass a message
+ * on. The division is the band below this one, with its page, so the sentence
+ * names a door that is actually on the page.
+ *
+ * That is the one thing this band must not do: leave a reader who came to the
+ * contact page with nothing. A heading over a blank is worse than the
+ * sentence, and the sentence is approved copy rather than filler — it says
+ * what to do now, not "check back later" (CLAUDE.md golden rule 1).
+ *
+ * Each channel, when they arrive, is a `ContactChannel` row with a line
+ * between them: one tap target each, and the same row the join page's "follow
+ * our channels" fallback shows.
+ */
+import { getLocale, useT } from '../../i18n/utils';
+import { channelRows, type ChannelRow } from '../../lib/channels';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import type { SectionTone } from '../ui/Section.variants';
+import ContactChannel from './ContactChannel.astro';
+
+interface Props {
+  tone: SectionTone;
+  /** Defaults to the site data, so a test can ask for either state. */
+  rows?: ChannelRow[];
+}
+
+const locale = getLocale(Astro.url);
+const t = useT(locale);
+
+const { tone, rows = channelRows(locale) } = Astro.props;
+
+const HEADING_ID = 'contact-channels-title';
+---
+
+<Section {tone} spacing="lg" layout="side-heading" labelledBy={HEADING_ID}>
+  <SectionHeader slot="heading" id={HEADING_ID} title={t('channels.title')} />
+
+  {/* No top margin on either branch: the gap above it is SideHeading's own. */}
+  {rows.length > 0 ? (
+    <ul class="m-0 flex list-none flex-col gap-0 p-0">
+      {rows.map((row, index) => (
+        <li
+          class:list={['py-6 first:pt-0 last:pb-0', index > 0 && 'border-t border-line']}
+        >
+          <ContactChannel {row} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="max-w-prose">{t('channels.none')}</p>
+  )}
+</Section>
